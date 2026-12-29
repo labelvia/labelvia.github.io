@@ -94,13 +94,20 @@ footer button:hover{color:#fff}.fbot{border-top:1px solid rgba(255,255,255,.15);
 .qty{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:7px}
 .qty button{background:none;font-weight:900;color:var(--deep)}
 .drawer .foot{padding:18px;border-top:1px solid var(--line)}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:12px}
-.modal{position:fixed;inset:0;z-index:95;display:none;place-items:center;padding:16px;background:rgba(4,40,30,.55)}
+.modal{position:fixed;inset:0;z-index:95;display:none;place-items:center;padding:12px;background:rgba(4,40,30,.55)}
 .modal.open{display:grid}
-.sheet{background:#fff;width:min(480px,100%);max-height:92dvh;overflow:auto;border-radius:24px;padding:26px;animation:pop .25s both;position:relative}
-.sheet.wide{width:min(920px,100%)}
+.sheet{background:#fff;width:min(480px,100%);max-height:min(92dvh,calc(100dvh - 24px));display:flex;flex-direction:column;overflow:hidden;border-radius:24px;padding:0;animation:pop .25s both;position:relative}
+.sheet.wide{width:min(920px,100%)}.sheet.seller-sheet{width:min(620px,100%)}
+.sheet-scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;padding:24px 26px 16px;scrollbar-gutter:stable}
+.sheet-foot{flex:none;position:sticky;bottom:0;z-index:3;background:#fff;border-top:1px solid var(--line);box-shadow:0 -10px 24px rgba(4,40,30,.10);padding:12px 26px calc(14px + env(safe-area-inset-bottom))}
+.sheet-foot .bigbtn{margin:0;padding:15px 18px;font-size:16px;min-height:52px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.form-grid>.field{min-width:0}
+.sheet .field{margin-bottom:10px}.sheet .field label{margin-bottom:4px}
+.sheet .field input,.sheet .field select,.sheet .field textarea{padding:10px 12px}
+.sheet h2{font-size:25px}.sheet .muted{margin:5px 0 12px}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
 .sheet h2{font-family:Georgia,serif;font-size:27px;color:var(--deep2)}.sheet .muted{color:var(--muted);margin:6px 0 16px;font-size:14px}
-.x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:#f3efe0;font-size:17px}
+.x{position:absolute;top:12px;right:12px;z-index:4;width:36px;height:36px;border-radius:50%;background:#f3efe0;font-size:17px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .field{margin-bottom:13px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
 .field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;outline:none;background:#fff}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--deep)}
@@ -155,7 +162,9 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
  .heart{width:32px;height:32px;top:7px;right:7px}
  .shops{grid-template-columns:minmax(0,1fr)}
  .fwrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:28px 16px}
- .modal{padding:8px}.sheet{width:100%;max-width:calc(100vw - 16px);padding:20px 16px;border-radius:20px}
+ .modal{padding:8px}.sheet{width:100%;max-width:calc(100vw - 16px);max-height:min(92dvh,calc(100dvh - 16px));border-radius:20px}
+ .sheet-scroll{padding:20px 16px 12px}.sheet-foot{padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+ .form-grid{grid-template-columns:minmax(0,1fr)}
  .sheet h2{font-size:23px}
  .phone-row{grid-template-columns:128px minmax(0,1fr)}
  .field input,.field select,.field textarea{font-size:16px;padding:11px 12px}
@@ -363,8 +372,21 @@ function renderBasket(){
 }
 function chgQty(id,d){basket[id]=(basket[id]||0)+d;if(basket[id]<=0)delete basket[id];save("lv_basket",basket);renderHeader();renderBasket()}
 function openBasket(){renderBasket();$("#overlay").classList.add("open");$("#basketDrawer").classList.add("open")}
-function closeAll(){$("#overlay").classList.remove("open");$("#basketDrawer").classList.remove("open");$("#modalRoot").innerHTML=""}
-function modal(html,wide=false){$("#modalRoot").innerHTML=`<div class="modal open" onclick="if(event.target===this)closeAll()"><div class="sheet ${wide?"wide":""}"><button class="x" onclick="closeAll()">✕</button>${html}</div></div>`}
+function closeAll(){$("#overlay").classList.remove("open");$("#basketDrawer").classList.remove("open");$("#modalRoot").innerHTML="";if(!document.querySelector(".dashview"))document.body.style.overflow=""}
+function modal(html,wide=false,cls=""){
+ $("#modalRoot").innerHTML=`<div class="modal open" onclick="if(event.target===this)closeAll()"><div class="sheet ${wide?"wide":""} ${cls}" role="dialog" aria-modal="true"><button class="x" onclick="closeAll()" aria-label="Close">✕</button><div class="sheet-scroll">${html}</div></div></div>`;
+ document.body.style.overflow="hidden";
+ const sheet=$("#modalRoot .sheet"),form=sheet.querySelector("form");
+ if(form){
+  const btn=form.querySelector(":scope > button.bigbtn:last-of-type");
+  if(btn){
+   if(!form.id)form.id="modalForm";
+   btn.type="submit";btn.setAttribute("form",form.id);
+   const foot=document.createElement("div");foot.className="sheet-foot";foot.appendChild(btn);sheet.appendChild(foot);
+  }
+ }
+ const sc=sheet.querySelector(".sheet-scroll");if(sc)sc.scrollTop=0;
+}
 function openProduct(id){
  const p=prod(id);if(!p)return;
  recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
@@ -400,7 +422,7 @@ function openLogin(tab="login"){
  ${phoneField("authPhone","Phone number (any country)")}`:""}
  <div class="field"><label>Email</label><input id="authEmail" type="email" required placeholder="you@example.com"></div>
  <div class="field"><label>Password</label><input id="authPass" type="password" required minlength="4" placeholder="Password"></div>
- <button class="bigbtn gold">${tab==="login"?"Log In":"Create Account"}</button></form>`);
+ <button type="submit" class="bigbtn gold">${tab==="login"?"Log In":"Create Account"}</button></form>`);
 }
 function doAuth(e,tab){e.preventDefault();
  const email=$("#authEmail").value.trim().toLowerCase();
@@ -444,16 +466,20 @@ function openSeller(){
  if(myShop()){openSellerCenter();return}
  modal(`<h2>Become a Seller</h2><p class="muted">Tell us about your shop. You can add your first product right after. Sellers from any country are welcome.</p>
  <form onsubmit="return doSeller(event)">
+ <div class="form-grid">
  <div class="field"><label>Shop name</label><input id="shopName" required placeholder="Your shop name"></div>
  <div class="field"><label>What will you sell?</label><select id="shopCat"><option>Everything / Multiple Categories</option>${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
  <div class="field"><label>Country</label><select id="shopCountry">${COUNTRIES.map(([n])=>`<option ${n==="Pakistan"?"selected":""}>${n}</option>`).join("")}</select></div>
  <div class="field"><label>City</label><input id="shopCity" required placeholder="Your city"></div>
+ </div>
  ${phoneField("shopPhone","Phone number (any country)")}
+ <div class="form-grid">
  <div class="field"><label>Email</label><input id="shopEmail" type="email" required value="${esc(user.email)}"></div>
  <div class="field"><label>CNIC / Government ID number (compulsory)</label><input id="shopId" required placeholder="CNIC / passport / government ID number"></div>
+ </div>
  <div class="field"><label>Utility bill OR bank cheque / bank statement photo (compulsory)</label><input id="shopDoc" type="file" accept="image/*" required onchange="handleDoc(this)"><div class="thumbs" id="docThumb"></div></div>
  <p class="muted">Your shop will be marked Verification pending until the owner checks your documents.</p>
- <button class="bigbtn gold">Open My Shop</button></form>`);
+ <button type="submit" class="bigbtn gold">Open My Shop</button></form>`,false,"seller-sheet");
  pendingDoc="";
 }
 function doSeller(e){e.preventDefault();
@@ -477,7 +503,7 @@ function openCheckout(){
  ${phoneField("coPhone","Phone number (any country)")}
  <div class="field"><label>Delivery address</label><textarea id="coAddr" required rows="3" placeholder="House, street, city, country">${esc(profile.address||"")}</textarea></div>
  <div class="field"><label>Payment screenshot (compulsory)</label><input id="payShot" type="file" accept="image/*" required onchange="handleShot(this)"><div class="thumbs" id="shotThumb"></div></div>
- <button class="bigbtn gold">Place Order on WhatsApp</button></form>`);
+ <button type="submit" class="bigbtn gold">Place Order on WhatsApp</button></form>`);
  if(profile.phone)$("#coPhone").value=profile.phone.replace(/^\+\d+/,"");
 }
 function placeOrder(e){e.preventDefault();
