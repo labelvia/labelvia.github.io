@@ -165,6 +165,21 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
  table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
  .toast{width:calc(100vw - 24px);max-width:calc(100vw - 24px)}
 }
+
+.dashview{position:fixed;inset:0;z-index:100;background:#f7f5ee;overflow:auto}
+.dash-top{position:sticky;top:0;background:var(--deep2);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.dash-top b{font-family:Georgia,serif;font-size:22px}.dash-top .gold{color:var(--gold)}
+.dash-wrap{max-width:1280px;margin:auto;display:grid;grid-template-columns:230px 1fr;gap:22px;padding:22px 16px 50px;align-items:start}
+.dash-side{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;position:sticky;top:84px}
+.dash-side button{display:block;width:100%;text-align:left;background:none;padding:12px 14px;border-radius:12px;font-weight:700;color:#33524a}
+.dash-side button.active,.dash-side button:hover{background:#e7f2e9;color:var(--deep)}
+.dash-main{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0}
+.dash-main h2{font-family:Georgia,serif;font-size:28px;color:var(--deep2)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.thumbs img{width:86px;height:86px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.paybox{border:2px solid var(--gold);background:#fdf6d8;border-radius:18px;padding:18px;margin:16px 0}
+.paymethod{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+.paymethod img.qr{width:120px;height:120px;object-fit:contain;border:1px dashed var(--line);border-radius:12px}
+@media(max-width:760px){.dash-wrap{grid-template-columns:minmax(0,1fr);padding:14px 12px 40px}.dash-side{position:static;display:flex;overflow-x:auto;padding:8px}.dash-side button{white-space:nowrap;width:auto}.dash-main{padding:18px 14px}.paymethod{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything, sellers from anywhere.</div>
@@ -212,8 +227,8 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
 <footer><div class="fwrap">
  <div><h4>Label via</h4><p style="font-size:14px;line-height:1.6">One simple, friendly marketplace for everything. Sellers from anywhere, products for everyone.</p></div>
  <div><h4>Departments</h4><div id="footCats"></div></div>
- <div><h4>Sell</h4><button onclick="openSeller()">Become a Seller</button><button onclick="openSellerCenter()">Seller Center</button><button onclick="openLogin()">Login Here</button></div>
- <div><h4>Help</h4><button onclick="toast('Browse freely — login only to order.')">How to order</button><button onclick="toast('Orders are confirmed on WhatsApp after checkout.')">Delivery &amp; orders</button><button onclick="toast('Email us: labelviaofficial@gmail.com')">Contact us</button></div>
+ <div><h4>Sell</h4><button onclick="openSeller()">Become a Seller</button><button onclick="openSellerCenter()">Seller Dashboard</button><button onclick="openLogin()">Login Here</button></div>
+ <div><h4>Help</h4><button onclick="toast('Browse freely — login only to order.')">How to order</button><button onclick="toast('First Pay, Then Order: pay by QR/bank, upload screenshot, then order.')">Delivery &amp; orders</button><button onclick="toast('Email us: labelviaofficial@gmail.com')">Contact us</button></div>
 </div><div class="fbot">© 2026 Label via — Everything Marketplace</div></footer>
 <div class="overlay" id="overlay" onclick="closeAll()"></div>
 <aside class="drawer" id="basketDrawer" aria-label="Basket">
@@ -222,11 +237,16 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
  <div class="foot"><div class="total"><span>Total</span><span id="basketTotal">PKR 0</span></div>
  <button class="bigbtn gold" onclick="openCheckout()">Checkout</button></div>
 </aside>
-<div id="modalRoot"></div>
+<div id="modalRoot"></div><div id="dashRoot"></div>
 <div class="toast" id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const OWNER_EMAIL="labelviaofficial@gmail.com";
+/* Owner: fill QR codes and bank accounts here. qr = image URL/path, bank, title, account (number/IBAN) */
+const PAYMENT_METHODS=[
+ {name:"Bank Transfer",qr:"",bank:"QR / Bank details coming - owner will add",title:"",account:""},
+ {name:"Mobile Wallet (QR)",qr:"",bank:"QR / Bank details coming - owner will add",title:"",account:""}
+];
 const GOOGLE_CLIENT_ID="528302067978-b9uffmepbh89nl3hpg2s1ngk93k1ak8t.apps.googleusercontent.com";
 const COUNTRIES=[["Pakistan","+92"],["United Kingdom","+44"],["United States","+1"],["Canada","+1"],["United Arab Emirates","+971"],["Saudi Arabia","+966"],["India","+91"],["Bangladesh","+880"],["China","+86"],["Turkey","+90"],["Qatar","+974"],["Kuwait","+965"],["Oman","+968"],["Bahrain","+973"],["Malaysia","+60"],["Indonesia","+62"],["Singapore","+65"],["Thailand","+66"],["Philippines","+63"],["Vietnam","+84"],["Japan","+81"],["South Korea","+82"],["Australia","+61"],["New Zealand","+64"],["Germany","+49"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Switzerland","+41"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Ireland","+353"],["Portugal","+351"],["Poland","+48"],["Greece","+30"],["Russia","+7"],["Ukraine","+380"],["Egypt","+20"],["Nigeria","+234"],["Kenya","+254"],["South Africa","+27"],["Morocco","+212"],["Algeria","+213"],["Tunisia","+216"],["Iraq","+964"],["Iran","+98"],["Afghanistan","+93"],["Nepal","+977"],["Sri Lanka","+94"],["Myanmar","+95"],["Cambodia","+855"],["Brazil","+55"],["Mexico","+52"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["Venezuela","+58"]];
 const DEPTS=[["Electronics","📱"],["Fashion","👗"],["Home & Kitchen","🏠"],["Beauty & Personal Care","💄"],["Sports","⚽"],["Toys","🧸"],["Grocery","🛒"],["Automotive","🚗"],["Baby","👶"],["Pet Supplies","🐾"]];
@@ -251,6 +271,12 @@ let sellers=load("lv_sellers",[]),orders=load("lv_orders",[]),profile=load("lv_p
 let activeCat="",searchTerm="";
 const money=n=>"PKR "+Number(n).toLocaleString("en-PK");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let pendingPhotos=[],pendingShot="",pendingDoc="";
+function compressImage(file,max=900){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82))};img.onerror=rej;img.src=url})}
+async function handlePhotos(input){pendingPhotos=[];for(const f of [...input.files].slice(0,20)){try{pendingPhotos.push(await compressImage(f))}catch(e){}}const t=document.getElementById("photoThumbs");if(t)t.innerHTML=pendingPhotos.map(x=>`<img src="${x}" alt="">`).join("");toast(pendingPhotos.length+" photo(s) ready")}
+async function handleShot(input){if(!input.files[0])return;pendingShot=await compressImage(input.files[0],900);const t=document.getElementById("shotThumb");if(t)t.innerHTML=`<img src="${pendingShot}" alt="Payment screenshot">`;toast("Payment screenshot attached")}
+async function handleDoc(input){if(!input.files[0])return;pendingDoc=await compressImage(input.files[0],900);const t=document.getElementById("docThumb");if(t)t.innerHTML=`<img src="${pendingDoc}" alt="Verification document">`;toast("Document attached")}
+function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t);toast("Copied")}
 function products(){return BASE.filter(p=>!deleted.includes(p.id)).map(p=>({...p,...(overrides[p.id]||{})})).concat(custom)}
 function prod(id){return products().find(p=>p.id===id)}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
@@ -343,7 +369,7 @@ function openProduct(id){
  const p=prod(id);if(!p)return;
  recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
  const rel=products().filter(x=>x.id!==id&&(x.cat===p.cat||x.shop===p.shop)).slice(0,4);
- modal(`<div class="detail"><div><img class="big" decoding="async" src="${p.img}" alt="${esc(p.name)}"></div>
+ modal(`<div class="detail"><div><img class="big" id="detailImg" decoding="async" src="${p.img}" alt="${esc(p.name)}">${(p.imgs&&p.imgs.length>1)?`<div class="thumbs">${p.imgs.map(x=>`<img src="${x}" onclick="document.getElementById('detailImg').src=this.src" alt="">`).join("")}</div>`:""}</div>
  <div><div class="shopname">${esc(p.shop)} · ${esc(p.sub||p.cat)}</div><h2 style="margin:8px 0">${esc(p.name)}</h2>
  ${stars(p.rating||4.7,p.reviews||12)}
  <div class="price" style="font-size:30px;margin:14px 0"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
@@ -424,10 +450,15 @@ function openSeller(){
  <div class="field"><label>City</label><input id="shopCity" required placeholder="Your city"></div>
  ${phoneField("shopPhone","Phone number (any country)")}
  <div class="field"><label>Email</label><input id="shopEmail" type="email" required value="${esc(user.email)}"></div>
+ <div class="field"><label>CNIC / Government ID number (compulsory)</label><input id="shopId" required placeholder="CNIC / passport / government ID number"></div>
+ <div class="field"><label>Utility bill OR bank cheque / bank statement photo (compulsory)</label><input id="shopDoc" type="file" accept="image/*" required onchange="handleDoc(this)"><div class="thumbs" id="docThumb"></div></div>
+ <p class="muted">Your shop will be marked Verification pending until the owner checks your documents.</p>
  <button class="bigbtn gold">Open My Shop</button></form>`);
+ pendingDoc="";
 }
 function doSeller(e){e.preventDefault();
- const shop={name:$("#shopName").value.trim(),cat:$("#shopCat").value,country:$("#shopCountry").value,city:$("#shopCity").value.trim(),phone:phoneVal("shopPhone"),email:user.email,joined:new Date().toISOString().slice(0,10)};
+ if(!pendingDoc){toast("Please upload utility bill or bank cheque/statement photo.");return false}
+ const shop={name:$("#shopName").value.trim(),cat:$("#shopCat").value,country:$("#shopCountry").value,city:$("#shopCity").value.trim(),phone:phoneVal("shopPhone"),email:user.email,joined:new Date().toISOString().slice(0,10),idNumber:$("#shopId").value.trim(),doc:pendingDoc,verification:"Verification pending"};
  sellers.push(shop);save("lv_sellers",sellers);renderHeader();renderCats();render();
  toast("Shop opened! Welcome to Label via, "+shop.name+".");openSellerCenter("listings");return false;
 }
@@ -436,68 +467,105 @@ function openCheckout(){
  if(!items.length){toast("Your basket is empty.");return}
  if(!user){toast("Please login to order.");closeAll();openLogin();return}
  const total=items.reduce((s,i)=>s+i.qty*i.price,0);
- modal(`<h2>Checkout</h2><p class="muted">${items.length} item(s) · Total <b>${money(total)}</b>. Confirm on WhatsApp after placing the order.</p>
+ pendingShot="";
+ modal(`<h2>Checkout — First Pay, Then Order</h2><p class="muted">${items.length} item(s) · Total <b>${money(total)}</b>. Please pay first using QR / bank below, upload payment screenshot, then place order.</p>
+ <div class="paybox"><h3>Pay ${money(total)} first</h3><p class="muted">Scan QR or transfer to bank account, then upload screenshot. Order is confirmed after payment verification.</p>
+ ${PAYMENT_METHODS.map(m=>`<div class="paymethod">${m.qr?`<img class="qr" src="${m.qr}" alt="QR code">`:`<div class="qr" style="display:grid;place-items:center;text-align:center;color:var(--muted);padding:10px">QR coming</div>`}<div><b>${esc(m.name)}</b><br>${esc(m.bank)}${m.title?`<br>Account title: ${esc(m.title)}`:""}${m.account?`<br>Account / IBAN: <b>${esc(m.account)}</b> <button type="button" class="smallbtn" onclick="copyText('${esc(m.account)}')">Copy</button>`:""}</div></div>`).join("")}
+ </div>
  <form onsubmit="return placeOrder(event)">
  <div class="field"><label>Your name</label><input id="coName" required value="${esc(profile.name||user.name||"")}"></div>
  ${phoneField("coPhone","Phone number (any country)")}
  <div class="field"><label>Delivery address</label><textarea id="coAddr" required rows="3" placeholder="House, street, city, country">${esc(profile.address||"")}</textarea></div>
+ <div class="field"><label>Payment screenshot (compulsory)</label><input id="payShot" type="file" accept="image/*" required onchange="handleShot(this)"><div class="thumbs" id="shotThumb"></div></div>
  <button class="bigbtn gold">Place Order on WhatsApp</button></form>`);
  if(profile.phone)$("#coPhone").value=profile.phone.replace(/^\+\d+/,"");
 }
 function placeOrder(e){e.preventDefault();
+ if(!pendingShot){toast("Please upload payment screenshot first — First Pay, Then Order.");return false}
  const items=basketItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
- const order={id:"LV"+Date.now().toString().slice(-8),date:new Date().toISOString().slice(0,10),customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop})),total,status:"New"};
+ const order={id:"LV"+Date.now().toString().slice(-8),date:new Date().toISOString().slice(0,10),customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop})),total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
  orders.unshift(order);save("lv_orders",orders);
  profile={name:order.customer,phone:order.phone,address:order.address};save("lv_profile",profile);
  const lines=items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
- const text=`Assalam o Alaikum! New Label via order ${order.id}\n${lines}\nTotal: ${money(total)}\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
+ const text=`Assalam o Alaikum! New Label via order ${order.id}\n${lines}\nTotal: ${money(total)}\nPayment: First Pay done, payment screenshot attached/shared for verification.\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
  basket={};save("lv_basket",basket);renderHeader();closeAll();
  toast("Order placed! Opening WhatsApp to confirm.");
  window.open("https://wa.me/923396401020?text="+encodeURIComponent(text),"_blank");
  return false;
 }
-function sellerTabs(active){return `<div class="tabs">${[["dashboard","Dashboard"],["listings","Listings"],["orders","Orders"],["info","Shop Info"]].map(([k,l])=>`<button class="${active===k?"active":""}" onclick="openSellerCenter('${k}')">${l}</button>`).join("")}</div>`}
+
+function sellerTabs(active){return [["dashboard","📊 Dashboard"],["listings","🏷️ Listings"],["orders","📦 Orders"],["payouts","💰 Payouts"],["info","🏪 Shop Info"],["payment","🏦 Payment Settings"]].map(([k,l])=>`<button class="${active===k?"active":""}" onclick="openSellerCenter('${k}')">${l}</button>`).join("")}
+function closeDash(){const d=document.getElementById("dashRoot");if(d)d.innerHTML="";document.body.style.overflow=""}
+function shopSales(shop){return orders.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0),0)}
 function openSellerCenter(tab="dashboard"){
  if(!user){toast("Please login first.");openLogin();return}
  const shop=myShop();if(!shop){openSeller();return}
+ closeAll();pendingPhotos=[];
  const mine=products().filter(p=>p.shop===shop.name);
  const myOrders=orders.filter(o=>o.items.some(i=>i.shop===shop.name));
  let body="";
  if(tab==="dashboard"){
   const units=myOrders.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty,0),0);
-  const sales=myOrders.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0),0);
-  body=`<div class="statgrid"><div class="stat"><b>${mine.length}</b><span>Listings</span></div>
+  body=`<h2>Dashboard</h2><p class="muted">${esc(shop.name)} · ${esc(shop.verification||"")}</p><div class="statgrid"><div class="stat"><b>${mine.length}</b><span>Listings</span></div>
   <div class="stat"><b>${myOrders.length}</b><span>Orders</span></div><div class="stat"><b>${units}</b><span>Units sold</span></div>
-  <div class="stat"><b>${money(sales)}</b><span>Sales</span></div></div>
+  <div class="stat"><b>${money(shopSales(shop))}</b><span>Total sales</span></div></div>
+  <p style="margin-top:18px"><button class="cta" onclick="openSellerCenter('listings')">+ Add Listing</button></p>
   ${mine.some(p=>(p.stock??100)<5)?`<p class="muted" style="margin-top:14px;color:#b3261e">⚠ Some listings are low on stock.</p>`:""}`;
  }else if(tab==="listings"){
-  body=`<form onsubmit="return addListing(event,'${esc(shop.name)}')">
+  body=`<h2>Listings</h2><p class="muted">Add a product with your own photos from your device (up to 20).</p>
+  <form onsubmit="return addListing(event,'${esc(shop.name)}')">
   <div class="field"><label>Product name</label><input id="newName" required></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
   <div class="field"><label>Price (PKR)</label><input id="newPrice" type="number" min="1" required></div>
   <div class="field"><label>Stock</label><input id="newStock" type="number" min="0" value="100" required></div></div>
   <div class="field"><label>Category</label><select id="newCat">${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
-  <div class="field"><label>Photo URL</label><input id="newImg" type="url" placeholder="https://... (optional)"></div>
+  <div class="field"><label>Product photos — upload from your device (up to 20)</label><input id="newPhotos" type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div class="thumbs" id="photoThumbs"></div></div>
   <div class="field"><label>Description</label><textarea id="newDesc" rows="3" required minlength="10" placeholder="Tell buyers about your product"></textarea></div>
   <button class="bigbtn gold">Add Product</button></form>
   <h3 style="margin:22px 0 8px">Your listings (${mine.length})</h3>
   ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}"></td><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
  }else if(tab==="orders"){
-  body=myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`;
+  body=`<h2>Orders</h2>`+(myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.paymentStatus||"")}${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" style="width:70px;height:70px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`);
+ }else if(tab==="payouts"){
+  const total=shopSales(shop);
+  const delivered=myOrders.filter(o=>o.status==="Delivered");
+  const paid=delivered.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0),0);
+  const pending=total-paid;
+  const next=delivered.length?new Date(new Date(delivered[0].date).getTime()+7*864e5).toISOString().slice(0,10):"After first delivered order (+7 days)";
+  body=`<h2>Payouts</h2><p class="muted">Payout is released about 7 days after an order is delivered.</p>
+  <div class="statgrid"><div class="stat"><b>${money(total)}</b><span>Total sales</span></div>
+  <div class="stat"><b>${money(pending)}</b><span>Pending payout</span></div>
+  <div class="stat"><b>${money(paid)}</b><span>Paid / releasable</span></div>
+  <div class="stat"><b style="font-size:18px">${next}</b><span>Next payout date (estimate)</span></div></div>
+  <h3 style="margin:22px 0 8px">Payout history</h3>
+  ${myOrders.length?`<table><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Expected payout</th></tr>${myOrders.map(o=>{const amt=o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0);const exp=new Date(new Date(o.date).getTime()+7*864e5).toISOString().slice(0,10);return `<tr><td>${o.id}</td><td>${o.date}</td><td>${money(amt)}</td><td>${o.status==="Delivered"?"Paid / releasable":"Pending"}</td><td>${exp}</td></tr>`}).join("")}</table>`:`<p class="muted">No payouts yet.</p>`}`;
+ }else if(tab==="payment"){
+  body=`<h2>Payment Settings</h2><p class="muted">Customers pay first (First Pay, Then Order) using QR / bank details shown at checkout, then upload payment screenshot.</p>
+  ${PAYMENT_METHODS.map(m=>`<div class="paymethod">${m.qr?`<img class="qr" src="${m.qr}" alt="QR">`:`<div class="qr" style="display:grid;place-items:center;color:var(--muted)">QR coming</div>`}<div><b>${esc(m.name)}</b><br>${esc(m.bank)}${m.account?`<br>${esc(m.account)}`:""}</div></div>`).join("")}
+  <form onsubmit="return savePayoutInfo(event)" style="margin-top:20px">
+  <div class="field"><label>Your payout bank / wallet name</label><input id="payBank" value="${esc(shop.payoutBank||"")}" placeholder="Bank or wallet name"></div>
+  <div class="field"><label>Account title</label><input id="payTitle" value="${esc(shop.payoutTitle||"")}"></div>
+  <div class="field"><label>Account number / IBAN for payouts</label><input id="payAccount" value="${esc(shop.payoutAccount||"")}"></div>
+  <button class="bigbtn gold">Save Payment Settings</button></form>`;
  }else{
-  body=`<form onsubmit="return saveShopInfo(event)">
+  body=`<h2>Shop Info</h2><form onsubmit="return saveShopInfo(event)">
   <div class="field"><label>Shop name</label><input id="siName" value="${esc(shop.name)}" required></div>
   <div class="field"><label>Category</label><select id="siCat"><option>Everything / Multiple Categories</option>${DEPTS.map(([n])=>`<option ${shop.cat===n?"selected":""}>${n}</option>`).join("")}</select></div>
   <div class="field"><label>City</label><input id="siCity" value="${esc(shop.city)}" required></div>
   ${phoneField("siPhone","Phone number (any country)")}
   <button class="bigbtn gold">Save Shop Info</button></form>`;
  }
- modal(`<h2>Seller Center</h2><p class="muted">${esc(shop.name)} · ${esc(shop.city)}, ${esc(shop.country||"")}</p>${sellerTabs(tab)}${body}`,true);
+ document.getElementById("dashRoot").innerHTML=`<div class="dashview"><div class="dash-top"><div><b>Label <span class="gold">via</span></b> · Seller Dashboard<br><small>${esc(shop.name)} — Shop Manager</small></div>
+ <div><button class="hbtn gold" onclick="closeDash()">← Back to Store</button></div></div>
+ <div class="dash-wrap"><aside class="dash-side">${sellerTabs(tab)}</aside><main class="dash-main">${body}</main></div></div>`;
+ document.body.style.overflow="hidden";window.scrollTo(0,0);
 }
+function savePayoutInfo(e){e.preventDefault();const shop=myShop();shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();save("lv_sellers",sellers);toast("Payment settings saved.");return false}
+
 function addListing(e,shopName){e.preventDefault();
  const p={id:"my-"+Date.now(),name:$("#newName").value.trim(),price:Number($("#newPrice").value),stock:Number($("#newStock").value),
  cat:$("#newCat").value,sub:$("#newCat").value,shop:shopName,rating:5,reviews:0,
- img:$("#newImg").value.trim()||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:$("#newDesc").value.trim()};
+ img:pendingPhotos[0]||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",imgs:pendingPhotos,desc:$("#newDesc").value.trim()};
  custom.unshift(p);save("lv_products",custom);renderCats();render();toast("Product added to your shop!");openSellerCenter("listings");return false;
 }
 function saveShopInfo(e){e.preventDefault();const shop=myShop();const old=shop.name;
@@ -529,7 +597,7 @@ function openOwner(tab="stats"){
   <div class="field"><label>Stock</label><input id="owStock" type="number" min="0" value="100" required></div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
   <div class="field"><label>Category</label><select id="owCat">${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
-  <div class="field"><label>Photo URL</label><input id="owImg" type="url" placeholder="https://... (optional)"></div></div>
+  <div class="field"><label>Product photos — upload (up to 20)</label><input id="owPhotos" type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div class="thumbs" id="photoThumbs"></div></div></div>
   <button class="bigbtn gold">Add Product</button></form>
   <h3 style="margin:22px 0 8px">All products (${all.length})</h3>
   <table><tr><th></th><th>Product</th><th>Shop</th><th>Price (PKR)</th><th>Stock</th><th></th></tr>
@@ -541,14 +609,14 @@ function openOwner(tab="stats"){
   body=orders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
   ${orders.map((o,i)=>`<tr><td>${o.id}<br><small>${o.date}</small></td>
   <td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td>
-  <td>${o.items.map(x=>esc(x.name)+" x "+x.qty).join("<br>")}</td><td>${money(o.total)}</td>
+  <td>${o.items.map(x=>esc(x.name)+" x "+x.qty).join("<br>")}<br><small>${esc(o.paymentStatus||"")}</small>${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${money(o.total)}</td>
   <td><select onchange="orders[${i}].status=this.value;save('lv_orders',orders);toast('Order status updated.')" style="padding:7px;border:1px solid var(--line);border-radius:8px">
   ${["New","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`
   :`<p class="muted">No orders yet. When a customer orders, it will appear here.</p>`;
  }else{
-  body=`<table><tr><th>Shop</th><th>Category</th><th>City / Country</th><th>Phone</th><th>Email</th><th>Joined</th></tr>
-  <tr><td><b>Label via</b> (owner shop)</td><td>Beauty &amp; Personal Care</td><td>Lahore, Pakistan</td><td>+923396401020</td><td>${OWNER_EMAIL}</td><td>—</td></tr>
-  ${sellers.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
+  body=`<table><tr><th>Shop</th><th>Category</th><th>City / Country</th><th>Phone</th><th>Email</th><th>Verification</th><th>Joined</th></tr>
+  <tr><td><b>Label via</b> (owner shop)</td><td>Beauty &amp; Personal Care</td><td>Lahore, Pakistan</td><td>+923396401020</td><td>${OWNER_EMAIL}</td><td>Owner</td><td>—</td></tr>
+  ${sellers.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td><td>${esc(s.verification||"Verification pending")}${s.idNumber?`<br><small>ID: ${esc(s.idNumber)}</small>`:""}${s.doc?`<br><img src="${s.doc}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
   ${sellers.length?"":`<p class="muted" style="margin-top:12px">No other sellers have registered on this device yet.</p>`}`;
  }
  modal(`<h2>Owner Panel</h2><p class="muted">Manage your whole marketplace — only you can see this.</p>${ownerTabs(tab)}${body}`,true);
@@ -556,7 +624,7 @@ function openOwner(tab="stats"){
 function ownerAdd(e){e.preventDefault();
  custom.unshift({id:"my-"+Date.now(),name:$("#owName").value.trim(),price:Number($("#owPrice").value),stock:Number($("#owStock").value),
  cat:$("#owCat").value,sub:$("#owCat").value,shop:"Label via",rating:5,reviews:0,
- img:$("#owImg").value.trim()||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"New product from Label via."});
+ img:pendingPhotos[0]||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",imgs:pendingPhotos,desc:"New product from Label via."});
  save("lv_products",custom);renderCats();render();toast("Product added.");openOwner("products");return false;
 }
 function ownerEdit(id,field,val){
