@@ -1,7 +1,28 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Label via — Everything Marketplace</title>
-<meta name="description" content="Label via is a simple, friendly everything marketplace. Sellers from anywhere can open a shop and sell anything.">
+<title>Label via — Everything Marketplace | Shop & Sell Online</title>
+<meta name="description" content="Label via is a simple, friendly everything marketplace. Shop beauty, fashion, electronics, home essentials and more, or open your own shop and sell from anywhere.">
+<meta name="keywords" content="Label via, online marketplace, shop online Pakistan, sell online, beauty products, hair colour, shea butter, heel balm, fashion, electronics, home and kitchen, online shopping">
+<meta name="author" content="Label via">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#065f46">
+<link rel="canonical" href="https://labelvia.dpdns.org/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Label via">
+<meta property="og:title" content="Label via — Everything Marketplace">
+<meta property="og:description" content="Everything you love, one simple shop. Shop from sellers anywhere, or open your own shop on Label via.">
+<meta property="og:url" content="https://labelvia.dpdns.org/">
+<meta property="og:image" content="https://img.drz.lazcdn.com/static/pk/p/16a159ef14f911e0312ecb1f74496ce3.jpg">
+<meta property="og:image:alt" content="Label via marketplace product">
+<meta property="og:locale" content="en_PK">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Label via — Everything Marketplace">
+<meta name="twitter:description" content="Everything you love, one simple shop. Shop from sellers anywhere, or open your own shop on Label via.">
+<meta name="twitter:image" content="https://img.drz.lazcdn.com/static/pk/p/16a159ef14f911e0312ecb1f74496ce3.jpg">
+<meta name="twitter:image:alt" content="Label via marketplace product">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://labelvia.dpdns.org/#organization","name":"Label via","url":"https://labelvia.dpdns.org/","slogan":"Everything you love, one simple shop.","description":"A simple, friendly everything marketplace where sellers from anywhere can open a shop and sell anything."},{"@type":"WebSite","@id":"https://labelvia.dpdns.org/#website","name":"Label via","url":"https://labelvia.dpdns.org/","description":"Everything you love, one simple shop.","publisher":{"@id":"https://labelvia.dpdns.org/#organization"},"inLanguage":"en"}]}
+</script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23065f46'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23f5c542' font-family='Georgia'>L</text></svg>">
 <link rel="preconnect" href="https://img.drz.lazcdn.com"><link rel="dns-prefetch" href="https://img.drz.lazcdn.com">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -376,7 +397,7 @@ const money=n=>"PKR "+Number(n).toLocaleString("en-PK");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let pendingPhotos=[],pendingShot="",pendingDoc="",pendingDocName="",pendingRegShot="",sellerStep=1;
 function compressImage(file,max=900){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82))};img.onerror=rej;img.src=url})}
-async function handlePhotos(input){pendingPhotos=[];for(const f of [...input.files].slice(0,20)){try{pendingPhotos.push(await compressImage(f))}catch(e){}}const t=document.getElementById("photoThumbs");if(t)t.innerHTML=pendingPhotos.map(x=>`<img src="${x}" alt="">`).join("");toast(pendingPhotos.length+" photo(s) ready")}
+async function handlePhotos(input){pendingPhotos=[];for(const f of [...input.files].slice(0,20)){try{pendingPhotos.push(await compressImage(f))}catch(e){}}const t=document.getElementById("photoThumbs");if(t)t.innerHTML=pendingPhotos.map(x=>`<img src="${x}" alt="Listing photo preview">`).join("");toast(pendingPhotos.length+" photo(s) ready")}
 async function handleShot(input){if(!input.files[0])return;pendingShot=await compressImage(input.files[0],900);const t=document.getElementById("shotThumb");if(t)t.innerHTML=`<img src="${pendingShot}" alt="Payment screenshot">`;toast("Payment screenshot attached")}
 async function handleDoc(input){
  const f=input.files[0];if(!f)return;
@@ -467,7 +488,7 @@ function renderHeader(){
   const shop=myShop();
   a.innerHTML=`${isOwner()?`<button class="hbtn owner" onclick="openOwner()">Owner Panel</button>`:""}
   ${shop?`<button class="hbtn" onclick="openSellerCenter()">My Shop</button>`:`<button class="hbtn" onclick="openSeller()">Become a Seller</button>`}
-  <span class="hbtn" style="cursor:default">${user.picture?`<img class="avatar" src="${esc(user.picture)}" alt="">`:"👋"} ${esc((user.name||user.email||"").split(" ")[0])}</span>
+  <span class="hbtn" style="cursor:default">${user.picture?`<img class="avatar" src="${esc(user.picture)}" alt="${esc(user.name||"Profile photo")}">`:"👋"} ${esc((user.name||user.email||"").split(" ")[0])}</span>
   <button class="hbtn" onclick="logout()">Logout</button>`;
  }
  const count=Object.values(basket).reduce((s,q)=>s+q,0);
@@ -520,7 +541,7 @@ function render(){
 function renderRecent(){
  const items=recent.map(prod).filter(Boolean);
  $("#recentWrap").style.display=items.length?"block":"none";
- $("#recent").innerHTML=items.map(p=>`<div class="rc" onclick="openProduct('${p.id}')"><img loading="lazy" decoding="async" src="${p.img}" alt=""><b>${esc(p.name)}</b><span>${money(p.price)}</span></div>`).join("");
+ $("#recent").innerHTML=items.map(p=>`<div class="rc" onclick="openProduct('${p.id}')"><img loading="lazy" decoding="async" src="${p.img}" alt="${esc(p.name)}"><b>${esc(p.name)}</b><span>${money(p.price)}</span></div>`).join("");
 }
 function toggleFav(id){favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];save("lv_favs",favs);renderHeader();render()}
 function addBasket(id,btn,qty=1){basket[id]=(basket[id]||0)+qty;save("lv_basket",basket);renderHeader();renderBasket();
@@ -528,7 +549,7 @@ function addBasket(id,btn,qty=1){basket[id]=(basket[id]||0)+qty;save("lv_basket"
 function basketItems(){return Object.entries(basket).map(([id,qty])=>({...prod(id),qty})).filter(i=>i.name)}
 function renderBasket(){
  const items=basketItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
- $("#basketItems").innerHTML=items.length?items.map(i=>`<div class="bitem"><img loading="lazy" decoding="async" src="${i.img}" alt="">
+ $("#basketItems").innerHTML=items.length?items.map(i=>`<div class="bitem"><img loading="lazy" decoding="async" src="${i.img}" alt="${esc(i.name)}">
   <div style="flex:1"><h4>${esc(i.name)}</h4><div class="stock">${esc(i.shop)}</div><b>${money(i.price*i.qty)}</b><br>
   <span class="qty"><button onclick="chgQty('${i.id}',-1)">−</button>${i.qty}<button onclick="chgQty('${i.id}',1)">+</button></span>
   <button class="smallbtn danger" onclick="chgQty('${i.id}',-9999)">Remove</button></div></div>`).join("")
@@ -562,7 +583,7 @@ function openProduct(id){
  const p=prod(id);if(!p)return;
  recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
  const rel=products().filter(x=>x.id!==id&&(x.cat===p.cat||x.shop===p.shop)).slice(0,4);
- modal(`<div class="detail"><div><img class="big" id="detailImg" decoding="async" src="${p.img}" alt="${esc(p.name)}">${(p.imgs&&p.imgs.length>1)?`<div class="thumbs">${p.imgs.map(x=>`<img src="${x}" onclick="document.getElementById('detailImg').src=this.src" alt="">`).join("")}</div>`:""}</div>
+ modal(`<div class="detail"><div><img class="big" id="detailImg" decoding="async" src="${p.img}" alt="${esc(p.name)}">${(p.imgs&&p.imgs.length>1)?`<div class="thumbs">${p.imgs.map(x=>`<img src="${x}" onclick="document.getElementById('detailImg').src=this.src" alt="${esc(p.name)}">`).join("")}</div>`:""}</div>
  <div><div class="shopname">${esc(p.shop)} · ${esc(p.sub||p.cat)}</div><h2 style="margin:8px 0">${esc(p.name)}</h2>
  ${stars(p.rating||4.7,p.reviews||12)}
  <div class="price" style="font-size:30px;margin:14px 0"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
@@ -574,7 +595,7 @@ function openProduct(id){
  <button class="bigbtn ghost" onclick="toggleFav('${p.id}');openProduct('${p.id}')">${favs.includes(p.id)?"♥ Favourited":"♡ Add to Favourites"}</button>
  </div></div>
  ${rel.length?`<h3 style="font-family:Georgia,serif;margin:26px 0 12px">You may also like</h3><div class="grid">${rel.map(r=>`
-  <article class="card"><div class="imgwrap" onclick="openProduct('${r.id}')"><img class="main" loading="lazy" decoding="async" src="${r.img}" alt=""></div>
+  <article class="card"><div class="imgwrap" onclick="openProduct('${r.id}')"><img class="main" loading="lazy" decoding="async" src="${r.img}" alt="${esc(r.name)}"></div>
   <div class="body"><div class="shopname">${esc(r.shop)}</div><h3 onclick="openProduct('${r.id}')">${esc(r.name)}</h3>
   <div class="price"><small>PKR</small> ${Number(r.price).toLocaleString()}</div>
   <button class="add" onclick="addBasket('${r.id}',this)">Add to Basket</button></div></article>`).join("")}</div>`:""}`,true);
@@ -942,9 +963,9 @@ function openSellerCenter(tab="dashboard"){
   <div class="field"><label>Description</label><textarea id="newDesc" rows="3" required minlength="10" placeholder="Tell buyers about your product"></textarea></div>
   <button class="bigbtn gold">Add Product</button></form>
   <h3 style="margin:22px 0 8px">Your listings (${mine.length})</h3>
-  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}"></td><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
+  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
  }else if(tab==="orders"){
-  body=`<h2>Orders</h2>`+(myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.paymentStatus||"")}${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" style="width:70px;height:70px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`);
+  body=`<h2>Orders</h2>`+(myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.paymentStatus||"")}${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" alt="Payment screenshot" style="width:70px;height:70px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`);
  }else if(tab==="payouts"){
   const total=shopSales(shop);
   const delivered=myOrders.filter(o=>o.status==="Delivered");
@@ -960,7 +981,7 @@ function openSellerCenter(tab="dashboard"){
   ${myOrders.length?`<table><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Expected payout</th></tr>${myOrders.map(o=>{const amt=o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0);const exp=new Date(new Date(o.date).getTime()+7*864e5).toISOString().slice(0,10);return `<tr><td>${o.id}</td><td>${o.date}</td><td>${money(amt)}</td><td>${o.status==="Delivered"?"Paid / releasable":"Pending"}</td><td>${exp}</td></tr>`}).join("")}</table>`:`<p class="muted">No payouts yet.</p>`}`;
  }else if(tab==="payment"){
   body=`<h2>Payment Settings</h2><p class="muted">Customers pay first (First Pay, Then Order) using QR / bank details shown at checkout, then upload payment screenshot.</p>
-  ${PAYMENT_METHODS.map(m=>`<div class="paymethod">${m.qr?`<img class="qr" src="${m.qr}" alt="QR">`:`<div class="qr" style="display:grid;place-items:center;color:var(--muted)">QR coming</div>`}<div><b>${esc(m.name)}</b><br>${esc(m.bank)}${m.account?`<br>${esc(m.account)}`:""}</div></div>`).join("")}
+  ${PAYMENT_METHODS.map(m=>`<div class="paymethod">${m.qr?`<img class="qr" src="${m.qr}" alt="Payment QR code">`:`<div class="qr" style="display:grid;place-items:center;color:var(--muted)">QR coming</div>`}<div><b>${esc(m.name)}</b><br>${esc(m.bank)}${m.account?`<br>${esc(m.account)}`:""}</div></div>`).join("")}
   <form onsubmit="return savePayoutInfo(event)" style="margin-top:20px">
   <div class="field"><label>Your payout bank / wallet name</label><input id="payBank" value="${esc(shop.payoutBank||"")}" placeholder="Bank or wallet name"></div>
   <div class="field"><label>Account title</label><input id="payTitle" value="${esc(shop.payoutTitle||"")}"></div>
@@ -1020,7 +1041,7 @@ function openOwner(tab="stats"){
   <button class="bigbtn gold">Add Product</button></form>
   <h3 style="margin:22px 0 8px">All products (${all.length})</h3>
   <table><tr><th></th><th>Product</th><th>Shop</th><th>Price (PKR)</th><th>Stock</th><th></th></tr>
-  ${all.map(p=>`<tr><td><img loading="lazy" src="${p.img}"></td><td>${esc(p.name)}</td><td>${esc(p.shop)}</td>
+  ${all.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${esc(p.shop)}</td>
   <td><input type="number" min="1" value="${p.price}" style="width:90px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','price',this.value)"></td>
   <td><input type="number" min="0" value="${p.stock??100}" style="width:70px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','stock',this.value)"></td>
   <td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openOwner('products')">Delete</button></td></tr>`).join("")}</table>`;
@@ -1028,14 +1049,14 @@ function openOwner(tab="stats"){
   body=orders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
   ${orders.map((o,i)=>`<tr><td>${o.id}<br><small>${o.date}</small></td>
   <td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td>
-  <td>${o.items.map(x=>esc(x.name)+" x "+x.qty).join("<br>")}<br><small>${esc(o.paymentStatus||"")}</small>${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${money(o.total)}</td>
+  <td>${o.items.map(x=>esc(x.name)+" x "+x.qty).join("<br>")}<br><small>${esc(o.paymentStatus||"")}</small>${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" alt="Payment screenshot" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${money(o.total)}</td>
   <td><select onchange="orders[${i}].status=this.value;save('lv_orders',orders);toast('Order status updated.')" style="padding:7px;border:1px solid var(--line);border-radius:8px">
   ${["New","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`
   :`<p class="muted">No orders yet. When a customer orders, it will appear here.</p>`;
  }else{
   body=`<table><tr><th>Shop</th><th>Category</th><th>City / Country</th><th>Phone</th><th>Email</th><th>Verification</th><th>Joined</th></tr>
   <tr><td><b>Label via</b> (owner shop)</td><td>Beauty &amp; Personal Care</td><td>Lahore, Pakistan</td><td>+923396401020</td><td>${OWNER_EMAIL}</td><td>Owner</td><td>—</td></tr>
-  ${sellers.map(s=>`<tr><td>${esc(s.name)}${s.ownerName?`<br><small>${esc(s.ownerName)}</small>`:""}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td><td>${esc(s.verification||"Verification pending")}${s.idNumber?`<br><small>ID: ${esc(s.idNumber)}</small>`:""}${s.doc?(/^data:application\/pdf/i.test(s.doc)||/\.pdf$/i.test(s.docName||"")?`<br><a href="${s.doc}" target="_blank" rel="noopener">📄 ${esc(s.docName||"Document PDF")}</a>`:`<br><img src="${s.doc}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">${s.docName?`<br><small>${esc(s.docName)}</small>`:""}`):""}${s.registrationPaymentStatus?`<br><small>${esc(s.registrationPaymentStatus)}</small>`:""}${s.registrationPaymentScreenshot?`<br><img src="${s.registrationPaymentScreenshot}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
+  ${sellers.map(s=>`<tr><td>${esc(s.name)}${s.ownerName?`<br><small>${esc(s.ownerName)}</small>`:""}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td><td>${esc(s.verification||"Verification pending")}${s.idNumber?`<br><small>ID: ${esc(s.idNumber)}</small>`:""}${s.doc?(/^data:application\/pdf/i.test(s.doc)||/\.pdf$/i.test(s.docName||"")?`<br><a href="${s.doc}" target="_blank" rel="noopener">📄 ${esc(s.docName||"Document PDF")}</a>`:`<br><img src="${s.doc}" alt="Seller verification document" style="width:80px;height:80px;object-fit:cover;border-radius:10px">${s.docName?`<br><small>${esc(s.docName)}</small>`:""}`):""}${s.registrationPaymentStatus?`<br><small>${esc(s.registrationPaymentStatus)}</small>`:""}${s.registrationPaymentScreenshot?`<br><img src="${s.registrationPaymentScreenshot}" alt="Seller registration payment screenshot" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
   ${sellers.length?"":`<p class="muted" style="margin-top:12px">No other sellers have registered on this device yet.</p>`}`;
  }
  modal(`<h2>Owner Panel</h2><p class="muted">Manage your whole marketplace — only you can see this.</p>${ownerTabs(tab)}${body}`,true);
@@ -1061,7 +1082,7 @@ $("#searchInput").addEventListener("input",e=>{
   if(!searchTerm){box.classList.remove("open");return}
   const q=searchTerm.toLowerCase();
   const hits=products().filter(p=>(p.name+" "+p.cat+" "+p.shop).toLowerCase().includes(q)).slice(0,6);
-  box.innerHTML=hits.length?hits.map(p=>`<button onclick="document.getElementById('suggest').classList.remove('open');openProduct('${p.id}')"><img loading="lazy" src="${p.img}"><span><b>${esc(p.name)}</b><br><small>${esc(p.shop)} · ${money(p.price)}</small></span></button>`).join("")
+  box.innerHTML=hits.length?hits.map(p=>`<button onclick="document.getElementById('suggest').classList.remove('open');openProduct('${p.id}')"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"><span><b>${esc(p.name)}</b><br><small>${esc(p.shop)} · ${money(p.price)}</small></span></button>`).join("")
    :`<button onclick="document.getElementById('suggest').classList.remove('open')">No matches for “${esc(searchTerm)}”</button>`;
   box.classList.add("open");
  },160);
