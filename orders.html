@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery & Orders — Label via</title><meta name="description" content="Delivery & Orders for Label via marketplace."><meta name="robots" content="index,follow">
+<link rel="canonical" href="https://labelvia.dpdns.org/orders.html"><style>*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#fdfaf2;color:#1c2b24;line-height:1.65}
+header{background:#064e3b;color:#fff;padding:18px 20px}header a{color:#f5c542;text-decoration:none;font-weight:bold;font-size:24px;font-family:Georgia,serif}
+main{max-width:860px;margin:auto;padding:30px 20px 56px}h1{font-family:Georgia,serif;color:#064e3b;font-size:34px;margin:0 0 6px}h2{color:#064e3b;margin-top:28px;border-bottom:2px solid #f5c542;padding-bottom:4px}
+.updated{color:#667}.card{background:#fff;border:1px solid #e5e0d0;border-radius:14px;padding:18px;margin:14px 0}.steps li{margin:10px 0}
+label{display:block;font-weight:bold;margin:14px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid #bbb;border-radius:10px;font:inherit}
+button,.btn{display:inline-block;background:#064e3b;color:#fff;border:0;border-radius:999px;padding:12px 24px;font-weight:bold;cursor:pointer;text-decoration:none;margin-top:16px}
+footer{background:#064e3b;color:#fff;text-align:center;padding:18px}footer a{color:#f5c542}.muted{color:#5d6b62}.timeline{list-style:none;padding:0}.timeline li{padding:8px 0 8px 28px;position:relative}.timeline li:before{content:'○';position:absolute;left:2px}.timeline li.done:before{content:'●';color:#0a6b50}.timeline li.current{font-weight:bold;color:#064e3b}
+@media(max-width:640px){h1{font-size:28px}main{padding:22px 14px 44px}}</style></head><body>
+<header><a href="index.html">Label via</a></header><main><h1>Delivery & Orders</h1><p class="updated">Last updated: 29 December 2026</p>
+<p class="muted">Your order history for the account logged in on this device/browser. Orders and tracking are saved locally on this device until the shared Label via backend is connected, so use the same device/browser where you placed the order.</p>
+<div id="ordersRoot"><p>Loading your orders…</p></div>
+<p><a class="btn" href="index.html">Back to Home</a></p></main><footer>Label via — Everything Marketplace<br><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="customer-policy.html" target="_blank" rel="noopener">Customer Policy</a> · <a href="seller-policy.html" target="_blank" rel="noopener">Seller Policy</a> · <a href="ai-generated-content-policy.html" target="_blank" rel="noopener">AI Content Policy</a> · <a href="account-restriction-policy.html" target="_blank" rel="noopener">Account Restrictions</a> · <a href="contact.html" target="_blank" rel="noopener">Contact</a></footer><script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+var user=load('lv_user',null),orders=load('lv_orders',[]),root=document.getElementById('ordersRoot');
+if(!user){root.innerHTML='<div class="card"><h2>Please login first</h2><p>Login on Label via, then open this page again to see your order history.</p><a class="btn" href="index.html">Go to Login</a></div>';}
+else{
+ var mine=orders.filter(function(o){return (o.accountEmail||o.email||'').toLowerCase()===(user.email||'').toLowerCase()});
+ if(!mine.length){root.innerHTML='<div class="card"><h2>No orders yet</h2><p>No orders were found for <b>'+esc(user.email)+'</b> on this device/browser.</p><a class="btn" href="index.html">Start Shopping</a></div>';}
+ else root.innerHTML='<p>Account: <b>'+esc(user.name||'')+'</b> · '+esc(user.email)+'</p>'+mine.map(function(o){
+  var steps=['New','Confirmed','Dispatched','Delivered'],idx=steps.indexOf(o.status);
+  var timeline=o.status==='Cancelled'?'<li class="current">Cancelled</li>':steps.map(function(st,i){return '<li class="'+(i<idx?'done':i===idx?'current done':'')+'">'+st+'</li>'}).join('');
+  var est=o.deliveryEstimate?esc(o.deliveryEstimate.from)+' to '+esc(o.deliveryEstimate.to):'2–5 days after confirmation';
+  var hist=(o.timeline||[]).map(function(t){return '<div>'+esc(t.status)+' — '+esc(String(t.at||'').slice(0,16).replace('T',' '))+'</div>'}).join('');
+  return '<article class="card"><h2>Order '+esc(o.id)+'</h2><p><b>Status:</b> '+esc(o.status||'New')+'<br><b>Date:</b> '+esc(o.date||'')+'<br><b>Estimated delivery:</b> '+est+'<br><b>Payment:</b> '+esc(o.paymentStatus||'')+'</p><h3>Items</h3><ul>'+(o.items||[]).map(function(i){return '<li>'+esc(i.name)+' × '+esc(i.qty)+' — PKR '+Number(i.price*i.qty).toLocaleString()+' <span class="muted">('+esc(i.shop||'')+')</span></li>'}).join('')+'</ul><p><b>Total: PKR '+Number(o.total||0).toLocaleString()+'</b></p><p><b>Delivery to:</b> '+esc(o.customer||'')+', '+esc(o.phone||'')+'<br>'+esc(o.address||'')+'</p><h3>Tracking</h3><ol class="timeline">'+timeline+'</ol>'+(hist?'<div class="muted">'+hist+'</div>':'')+'</article>';
+ }).join('');
+}
+</script></body></html>
