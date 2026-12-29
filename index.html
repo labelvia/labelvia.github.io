@@ -391,6 +391,39 @@ const SUPABASE={url:'https://uuharcqarxzelncmhbah.supabase.co',anonKey:'sb_publi
 const GOOGLE_CLIENT_ID="528302067978-b9uffmepbh89nl3hpg2s1ngk93k1ak8t.apps.googleusercontent.com";
 const COUNTRIES=[["Pakistan","+92"],["United Kingdom","+44"],["United States","+1"],["Canada","+1"],["United Arab Emirates","+971"],["Saudi Arabia","+966"],["India","+91"],["Bangladesh","+880"],["China","+86"],["Turkey","+90"],["Qatar","+974"],["Kuwait","+965"],["Oman","+968"],["Bahrain","+973"],["Malaysia","+60"],["Indonesia","+62"],["Singapore","+65"],["Thailand","+66"],["Philippines","+63"],["Vietnam","+84"],["Japan","+81"],["South Korea","+82"],["Australia","+61"],["New Zealand","+64"],["Germany","+49"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Switzerland","+41"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Ireland","+353"],["Portugal","+351"],["Poland","+48"],["Greece","+30"],["Russia","+7"],["Ukraine","+380"],["Egypt","+20"],["Nigeria","+234"],["Kenya","+254"],["South Africa","+27"],["Morocco","+212"],["Algeria","+213"],["Tunisia","+216"],["Iraq","+964"],["Iran","+98"],["Afghanistan","+93"],["Nepal","+977"],["Sri Lanka","+94"],["Myanmar","+95"],["Cambodia","+855"],["Brazil","+55"],["Mexico","+52"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["Venezuela","+58"]];
 const DEPTS=[["Electronics","📱"],["Fashion","👗"],["Home & Kitchen","🏠"],["Beauty & Personal Care","💄"],["Sports","⚽"],["Toys","🧸"],["Grocery","🛒"],["Automotive","🚗"],["Baby","👶"],["Pet Supplies","🐾"]];
+/* ===== TCS courier (estimated rates — owner: edit TCS_RATES when TCS revises prices) =====
+   Rates are estimates incl. approx. fuel surcharge/GST; confirm the final charge at the TCS counter.
+   first = rate for first 1 kg, extra = rate per additional kg (charged per 0.5 kg step). */
+const TCS_RATES={
+ same:{label:"Same city",cod:{first:310,extra:110},express:{first:530,extra:180},economy:{first:260,extra:70}},
+ nearby:{label:"Nearby city",cod:{first:400,extra:140},express:{first:680,extra:230},economy:{first:330,extra:90}},
+ intercity:{label:"Major intercity",cod:{first:500,extra:170},express:{first:850,extra:290},economy:{first:420,extra:110}},
+ remote:{label:"Remote area",cod:{first:750,extra:260},express:{first:1250,extra:430},economy:{first:650,extra:180}}
+};
+const TCS_SERVICES=[["cod","TCS Retail COD"],["express","TCS Express"],["economy","TCS Economy (heavy parcels)"]];
+const PK_CITIES=[["Lahore","punjab-north"],["Karachi","sindh"],["Islamabad","north"],["Rawalpindi","north"],["Faisalabad","punjab-north"],["Multan","punjab-south"],["Peshawar","kpk"],["Quetta","balochistan"],["Hyderabad","sindh"],["Gujranwala","punjab-north"],["Sialkot","punjab-north"],["Bahawalpur","punjab-south"],["Sargodha","punjab-north"],["Sukkur","sindh"],["Larkana","sindh"],["Abbottabad","kpk"],["Mardan","kpk"],["Gujrat","punjab-north"],["Sahiwal","punjab-north"],["Okara","punjab-north"],["Kasur","punjab-north"],["Sheikhupura","punjab-north"],["Jhang","punjab-north"],["Rahim Yar Khan","punjab-south"],["Dera Ghazi Khan","punjab-south"],["Mirpur (AJK)","north"],["Muzaffarabad","north"],["Gilgit","north"],["Skardu","north"],["Gwadar","balochistan"],["Other","other"]];
+const TCS_REMOTE=["Gilgit","Skardu","Gwadar","Muzaffarabad"];
+function cityOptions(sel){return PK_CITIES.map(([n])=>`<option ${n===sel?"selected":""}>${n}</option>`).join("")}
+function tcsZone(origin,dest){
+ if(!dest||dest==="Other")return "intercity";
+ if(String(origin||"").toLowerCase()===String(dest).toLowerCase())return "same";
+ if(TCS_REMOTE.includes(dest)||TCS_REMOTE.includes(origin))return "remote";
+ const ro=(PK_CITIES.find(c=>c[0]===origin)||[])[1],rd=(PK_CITIES.find(c=>c[0]===dest)||[])[1];
+ return ro&&rd&&ro===rd?"nearby":"intercity";
+}
+function volumetricKg(l,w,h){return (Number(l)||0)*(Number(w)||0)*(Number(h)||0)/5000}
+function chargeableKg(weightKg,l,w,h){const actual=Number(weightKg)||0,vol=volumetricKg(l,w,h);return Math.max(0.5,Math.ceil(Math.max(actual,vol)*2)/2)}
+function tcsRate(origin,dest,service,kg){
+ const zone=tcsZone(origin,dest),r=TCS_RATES[zone][service]||TCS_RATES[zone].cod;
+ const w=Math.max(0.5,Math.ceil((Number(kg)||0.5)*2)/2);
+ const extraSteps=Math.max(0,Math.ceil((w-1)*2));
+ return{zone,zoneLabel:TCS_RATES[zone].label,service,kg:w,amount:Math.round(r.first+r.extra*extraSteps/2)};
+}
+/* Parcel defaults for official products (placeholder — owner can edit weight/dimensions/origin in Owner Panel → Products). */
+const OFFICIAL_PARCEL={weightKg:0.5,dimL:15,dimW:10,dimH:8,originCity:"Lahore"};
+function productParcel(p){return{weightKg:Number(p.weightKg)||OFFICIAL_PARCEL.weightKg,dimL:Number(p.dimL)||OFFICIAL_PARCEL.dimL,dimW:Number(p.dimW)||OFFICIAL_PARCEL.dimW,dimH:Number(p.dimH)||OFFICIAL_PARCEL.dimH,originCity:p.originCity||(sellerRecordForShop(p.shop)||{}).city||OFFICIAL_PARCEL.originCity}}
+function parcelKgForItems(items){return items.reduce((s,i)=>{const pc=productParcel(i);return s+chargeableKg(pc.weightKg,pc.dimL,pc.dimW,pc.dimH)*(i.qty||1)},0)}
+function tcsNote(){return "Estimated TCS rate incl. approx. fuel/GST — final charge is confirmed at the TCS counter. Chargeable weight = higher of actual and volumetric (L×W×H/5000), rounded up to 0.5 kg."}
 const BASE=[
 {id:"adore-02",name:"Adore 02 Black Brown Hair Colour",price:499,stock:100,cat:"Beauty & Personal Care",sub:"Hair Care",shop:"Label via",rating:4.8,reviews:126,img:"https://img.drz.lazcdn.com/static/pk/p/16a159ef14f911e0312ecb1f74496ce3.jpg",desc:"Rich black-brown colour for a natural, glossy finish. Easy to apply at home with complete colouring kit."},
 {id:"adore-03",name:"Adore 03 Dark Brown Hair Colour",price:549,stock:100,cat:"Beauty & Personal Care",sub:"Hair Care",shop:"Label via",rating:4.9,reviews:98,img:"https://img.drz.lazcdn.com/static/pk/p/7f671387a2c90687d7477ba020e11d3d.jpg",desc:"Deep dark-brown shade that covers grey hair and leaves hair looking smooth, shiny and refreshed."},
@@ -565,7 +598,14 @@ function groupBasketBySeller(items){
 }
 function sellerOrderText(order,group){
  const lines=group.items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
- return `Assalam o Alaikum! New Label via order ${order.id} for ${group.shop}\n${lines}\nSeller total: ${money(group.subtotal)}\nPayment screenshot: customer has uploaded it on Label via and will attach/share it in this WhatsApp chat for verification.\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
+ const del=group.delivery?`\nTCS delivery (${group.delivery.serviceLabel||group.delivery.service}, ${group.delivery.originCity} → ${order.deliveryCity||""}, ${group.delivery.kg} kg): ${money(group.delivery.amount)}\nSeller total incl. delivery: ${money(group.subtotal+group.delivery.amount)}`:`\nSeller total: ${money(group.subtotal)}`;
+ return `Assalam o Alaikum! New Label via order ${order.id} for ${group.shop}\n${lines}\nItems total: ${money(group.subtotal)}${del}\nPayment screenshot: customer has uploaded it on Label via and will attach/share it in this WhatsApp chat for verification.\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
+}
+function deliveryForGroup(group,destCity,service){
+ const origin=productParcel(group.items[0]||{}).originCity;
+ const kg=parcelKgForItems(group.items);
+ const r=tcsRate(origin,destCity,service,kg);
+ return{...r,originCity:origin,serviceLabel:(TCS_SERVICES.find(s=>s[0]===service)||[])[1]||service};
 }
 function sellerWhatsAppLink(order,group){return "https://wa.me/"+group.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(sellerOrderText(order,group))}
 function stars(r,rev){return `<span class="stars">${"★".repeat(Math.round(r))}${"☆".repeat(5-Math.round(r))} <small>${r} (${rev})</small></span>`}
@@ -716,6 +756,14 @@ function modal(html,wide=false,cls=""){
  const sc=sheet.querySelector(".sheet-scroll");if(sc)sc.scrollTop=0;
  const foc=sheet.querySelector("input:not([type=file]):not([hidden]),select,textarea,button:not(.x)");if(foc&&window.innerWidth>640)setTimeout(()=>{try{foc.focus({preventScroll:true})}catch(e){}},60);
 }
+function updateProductTcs(id){
+ const p=prod(id),out=document.getElementById("tcsRateOut");if(!p||!out)return;
+ const city=document.getElementById("tcsCity").value,service=document.getElementById("tcsService").value;
+ const qty=Number((document.getElementById("pq")||{}).textContent)||1;
+ const pc=productParcel(p),kg=chargeableKg(pc.weightKg,pc.dimL,pc.dimW,pc.dimH)*qty;
+ const r=tcsRate(pc.originCity,city,service,kg);
+ out.textContent=`TCS delivery to ${city}: ${money(r.amount)} (${r.zoneLabel}, ${r.kg} kg chargeable)`;
+}
 function openProduct(id){
  const p=prod(id);if(!p)return;
  recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
@@ -727,7 +775,14 @@ function openProduct(id){
  <p class="muted" style="font-size:15px;line-height:1.6">${esc(p.desc||"")}</p>
  <p class="stock">${(p.stock??100)>0?`In stock (${p.stock??100} available)`:"Out of stock"} ${stockBadge(p)}</p>
  ${p.variations?`<p class="muted">Variations: ${esc(p.variations)}</p>`:""}${p.materials?`<p class="muted">Materials: ${esc(p.materials)}</p>`:""}${p.sku?`<p class="muted">SKU: ${esc(p.sku)}</p>`:""}${p.tags?`<p class="muted">Tags: ${esc(p.tags)}</p>`:""}${p.personalisation?`<p class="muted">✏️ Personalisation available: ${esc(p.personalisationPrompt||"Tell the seller your details on WhatsApp after ordering.")}</p>`:""}${p.shipMethod||p.shipDays?`<p class="muted">Delivery: ${esc(p.shipMethod||"Standard delivery")}${p.shipCost?` · ${money(Number(p.shipCost))}`:""}${p.shipDays?` · ${esc(p.shipDays)}`:""}</p>`:""}
- <p class="delivery">${deliveryEstimate()}</p><p class="muted">🔒 Payment is verified before dispatch.</p>
+ <p class="delivery">${deliveryEstimate()}</p>
+ <div class="paybox"><h3>🚚 TCS Delivery</h3>
+ <p class="muted">Parcel: ${productParcel(p).weightKg} kg · ${productParcel(p).dimL}×${productParcel(p).dimW}×${productParcel(p).dimH} cm · chargeable ${chargeableKg(productParcel(p).weightKg,productParcel(p).dimL,productParcel(p).dimW,productParcel(p).dimH)} kg · ships from ${esc(productParcel(p).originCity)}</p>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+ <div class="field"><label>Delivery city</label><select id="tcsCity" onchange="updateProductTcs('${p.id}')">${cityOptions("Lahore")}</select></div>
+ <div class="field"><label>TCS service</label><select id="tcsService" onchange="updateProductTcs('${p.id}')">${TCS_SERVICES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
+ <p id="tcsRateOut" style="font-weight:700"></p><p class="muted">${tcsNote()}</p></div>
+ <p class="muted">🔒 Payment is verified before dispatch.</p>
  <div class="field" style="margin-top:16px"><label>Quantity</label>
  <span class="qty"><button onclick="let e=document.getElementById('pq');e.textContent=Math.max(1,+e.textContent-1)">−</button><span id="pq">1</span><button onclick="let e=document.getElementById('pq');e.textContent=Math.min(${p.stock??100},+e.textContent+1)">+</button></span></div>
  <button class="bigbtn gold" onclick="addBasket('${p.id}',null,+document.getElementById('pq').textContent);closeAll();openBasket()">Add to Basket</button>
@@ -738,6 +793,7 @@ function openProduct(id){
   <div class="body"><div class="shopname">${esc(r.shop)}</div><h3 onclick="openProduct('${r.id}')">${esc(r.name)}</h3>
   <div class="price"><small>PKR</small> ${Number(r.price).toLocaleString()}</div>
   <button class="add" onclick="addBasket('${r.id}',this)">Add to Basket</button></div></article>`).join("")}</div>`:""}`,true);
+ updateProductTcs(id);
 }
 const G_ICON=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
 let otpEmail="",otpSent=false,otpResendUntil=0,otpTimer=null;
@@ -1065,18 +1121,37 @@ function doSeller(e){e.preventDefault();
  toast("Shop opened! Welcome to Label via, "+shop.name+". Verification is pending.");
  openSellerCenter("listings");return false;
 }
+let checkoutCity="Lahore",checkoutService="cod";
+function checkoutTotals(){
+ const items=basketItems(),groups=groupBasketBySeller(items);
+ groups.forEach(g=>{g.delivery=deliveryForGroup(g,checkoutCity,checkoutService);g.total=g.subtotal+g.delivery.amount});
+ const subtotal=groups.reduce((a,g)=>a+g.subtotal,0),deliveryTotal=groups.reduce((a,g)=>a+g.delivery.amount,0);
+ return{items,groups,subtotal,deliveryTotal,total:subtotal+deliveryTotal};
+}
+function updateCheckoutTotals(){
+ const c=document.getElementById("coCity"),sv=document.getElementById("coService");
+ if(c)checkoutCity=c.value;if(sv)checkoutService=sv.value;
+ const t=checkoutTotals(),sum=document.getElementById("coSummary");
+ if(sum)sum.innerHTML=t.groups.map(g=>`<div><span><b>${esc(g.shop)}</b><br>${g.items.map(i=>esc(i.name)+" x "+i.qty).join("<br>")}<br><small>TCS ${esc(g.delivery.serviceLabel)} ${esc(g.delivery.originCity)} \u2192 ${esc(checkoutCity)} (${esc(g.delivery.zoneLabel)}, ${g.delivery.kg} kg): ${money(g.delivery.amount)}</small><br><small>${g.whatsapp?"Order WhatsApp will go directly to this seller.":"\u26a0 Seller WhatsApp number missing \u2014 this seller cannot receive the order yet."}</small></span><b>${money(g.total)}</b></div>`).join("")+`<div><span>Items subtotal<br>TCS delivery total</span><b>${money(t.subtotal)}<br>${money(t.deliveryTotal)}</b></div><div><span><b>Grand total (incl. delivery)</b></span><b>${money(t.total)}</b></div>`;
+ const pay=document.getElementById("coPayHead");if(pay)pay.textContent="Pay "+money(t.total);
+ const intro=document.getElementById("coIntro");if(intro)intro.innerHTML=`${t.items.length} item(s) \u00b7 Items ${money(t.subtotal)} + TCS delivery ${money(t.deliveryTotal)} = Total <b>${money(t.total)}</b>. Pay by Card, QR Code, or Bank Transfer below. For QR / bank, upload your payment screenshot with your order.`;
+}
 function openCheckout(){
  const items=basketItems();
  if(!items.length){toast("Your basket is empty.");return}
  if(!verificationGate("place an order"))return
- const total=items.reduce((s,i)=>s+i.qty*i.price,0);
- const groups=groupBasketBySeller(items);
+ const t=checkoutTotals();
  pendingShot="";
- modal(`<h2>Checkout</h2><p class="muted">${items.length} item(s) · Total <b>${money(total)}</b>. Pay by Card, QR Code, or Bank Transfer below. For QR / bank, upload your payment screenshot with your order.</p>
- <div class="summary" aria-label="Order by seller">${groups.map(g=>`<div><span><b>${esc(g.shop)}</b><br>${g.items.map(i=>esc(i.name)+" x "+i.qty).join("<br>")}<br><small>${g.whatsapp?"Order WhatsApp will go directly to this seller.":"⚠ Seller WhatsApp number missing — this seller cannot receive the order yet."}</small></span><b>${money(g.subtotal)}</b></div>`).join("")}</div>
- <p class="muted">${groups.length>1?"Your basket has items from "+groups.length+" sellers. After placing the order, send each seller their own WhatsApp order below.":"Your order WhatsApp will go directly to the seller."}</p>
- <p class="delivery">${deliveryEstimate()}</p><div class="paybox"><h3>Pay ${money(total)}</h3><p class="muted">Choose how to pay. Order is confirmed after payment verification.</p>
- ${paymentChoices("checkoutPay",total,"LV-ORDER-"+Date.now().toString().slice(-8))}
+ modal(`<h2>Checkout</h2><p class="muted" id="coIntro"></p>
+ <div class="paybox"><h3>\U0001f69a TCS Delivery</h3>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+ <div class="field"><label>Delivery city *</label><select id="coCity" onchange="updateCheckoutTotals()">${cityOptions(checkoutCity)}</select></div>
+ <div class="field"><label>TCS service *</label><select id="coService" onchange="updateCheckoutTotals()">${TCS_SERVICES.map(([v,l])=>`<option value="${v}" ${v===checkoutService?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ <p class="muted">${tcsNote()} Delivery is charged per seller parcel and added to your order total.</p></div>
+ <div class="summary" id="coSummary" aria-label="Order by seller"></div>
+ <p class="muted">${t.groups.length>1?"Your basket has items from "+t.groups.length+" sellers. After placing the order, send each seller their own WhatsApp order below.":"Your order WhatsApp will go directly to the seller."}</p>
+ <p class="delivery">${deliveryEstimate()}</p><div class="paybox"><h3 id="coPayHead">Pay ${money(t.total)}</h3><p class="muted">Choose how to pay the grand total incl. TCS delivery. Order is confirmed after payment verification.</p>
+ ${paymentChoices("checkoutPay",t.total,"LV-ORDER-"+Date.now().toString().slice(-8))}
  </div>
  <form onsubmit="return placeOrder(event)">
  <div class="field"><label>Your name</label><input id="coName" required value="${esc(profile.name||user.name||"")}"></div>
@@ -1085,15 +1160,15 @@ function openCheckout(){
  <div class="field"><label>Payment screenshot (compulsory)</label><input id="payShot" type="file" accept="image/*" required onchange="handleShot(this)"><div class="thumbs" id="shotThumb"></div></div>
  <button type="submit" class="bigbtn gold">Place Order &amp; Send to Seller on WhatsApp</button></form>`);
  if(profile.phone)$("#coPhone").value=profile.phone.replace(/^\+\d+/,"");
+ updateCheckoutTotals();
 }
 function placeOrder(e){e.preventDefault();
  if(!verificationGate("place an order"))return false;
  if(!pendingShot){toast("Please upload your payment screenshot.");return false}
- const items=basketItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
- const groups=groupBasketBySeller(items);
+ const ct=checkoutTotals(),items=ct.items,groups=ct.groups,total=ct.total;
  const missing=groups.filter(g=>!g.whatsapp);
  if(missing.length){toast("Seller WhatsApp number missing for: "+missing.map(g=>g.shop).join(", ")+". This order cannot be sent to that seller yet.");return false}
- const _now=new Date(),_estA=new Date(_now.getTime()+2*864e5).toISOString().slice(0,10),_estB=new Date(_now.getTime()+5*864e5).toISOString().slice(0,10);const order={id:"LV"+Date.now().toString().slice(-8),date:_now.toISOString().slice(0,10),createdAt:_now.toISOString(),accountEmail:user.email,deliveryEstimate:{from:_estA,to:_estB},timeline:[{status:"New",at:_now.toISOString()}],customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,shop:i.shop})),sellerGroups:groups.map(g=>({shop:g.shop,whatsapp:g.whatsapp,subtotal:g.subtotal,items:g.items.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,shop:i.shop}))})),total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
+ const _now=new Date(),_estA=new Date(_now.getTime()+2*864e5).toISOString().slice(0,10),_estB=new Date(_now.getTime()+5*864e5).toISOString().slice(0,10);const order={id:"LV"+Date.now().toString().slice(-8),date:_now.toISOString().slice(0,10),createdAt:_now.toISOString(),accountEmail:user.email,deliveryEstimate:{from:_estA,to:_estB},timeline:[{status:"New",at:_now.toISOString()}],customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,shop:i.shop})),sellerGroups:groups.map(g=>({shop:g.shop,whatsapp:g.whatsapp,subtotal:g.subtotal,delivery:g.delivery,total:g.total,items:g.items.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,shop:i.shop}))})),subtotal:ct.subtotal,deliveryTotal:ct.deliveryTotal,deliveryCity:checkoutCity,deliveryService:checkoutService,total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
  const _sp=spamCheck(order.address+" "+order.customer);if(!_sp.ok&&_sp.flags.includes("scam phrase")){toast("Please check your details and try again.");return false}
  orders.unshift(order);try{save("lv_orders",orders)}catch(err){orders.shift();toast("Screenshot too large to save. Please upload a smaller screenshot.");return false}
  renewListingsOnSale(order); /* Rs 5 auto-renewal fee per sold listing, recorded in fees ledger */
@@ -1101,7 +1176,7 @@ function placeOrder(e){e.preventDefault();
  basket={};save("lv_basket",basket);renderHeader();renderBasket();
  toast("Order placed! Now send it to the seller on WhatsApp.");
  modal(`<h2>Order placed ✓</h2><p class="muted">Order <b>${order.id}</b> · Total <b>${money(total)}</b>. Send your order directly to ${groups.length>1?"each seller":"the seller"} on WhatsApp, and attach your payment screenshot in the chat for verification.</p>
- ${groups.map(g=>`<div class="paybox"><h3>${esc(g.shop)} — ${money(g.subtotal)}</h3><p class="muted">${g.items.map(i=>esc(i.name)+" x "+i.qty+" = "+money(i.price*i.qty)).join("<br>")}</p><a class="bigbtn gold" style="display:block;text-align:center;text-decoration:none" href="${sellerWhatsAppLink(order,g)}" target="_blank" rel="noopener">💬 Send Order to ${esc(g.shop)} on WhatsApp</a></div>`).join("")}
+ ${groups.map(g=>`<div class="paybox"><h3>${esc(g.shop)} — ${money(g.total)}</h3><p class="muted">${g.items.map(i=>esc(i.name)+" x "+i.qty+" = "+money(i.price*i.qty)).join("<br>")}<br>TCS delivery to ${esc(checkoutCity)}: ${money(g.delivery.amount)}</p><a class="bigbtn gold" style="display:block;text-align:center;text-decoration:none" href="${sellerWhatsAppLink(order,g)}" target="_blank" rel="noopener">💬 Send Order to ${esc(g.shop)} on WhatsApp</a></div>`).join("")}
  <button type="button" class="bigbtn ghost" onclick="closeAll()">Done</button>`);
  return false;
 }
@@ -1118,16 +1193,21 @@ function openSellerCenter(tab="dashboard"){
  let body="";
  if(tab==="dashboard"){
   const units=myOrders.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty,0),0);
+  const bill=sellerBilling(shop.name,payoutCalc(shopSales(shop)).net);
   body=`<h2>Dashboard</h2><p class="muted">${esc(shop.name)} · ${esc(shop.verification||"")}</p><div class="statgrid"><div class="stat"><b>${mine.length}</b><span>Listings</span></div>
   <div class="stat"><b>${myOrders.length}</b><span>Orders</span></div><div class="stat"><b>${units}</b><span>Units sold</span></div>
-  <div class="stat"><b>${money(shopSales(shop))}</b><span>Total sales</span></div></div>
+  <div class="stat"><b>${money(shopSales(shop))}</b><span>Total sales</span></div>
+  <div class="stat"><b style="${bill.balance<0?"color:#b3261e":""}">${balanceText(bill.balance)}</b><span>Current balance${bill.due?" (amount due)":""}</span></div>
+  <div class="stat"><b>${money(bill.feesThisWeek)}</b><span>Listing fees this week</span></div>
+  <div class="stat"><b style="font-size:18px">${fmtDay(bill.nextBill)}</b><span>Next weekly bill date</span></div></div>
+  ${bill.due?`<p class="muted" style="margin-top:14px;color:#b3261e">Your balance is <b>${balanceText(bill.balance)}</b>. Listing fees are deducted from your payouts first; the remaining ${money(bill.due)} is due on your weekly bill (${fmtDay(bill.nextBill)}). See Shop Manager → Payouts for statements.</p>`:""}
   <p style="margin-top:18px"><button class="cta" onclick="openSellerCenter('listings')">+ Add Listing</button></p>
   ${mine.some(p=>(p.stock??100)<5)?`<p class="muted" style="margin-top:14px;color:#b3261e">⚠ Some listings are low on stock.</p>`:""}`;
  }else if(tab==="listings"){
-  body=`<h2>Listings</h2><p class="muted">Add a listing the Etsy way: pictures &amp; alt text first, then title, description, category and price. Listing fee is <b>Rs 5 per listing</b> for 4 months — when it sells, it renews automatically for another Rs 5. Official Label via listings are exempt.</p>
+  body=`<h2>Listings</h2><p class="muted">Add a listing the Etsy way: pictures &amp; alt text first, then title, description, category and price. Listing fee is <b>Rs 5 per listing</b> for 2 months. You do not pay at publish — Rs 5 listing fee will be added to your balance and billed weekly (deducted from payouts first). When it sells, it renews automatically for another 2 months (+ Rs 5 to your balance), and you can renew manually anytime. Official Label via listings are exempt.</p>
   ${listingFormHtml(shop.name)}
   <h3 style="margin:22px 0 8px">Your listings (${mine.length})</h3>
-  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Expiry / Renew Date</th><th>Listing Fee</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.alt||p.name)}"></td><td>${esc(p.name)}${p.sku?`<br><small>SKU: ${esc(p.sku)}</small>`:""}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td>${p.shop==="Label via"?"No expiry (official)":(p.expiresAt?fmtDay(p.expiresAt)+(listingExpired(p)?' <b style="color:#b3261e">Expired</b>':""):"—")}${p.renewals?`<br><small>Renewed ${p.renewals} time(s)</small>`:""}</td><td>${p.shop==="Label via"?"Exempt":money(p.listingFee??LISTING_FEE)+"<br><small>"+esc(p.feeStatus||"Deducted from payouts")+"</small>"}</td><td>${p.shop!=="Label via"?`<button class="smallbtn" onclick="renewListing('${p.id}')">Renew — Rs 5</button> `:""}<button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
+  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Expiry / Renew Date</th><th>Listing Fee</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.alt||p.name)}"></td><td>${esc(p.name)}${p.sku?`<br><small>SKU: ${esc(p.sku)}</small>`:""}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td>${p.shop==="Label via"?"No expiry (official)":(p.expiresAt?fmtDay(p.expiresAt)+(listingExpired(p)?' <b style="color:#b3261e">Expired</b>':""):"—")}${p.renewals?`<br><small>Renewed ${p.renewals} time(s)</small>`:""}</td><td>${p.shop==="Label via"?"Exempt":money(p.listingFee??LISTING_FEE)+"<br><small>"+esc(p.feeStatus||"Added to balance — billed weekly")+"</small>"}</td><td>${p.shop!=="Label via"?`<button class="smallbtn" onclick="renewListing('${p.id}')">Renew (+ Rs 5 balance)</button> `:""}<button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
  }else if(tab==="orders"){
   body=`<h2>Orders</h2>`+(myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.paymentStatus||"")}${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" alt="Payment screenshot" style="width:70px;height:70px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`);
  }else if(tab==="payouts"){
@@ -1135,20 +1215,25 @@ function openSellerCenter(tab="dashboard"){
   const delivered=myOrders.filter(o=>o.status==="Delivered");
   const paid=delivered.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0),0);
   const pending=total-paid;
-  const myFees=feesForShop(shop.name);
-  const feesDeducted=myFees.filter(f=>f.deductedFromPayout).reduce((s,f)=>s+f.amount,0);
-  const feesTotal=myFees.reduce((s,f)=>s+f.amount,0);
+  const bill=sellerBilling(shop.name,payoutCalc(total).net);
+  const myFees=bill.fees,feesTotal=bill.feesTotal;
   const next=delivered.length?new Date(new Date(delivered[0].date).getTime()+7*864e5).toISOString().slice(0,10):"After first delivered order (+7 days)";
   body=`<h2>Payouts</h2><p class="muted">Payout is released about 7 days after an order is delivered.</p>
   <div class="statgrid"><div class="stat"><b>${money(total)}</b><span>Total sales</span></div>
   <div class="stat"><b>${money(payoutCalc(pending).net)}</b><span>Pending payout (after 10% commission)</span></div>
   <div class="stat"><b>${money(payoutCalc(paid).net)}</b><span>Paid / releasable (after commission)</span></div>
   <div class="stat"><b>${money(payoutCalc(total).commission)}</b><span>Marketplace commission (10% estimate)</span></div>
-  <div class="stat"><b>${money(payoutCalc(total).net-feesDeducted)}</b><span>Your net earnings (after commission &amp; listing fees)</span></div>
-  <div class="stat"><b>${money(feesTotal)}</b><span>Listing / renewal fees (Rs 5 each)</span></div>
+  <div class="stat"><b style="${bill.balance<0?"color:#b3261e":""}">${balanceText(bill.balance)}</b><span>Current balance${bill.due?" (amount due)":" (after commission &amp; listing fees)"}</span></div>
+  <div class="stat"><b>${money(bill.due)}</b><span>Balance due (after deducting fees from payouts)</span></div>
+  <div class="stat"><b>${money(bill.feesThisWeek)}</b><span>Listing fees this week</span></div>
+  <div class="stat"><b style="font-size:18px">${fmtDay(bill.nextBill)}</b><span>Next weekly bill date</span></div>
+  <div class="stat"><b>${money(feesTotal)}</b><span>All listing / renewal fees (Rs 5 each)</span></div>
   <div class="stat"><b style="font-size:18px">${next}</b><span>Next payout date (estimate)</span></div></div>
+  <p class="muted">Listing fees (Rs 5 per listing / renewal) are never charged at publish. They are added to your balance as due, billed <b>weekly</b> (statement Monday–Sunday, bill due the following Monday), and deducted from your payouts first. Any remaining amount stays as negative balance due.</p>
+  <h3 style="margin:22px 0 8px">Weekly statements</h3>
+  ${bill.statements.length?`<table><tr><th>Statement week</th><th>Bill date</th><th>Fees</th><th>Status</th></tr>${bill.statements.map(st=>`<tr><td>${fmtDay(st.weekStart)} – ${fmtDay(new Date(st.billDate.getTime()-864e5))}</td><td>${fmtDay(st.billDate)}</td><td>− ${money(st.amount)}</td><td>${st.status}</td></tr>`).join("")}</table>`:`<p class="muted">No weekly statements yet.</p>`}
   <h3 style="margin:22px 0 8px">Fees ledger (Rs 5 listing &amp; renewal fees)</h3>
-  ${myFees.length?`<table><tr><th>Date</th><th>Listing</th><th>Type</th><th>Fee</th><th>Status</th></tr>${myFees.map(f=>`<tr><td>${fmtDay(f.date)}</td><td>${esc(f.title||f.listingId)}</td><td>${esc(f.type)}</td><td>${money(f.amount)}</td><td>${esc(f.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No listing fees yet. Each new listing and each renewal on sale is Rs 5.</p>`}
+  ${myFees.length?`<table><tr><th>Date</th><th>Listing</th><th>Type</th><th>Fee</th><th>Status</th></tr>${myFees.map(f=>`<tr><td>${fmtDay(f.date)}</td><td>${esc(f.title||f.listingId)}</td><td>${esc(f.type)}</td><td>− ${money(f.amount)}</td><td>${esc(f.status||"Added to balance — billed weekly")}</td></tr>`).join("")}</table>`:`<p class="muted">No listing fees yet. Each new listing and each renewal on sale adds Rs 5 to your balance.</p>`}
   <h3 style="margin:22px 0 8px">Payout history</h3>
   ${myOrders.length?`<table><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Expected payout</th></tr>${myOrders.map(o=>{const amt=o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0);const exp=new Date(new Date(o.date).getTime()+7*864e5).toISOString().slice(0,10);return `<tr><td>${o.id}</td><td>${o.date}</td><td>${money(payoutCalc(amt).net)}<br><small>sale ${money(amt)} − commission ${money(payoutCalc(amt).commission)}</small></td><td>${o.status==="Delivered"?"Paid / releasable":"Pending"}</td><td>${exp}</td></tr>`}).join("")}</table>`:`<p class="muted">No payouts yet.</p>`}`;
  }else if(tab==="payment"){
@@ -1178,18 +1263,36 @@ function openSellerCenter(tab="dashboard"){
 function savePayoutInfo(e){e.preventDefault();const shop=myShop();shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();save("lv_sellers",sellers);toast("Payment settings saved.");return false}
 
 /* ===== Etsy-style listing flow + Rs 5 listing fee ===== */
-const LISTING_FEE=5,LISTING_DAYS=120; /* Rs 5 per listing, 4 months like Etsy; auto-renews on sale for another Rs 5. Official Label via listings exempt. */
+const LISTING_FEE=5,LISTING_DAYS=60; /* Rs 5 per listing, 2 months (60 days). Fee is NOT paid at publish: it is added to the seller balance as due (minus) and billed weekly, deducted from payouts first. Auto-renews on sale (+Rs 5 balance); manual renew anytime (+Rs 5 balance, +2 months). Official Label via listings exempt. */
 const SUBCATS={"Electronics":["Mobiles","Computers","Audio","Cameras","Accessories","Other"],"Fashion":["Men","Women","Kids","Shoes","Bags","Watches & Jewellery"],"Home & Kitchen":["Furniture","Kitchen","Decor","Bedding","Cleaning","Other"],"Beauty & Personal Care":["Skin Care","Hair Care","Foot Care","Makeup","Fragrance","Personal Care"],"Sports":["Fitness","Cycling","Outdoor","Team Sports","Other"],"Toys":["Kids Toys","Games","Educational","Other"],"Grocery":["Food","Drinks","Snacks","Household","Other"],"Automotive":["Car Accessories","Bike Accessories","Care","Other"],"Baby":["Baby Care","Clothing","Feeding","Toys","Other"],"Pet Supplies":["Food","Care","Toys","Accessories","Other"]};
-let listingPhotos=[],listingStep=1,listingFeeShot="",listingDragIdx=-1,listingShopName="";
+let listingPhotos=[],listingStep=1,listingDragIdx=-1,listingShopName="";
 function listingFeeFor(shopName){return shopName==="Label via"?0:LISTING_FEE}
 function feesLedger(){return load("lv_fees",[])}
 function feesForShop(shopName){return feesLedger().filter(f=>f.shop===shopName)}
-function recordListingFee(shopName,listingId,title,type,deducted,status){
+function recordListingFee(shopName,listingId,title,type){
  if(shopName==="Label via")return null;
  const fees=feesLedger();
- const entry={id:"FEE-"+Date.now().toString().slice(-8)+Math.floor(Math.random()*90+10),shop:shopName,listingId,title,type,amount:LISTING_FEE,date:new Date().toISOString(),deductedFromPayout:!!deducted,status:status||(deducted?"Deducted from payouts":"Paid - verification pending")};
+ const entry={id:"FEE-"+Date.now().toString().slice(-8)+Math.floor(Math.random()*90+10),shop:shopName,listingId,title,type,amount:LISTING_FEE,date:new Date().toISOString(),status:"Added to balance — billed weekly"};
  fees.unshift(entry);save("lv_fees",fees);return entry;
 }
+/* Weekly billing (Etsy-style): fees accumulate in the seller balance as minus/due.
+   Statement week runs Monday–Sunday; the bill is due on the following Monday.
+   Fees are deducted from payouts first; any remaining amount stays as negative balance due. */
+function billingWeekStart(v){const d=new Date(v||Date.now());d.setHours(0,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d}
+function nextBillDate(v){const d=billingWeekStart(v);d.setDate(d.getDate()+7);return d}
+function sellerBilling(shopName,netEarnings){
+ const fees=feesForShop(shopName);
+ const feesTotal=fees.reduce((a,f)=>a+f.amount,0);
+ const ws=billingWeekStart(),we=nextBillDate();
+ const feesThisWeek=fees.filter(f=>{const d=new Date(f.date);return d>=ws&&d<we}).reduce((a,f)=>a+f.amount,0);
+ const balance=(netEarnings||0)-feesTotal; /* negative = amount due, e.g. -5, -10, -20, -50 */
+ const due=Math.max(0,-balance);
+ const byWeek={};
+ fees.forEach(f=>{const k=billingWeekStart(f.date).toISOString().slice(0,10);byWeek[k]=(byWeek[k]||0)+f.amount});
+ const statements=Object.keys(byWeek).sort().reverse().map(k=>{const start=new Date(k+"T00:00:00");const bill=nextBillDate(start);return{weekStart:start,billDate:bill,amount:byWeek[k],status:bill<=new Date()?"Due":"Upcoming"}});
+ return{fees,feesTotal,feesThisWeek,balance,due,nextBill:we,weekStart:ws,statements};
+}
+function balanceText(balance){return balance<0?"− "+money(Math.abs(balance)):money(balance)}
 function listingExpiryDate(from){const base=from&&new Date(from)>new Date()?new Date(from):new Date();return new Date(base.getTime()+LISTING_DAYS*864e5).toISOString()}
 function fmtDay(v){if(!v)return "—";const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function listingExpired(p){return !!(p.expiresAt&&new Date(p.expiresAt)<=new Date())}
@@ -1198,8 +1301,8 @@ function renewListing(id,auto){
  if(p.shop==="Label via"){p.expiresAt=listingExpiryDate(p.expiresAt);save("lv_products",custom);return true}
  p.expiresAt=listingExpiryDate(p.expiresAt);p.renewals=(p.renewals||0)+1;p.lastRenewedAt=new Date().toISOString();
  save("lv_products",custom);
- recordListingFee(p.shop,p.id,p.name,auto?"Auto-renewal on sale":"Manual renewal",true,"Deducted from payouts");
- if(!auto){renderCats();render();toast("Listing renewed for 4 months. Rs 5 fee recorded in Payouts.");openSellerCenter("listings")}
+ recordListingFee(p.shop,p.id,p.name,auto?"Auto-renewal on sale":"Manual renewal");p.feeStatus="Rs 5 added to balance — billed weekly";save("lv_products",custom);
+ if(!auto){renderCats();render();toast("Listing renewed for 2 months. Rs 5 added to your balance (billed weekly).");openSellerCenter("listings")}
  return true;
 }
 function renewListingsOnSale(order){
@@ -1217,7 +1320,7 @@ function collectListing(){
  const pers=document.getElementById("newPersonalisation");
  return{photos:listingPhotos,title:v("newName"),desc:v("newDesc"),cat:v("newCat"),sub:v("newSub"),price:v("newPrice"),stock:v("newStock"),
  sku:v("newSku"),variations:v("newVariations"),tags:v("newTags"),materials:v("newMaterials"),
- shipMethod:v("newShipMethod"),shipCost:v("newShipCost"),shipDays:v("newShipDays"),
+ shipMethod:v("newShipMethod"),shipDays:v("newShipDays"),weightKg:v("newWeightKg"),dimL:v("newDimL"),dimW:v("newDimW"),dimH:v("newDimH"),originCity:v("newOriginCity"),
  personalisation:!!(pers&&pers.checked),personalisationPrompt:v("newPersPrompt"),savedAt:new Date().toISOString()};
 }
 function saveListingDraft(silent){
@@ -1225,7 +1328,7 @@ function saveListingDraft(silent){
  try{save(listingDraftKey(listingShopName),collectListing());if(!silent)toast("Draft saved. You can continue later from Shop Manager → Listings.");return true}
  catch(e){if(!silent)toast("Draft too large to save. Please use fewer/smaller photos.");return false}
 }
-function clearListingDraft(){localStorage.removeItem(listingDraftKey(listingShopName));listingPhotos=[];listingFeeShot="";openSellerCenter("listings");toast("Draft cleared.")}
+function clearListingDraft(){localStorage.removeItem(listingDraftKey(listingShopName));listingPhotos=[];openSellerCenter("listings");toast("Draft cleared.")}
 function subOptions(cat,sel){return (SUBCATS[cat]||["Other"]).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")}
 function onListingCatChange(){const cat=$("#newCat").value;$("#newSub").innerHTML=subOptions(cat,"")}
 function renderListingPhotos(){
@@ -1256,12 +1359,6 @@ function moveListingPhoto(i,dir){const j=i+dir;if(j<0||j>=listingPhotos.length)r
 function makeCoverPhoto(i){const[ph]=listingPhotos.splice(i,1);listingPhotos.unshift(ph);renderListingPhotos();toast("Cover photo updated.")}
 function removeListingPhoto(i){listingPhotos.splice(i,1);renderListingPhotos()}
 function dropListingPhoto(i){if(listingDragIdx<0||listingDragIdx===i)return;const[ph]=listingPhotos.splice(listingDragIdx,1);listingPhotos.splice(i,0,ph);listingDragIdx=-1;renderListingPhotos()}
-async function handleFeeShot(input){if(!input.files[0])return;listingFeeShot=await compressImage(input.files[0],900);const t=document.getElementById("feeShotThumb");if(t)t.innerHTML=`<img src="${listingFeeShot}" alt="Listing fee payment screenshot">`;toast("Listing fee payment screenshot attached")}
-function listingFeeChoice(){const r=document.querySelector('input[name="feePay"]:checked');return r?r.value:"deduct"}
-function onFeeChoiceChange(){
- const payNow=listingFeeChoice()==="paynow";
- const box=document.getElementById("feePayNowBox");if(box)box.hidden=!payNow;
-}
 function validateListingStep(step,quiet){
  const d=collectListing();let msg="";
  if(step===1){
@@ -1278,7 +1375,9 @@ function validateListingStep(step,quiet){
   if(!(Number(d.price)>=1))msg="Step 5: please enter a price of at least PKR 1.";
   else if(d.stock===""||Number(d.stock)<0||!Number.isInteger(Number(d.stock)))msg="Step 5: stock must be a whole number (0 or more).";
   else if(d.tags&&d.tags.split(",").map(x=>x.trim()).filter(Boolean).length>13)msg="Step 5: maximum 13 tags, separated by commas.";
-  else if(d.shipCost!==""&&Number(d.shipCost)<0)msg="Step 5: delivery cost cannot be negative.";
+  else if(!(Number(d.weightKg)>0))msg="Step 5: please enter parcel weight in kg (needed for TCS delivery rate).";
+  else if(!(Number(d.dimL)>0&&Number(d.dimW)>0&&Number(d.dimH)>0))msg="Step 5: please enter parcel dimensions L x W x H in cm (needed for TCS volumetric weight).";
+  else if(!d.originCity)msg="Step 5: please choose your origin (dispatch) city for TCS delivery.";
   else if(d.personalisation&&!d.personalisationPrompt)msg="Step 5: write what personalisation details the buyer should give, or untick personalisation.";
  }
  if(msg&&!quiet)toast(msg);
@@ -1307,14 +1406,11 @@ function refreshListingPreview(){
   <div class="price" style="font-size:26px"><small>PKR</small> ${Number(d.price||0).toLocaleString()}</div>
   <p class="muted">${esc(d.desc||"Your description will appear here.")}</p>
   <p class="muted">Stock: ${esc(d.stock||"0")}${d.sku?` · SKU: ${esc(d.sku)}`:""}${d.variations?`<br>Variations: ${esc(d.variations)}`:""}${d.materials?`<br>Materials: ${esc(d.materials)}`:""}${d.tags?`<br>Tags: ${esc(d.tags)}`:""}
-  <br>Delivery: ${esc(d.shipMethod||"Standard delivery")}${d.shipCost?` · ${money(Number(d.shipCost))}`:""}${d.shipDays?` · ${esc(d.shipDays)}`:""}
+  <br>Delivery: TCS from ${esc(d.originCity||"Lahore")} · parcel ${esc(d.weightKg||"?")} kg, ${esc(d.dimL||"?")}×${esc(d.dimW||"?")}×${esc(d.dimH||"?")} cm · chargeable ${chargeableKg(d.weightKg,d.dimL,d.dimW,d.dimH)} kg${d.shipDays?` · ${esc(d.shipDays)}`:""}
   ${d.personalisation?`<br>✏️ Personalisation: ${esc(d.personalisationPrompt)}`:""}</p></div></div>
   <div class="paybox"><h3>Listing fee: ${fee?money(fee):"Free (official Label via shop)"}</h3>
-  ${fee?`<p class="muted">Publishing this listing costs <b>Rs 5</b>. It stays live for <b>4 months</b> (until ${fmtDay(listingExpiryDate())}). When it sells, it <b>renews automatically for another 4 months and another Rs 5</b> is recorded. Expiry / renew date is shown in Shop Manager → Listings, and every fee is recorded in Payouts → Fees ledger.</p>
-  <label style="display:block;margin:10px 0"><input type="radio" name="feePay" value="deduct" checked onchange="onFeeChoiceChange()"> Deduct Rs 5 from my payouts (recommended)</label>
-  <label style="display:block;margin:10px 0"><input type="radio" name="feePay" value="paynow" onchange="onFeeChoiceChange()"> Pay Rs 5 now by Card / QR / Bank and upload screenshot</label>
-  <div id="feePayNowBox" hidden>${paymentChoices("listingFee",fee,"LV-FEE-"+Date.now().toString().slice(-8))}
-  <div class="field"><label>Rs 5 payment screenshot (compulsory if paying now)</label><input type="file" accept="image/*" onchange="handleFeeShot(this)"><div class="thumbs" id="feeShotThumb"></div></div></div>`
+  ${fee?`<p class="muted">Rs 5 listing fee will be added to your balance.</p>
+  <p class="muted">You do <b>not</b> pay now. The fee is added to your seller balance as due (for example − Rs 5, − Rs 10, − Rs 20, − Rs 50) and billed <b>weekly</b> — it is deducted from your payouts first, and any remaining amount stays as your balance due. Your listing stays live for <b>2 months</b> (until ${fmtDay(listingExpiryDate())}). When it sells, it <b>renews automatically for another 2 months</b> and another Rs 5 is added to your balance. You can also renew manually anytime from Shop Manager → Listings (+ Rs 5 to your balance, expiry extends 2 months). See your balance, next bill date and statements in Shop Manager → Payouts.</p>`
   :`<p class="muted">Official Label via listings have no listing fee and no renewal fee.</p>`}
   </div>`;
 }
@@ -1344,9 +1440,17 @@ function listingFormHtml(shopName){
   <div class="field"><label>Variations (optional)</label><input id="newVariations" placeholder="e.g. Size: S, M, L · Colour: Black, Brown"></div></div>
   <div class="field"><label>Tags (optional, max 13, comma separated)</label><input id="newTags" placeholder="gift for him, handmade, leather wallet"></div>
   <div class="field"><label>Materials (optional)</label><input id="newMaterials" placeholder="e.g. Leather, cotton, wood"></div>
+  <h4 style="margin:16px 0 6px">🚚 TCS parcel details *</h4>
+  <p class="muted">TCS delivery rate is calculated from parcel weight and size. Chargeable weight = higher of actual weight and volumetric weight (L×W×H/5000), rounded up to 0.5 kg.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div class="field"><label>Parcel weight (kg) *</label><input id="newWeightKg" type="number" min="0.1" step="0.1" placeholder="e.g. 0.5"></div>
+  <div class="field"><label>Origin city (dispatch city) *</label><select id="newOriginCity">${cityOptions("Lahore")}</select></div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
-  <div class="field"><label>Delivery / shipping method</label><input id="newShipMethod" placeholder="Standard delivery"></div>
-  <div class="field"><label>Delivery cost (PKR)</label><input id="newShipCost" type="number" min="0" step="1" placeholder="0"></div>
+  <div class="field"><label>Length (cm) *</label><input id="newDimL" type="number" min="1" step="1" placeholder="L"></div>
+  <div class="field"><label>Width (cm) *</label><input id="newDimW" type="number" min="1" step="1" placeholder="W"></div>
+  <div class="field"><label>Height (cm) *</label><input id="newDimH" type="number" min="1" step="1" placeholder="H"></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div class="field"><label>Delivery / shipping method</label><input id="newShipMethod" placeholder="TCS" value="TCS"></div>
   <div class="field"><label>Delivery time</label><input id="newShipDays" placeholder="2–5 days"></div></div>
   <label style="display:block;margin:12px 0"><input type="checkbox" id="newPersonalisation" onchange="document.getElementById('persPromptWrap').hidden=!this.checked"> Offer personalisation (buyer can add a name / message)</label>
   <div class="field" id="persPromptWrap" hidden><label>What should the buyer tell you?</label><input id="newPersPrompt" placeholder="e.g. Name to engrave (max 10 letters)"></div></section>
@@ -1356,11 +1460,11 @@ function listingFormHtml(shopName){
   <button type="button" class="bigbtn ghost" onclick="saveListingDraft()">💾 Save Draft</button>
   <button type="button" class="bigbtn ghost" onclick="clearListingDraft()">Clear Draft</button>
   <button type="button" class="bigbtn" id="listingNextBtn" onclick="listingStepGo(listingStep+1)">Next →</button>
-  <button type="submit" class="bigbtn gold" id="listingPublishBtn">Publish Listing${listingFeeFor(shopName)?" — Rs 5 fee":""}</button>
+  <button type="submit" class="bigbtn gold" id="listingPublishBtn">Publish Listing</button>
  </div></form>`;
 }
 function initListingForm(shopName){
- listingShopName=shopName;listingStep=1;listingFeeShot="";
+ listingShopName=shopName;listingStep=1;
  const draft=load(listingDraftKey(shopName),null);
  listingPhotos=draft&&Array.isArray(draft.photos)?draft.photos.slice(0,20):[];
  if(draft){
@@ -1369,33 +1473,31 @@ function initListingForm(shopName){
   if(draft.cat){set("newCat",draft.cat);$("#newSub").innerHTML=subOptions(draft.cat,draft.sub||"")}
   set("newPrice",draft.price);set("newStock",draft.stock);set("newSku",draft.sku);set("newVariations",draft.variations);
   set("newTags",draft.tags);set("newMaterials",draft.materials);set("newShipMethod",draft.shipMethod);
-  set("newShipCost",draft.shipCost);set("newShipDays",draft.shipDays);set("newPersPrompt",draft.personalisationPrompt);
+  set("newShipDays",draft.shipDays);set("newWeightKg",draft.weightKg);set("newDimL",draft.dimL);set("newDimW",draft.dimW);set("newDimH",draft.dimH);set("newOriginCity",draft.originCity);set("newPersPrompt",draft.personalisationPrompt);
   const pers=document.getElementById("newPersonalisation");if(pers){pers.checked=!!draft.personalisation;document.getElementById("persPromptWrap").hidden=!pers.checked}
   if(draft.title||listingPhotos.length)toast("Draft restored — continue your listing.");
  }
  renderListingPhotos();listingStepGo(1);
 }
 function addListing(e,shopName){e.preventDefault();
- if(listingStep!==6){listingStepGo(6);toast("Please check the preview and listing fee, then publish.");return false}
+ if(listingStep!==6){listingStepGo(6);toast("Please check the preview, then publish.");return false}
  if(!verificationGate("publish a listing"))return false;
  for(let step=1;step<=5;step++){if(!validateListingStep(step)){listingStepGo(step);return false}}
  const d=collectListing(),fee=listingFeeFor(shopName);
- const payChoice=fee?listingFeeChoice():"exempt";
- if(fee&&payChoice==="paynow"&&!listingFeeShot){toast("Please upload the Rs 5 payment screenshot, or choose Deduct from payouts.");listingStepGo(6);return false}
  const _sp2=spamCheck(d.title+" "+d.desc+" "+d.tags);if(!_sp2.ok){toast("Listing cannot contain "+_sp2.flags.join(", ")+". Please edit and try again.");return false}
  const now=new Date().toISOString();
  const p={id:"my-"+Date.now(),name:d.title,price:Number(d.price),stock:Number(d.stock),
  cat:d.cat,sub:d.sub,shop:shopName,rating:0,reviews:0,
  img:listingPhotos[0].src,imgs:listingPhotos.map(ph=>ph.src),imgAlts:listingPhotos.map(ph=>ph.alt.trim()),alt:listingPhotos[0].alt.trim(),
  desc:d.desc,sku:d.sku,variations:d.variations,tags:d.tags,materials:d.materials,
- shipMethod:d.shipMethod,shipCost:d.shipCost?Number(d.shipCost):0,shipDays:d.shipDays,
+ shipMethod:d.shipMethod||"TCS",shipDays:d.shipDays,weightKg:Number(d.weightKg),dimL:Number(d.dimL),dimH:Number(d.dimH),dimW:Number(d.dimW),originCity:d.originCity,
  personalisation:d.personalisation,personalisationPrompt:d.personalisationPrompt,
- listingFee:fee,feeStatus:fee?(payChoice==="paynow"?"Rs 5 paid - screenshot verification pending":"Rs 5 deducted from payouts"):"Exempt (official)",
+ listingFee:fee,feeStatus:fee?"Rs 5 added to balance — billed weekly":"Exempt (official)",
  publishedAt:now,expiresAt:shopName==="Label via"?"":listingExpiryDate(),renewals:0,status:"active"};
  custom.unshift(p);try{save("lv_products",custom)}catch(err){custom.shift();toast("Photos too large to save. Please use fewer/smaller photos.");return false}
- if(fee)recordListingFee(shopName,p.id,p.name,"New listing",payChoice!=="paynow",payChoice==="paynow"?"Rs 5 paid - screenshot verification pending":"Deducted from payouts");
- localStorage.removeItem(listingDraftKey(shopName));listingPhotos=[];listingFeeShot="";
- renderCats();render();toast(fee?"Listing published! Rs 5 fee recorded. Expires "+fmtDay(p.expiresAt)+".":"Listing published!");openSellerCenter("listings");return false;
+ if(fee)recordListingFee(shopName,p.id,p.name,"New listing");
+ localStorage.removeItem(listingDraftKey(shopName));listingPhotos=[];
+ renderCats();render();toast(fee?"Listing published! Rs 5 added to your balance (billed weekly). Expires "+fmtDay(p.expiresAt)+".":"Listing published!");openSellerCenter("listings");return false;
 }
 function saveShopInfo(e){e.preventDefault();const shop=myShop();const old=shop.name;
  if(!validWhatsApp(phoneVal("siPhone"))){toast("Please enter a valid WhatsApp number with country code.");$("#siPhone").focus();return false}
@@ -1443,11 +1545,15 @@ function openOwner(tab="stats"){
   <div class="field"><label>Product photos — upload (up to 20)</label><input id="owPhotos" type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div class="thumbs" id="photoThumbs"></div></div></div>
   <button class="bigbtn gold">Add Product</button></form>
   <h3 style="margin:22px 0 8px">All products (${all.length})</h3>
-  <table><tr><th></th><th>Product</th><th>Shop</th><th>Price (PKR)</th><th>Stock</th><th></th></tr>
-  ${all.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${esc(p.shop)}</td>
+  <p class="muted">TCS parcel (weight kg · L×W×H cm · origin city) — official products use placeholder ${OFFICIAL_PARCEL.weightKg} kg, ${OFFICIAL_PARCEL.dimL}×${OFFICIAL_PARCEL.dimW}×${OFFICIAL_PARCEL.dimH} cm, ${OFFICIAL_PARCEL.originCity} until you edit them here.</p>
+  <div style="overflow-x:auto"><table><tr><th></th><th>Product</th><th>Shop</th><th>Price (PKR)</th><th>Stock</th><th>Weight kg</th><th>L×W×H cm</th><th>Origin</th><th></th></tr>
+  ${all.map(p=>{const pc=productParcel(p);return `<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${esc(p.shop)}</td>
   <td><input type="number" min="1" value="${p.price}" style="width:90px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','price',this.value)"></td>
   <td><input type="number" min="0" value="${p.stock??100}" style="width:70px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','stock',this.value)"></td>
-  <td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openOwner('products')">Delete</button></td></tr>`).join("")}</table>`;
+  <td><input type="number" min="0.1" step="0.1" value="${pc.weightKg}" style="width:70px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','weightKg',this.value)"></td>
+  <td style="white-space:nowrap"><input type="number" min="1" value="${pc.dimL}" style="width:52px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','dimL',this.value)">×<input type="number" min="1" value="${pc.dimW}" style="width:52px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','dimW',this.value)">×<input type="number" min="1" value="${pc.dimH}" style="width:52px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','dimH',this.value)"></td>
+  <td><select style="padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEditText('${p.id}','originCity',this.value)">${cityOptions(pc.originCity)}</select></td>
+  <td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openOwner('products')">Delete</button></td></tr>`}).join("")}</table></div>`;
  }else if(tab==="orders"){
   body=orders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
   ${orders.map((o,i)=>`<tr><td>${o.id}<br><small>${o.date}</small></td>
@@ -1472,6 +1578,11 @@ function ownerAdd(e){e.preventDefault();
 }
 function ownerEdit(id,field,val){
  val=Number(val);if(isNaN(val)||val<0||(field==='price'&&val<1)){toast('Please enter a valid number.');render();return}
+ if(custom.some(p=>p.id===id)){custom.find(p=>p.id===id)[field]=val;save("lv_products",custom)}
+ else{overrides[id]={...(overrides[id]||{}),[field]:val};save("lv_overrides",overrides)}
+ render();toast("Saved.");
+}
+function ownerEditText(id,field,val){
  if(custom.some(p=>p.id===id)){custom.find(p=>p.id===id)[field]=val;save("lv_products",custom)}
  else{overrides[id]={...(overrides[id]||{}),[field]:val};save("lv_overrides",overrides)}
  render();toast("Saved.");
