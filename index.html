@@ -243,6 +243,12 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
 .confirmrow{display:flex;gap:10px;align-items:flex-start;background:#f7f5ee;border:1px solid var(--line);border-radius:14px;padding:13px;margin:14px 0;font-size:14px;cursor:pointer}
 .confirmrow input{width:20px;height:20px;flex:none;margin-top:1px}
 @media(max-width:640px){.wiz-step{font-size:10px}.wiz-step .dot{width:32px;height:32px}.wiz-step:before{top:15px}.summary div{flex-direction:column;gap:2px}.summary b{text-align:left}}
+:focus-visible{outline:3px solid #065f46;outline-offset:2px;border-radius:6px}
+.badge-low{background:#fff3cd;color:#7a5200;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
+.badge-hot{background:#fdecec;color:#b3261e;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
+.delivery{font-size:13px;color:#146c43;font-weight:700;margin-top:8px}
+.skeleton{height:210px;border-radius:8px;background:linear-gradient(100deg,#eee 40%,#f7f7f7 50%,#eee 60%);background-size:200% 100%;animation:shim 1.2s infinite}
+@keyframes shim{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
 /* Etsy-style layout, Label via branding (original code) */
@@ -331,7 +337,7 @@ footer{background:#2f466c;color:#fff}footer h4{color:#fff;font-size:17px}footer 
   <div class="shophead"><div><h2 id="shopTitle">All Products</h2><p id="shopSub"></p></div>
   <select class="sortsel" id="sortSelect" onchange="render()" aria-label="Sort products">
    <option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option>
-   <option value="high">Price: High to Low</option><option value="name">Name A–Z</option><option value="rating">Top Rated</option>
+   <option value="high">Price: High to Low</option><option value="name">Name A–Z</option><option value="rating">Top Rated</option><option value="trending">Trending / Popular</option><option value="value">Best Value</option>
   </select></div>
   <div class="grid" id="grid"></div>
   <div id="recentWrap" style="display:none"><h2 style="font-family:Georgia,serif;font-size:24px;margin-top:30px">Recently viewed</h2><div class="recent" id="recent"></div></div>
@@ -347,14 +353,14 @@ footer{background:#2f466c;color:#fff}footer h4{color:#fff;font-size:17px}footer 
  <div><h4>Help</h4><button onclick="toast('Browse freely — login only to order.')">How to order</button><button onclick="toast('First Pay, Then Order: pay by QR/bank, upload screenshot, then order.')">Delivery &amp; orders</button><button onclick="toast('Email us: labelviaofficial@gmail.com')">Contact us</button></div>
 </div><div class="fbot">© 2026 Label via — Everything Marketplace</div></footer>
 <div class="overlay" id="overlay" onclick="closeAll()"></div>
-<aside class="drawer" id="basketDrawer" aria-label="Basket">
+<aside class="drawer" id="basketDrawer" aria-label="Basket" aria-hidden="true">
  <header><h2 style="font-family:Georgia,serif">Your Basket</h2><button class="x" style="position:static" onclick="closeAll()">✕</button></header>
  <div class="items" id="basketItems"></div>
  <div class="foot"><div class="total"><span>Total</span><span id="basketTotal">PKR 0</span></div>
  <button class="bigbtn gold" onclick="openCheckout()">Checkout</button></div>
 </aside>
 <div id="modalRoot"></div><div id="dashRoot"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const OWNER_EMAIL="labelviaofficial@gmail.com";
@@ -395,9 +401,53 @@ let sellers=load("lv_sellers",[]),orders=load("lv_orders",[]),profile=load("lv_p
 let activeCat="",searchTerm="";
 const money=n=>"PKR "+Number(n).toLocaleString("en-PK");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ===== Label via algorithms (client-side, smooth) ===== */
+const COMMISSION_RATE=0.10; /* ESTIMATE 10% - owner: change this one number to your real commission rate */
+function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=0;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return dp[a.length][b.length]}
+function searchScore(p,q){
+ const name=norm(p.name),cat=norm(p.cat+" "+(p.sub||"")),shop=norm(p.shop),desc=norm(p.desc);
+ let score=0;const words=q.split(/\s+/).filter(Boolean);
+ if(name===q)score+=100; if(name.startsWith(q))score+=60; if(name.includes(q))score+=40;
+ words.forEach(w=>{
+  if(name.split(/\s+/).some(x=>x===w))score+=25;
+  else if(name.includes(w))score+=18;
+  else if(name.split(/\s+/).some(x=>lev(x,w)<=1&&w.length>3))score+=8; /* typo tolerance */
+  if(cat.includes(w))score+=10; if(shop.includes(w))score+=8; if(desc.includes(w))score+=4;
+ });
+ if(score>0){score+=(p.rating||0)*2+Math.min(p.reviews||0,200)/20;if((p.stock??1)>0)score+=5} /* quality boost only on real match */
+ return score;
+}
+function trendingScore(p){return (p.reviews||0)*((p.rating||4.5)-3.5)+((p.stock??100)<20?15:0)+(recent.includes(p.id)?20:0)+(favs.includes(p.id)?25:0)}
+function similarProducts(p,limit=4){
+ const words=new Set(norm(p.name).split(/\s+/).filter(w=>w.length>2));
+ return products().filter(x=>x.id!==p.id).map(x=>{
+  let sc=0; if(x.cat===p.cat)sc+=40; if(x.sub&&x.sub===p.sub)sc+=25; if(x.shop===p.shop)sc+=15;
+  norm(x.name).split(/\s+/).forEach(w=>{if(words.has(w))sc+=6});
+  const ratio=Math.min(x.price,p.price)/Math.max(x.price,p.price); sc+=ratio*15; /* close price */
+  sc+=(x.rating||0)*2+Math.min(x.reviews||0,200)/25;
+  return{x,sc};
+ }).sort((a,b)=>b.sc-a.sc).slice(0,limit).map(o=>o.x);
+}
+function deliveryEstimate(){
+ const d=new Date(),fmt=x=>x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+ const a=new Date(d.getTime()+2*864e5),b=new Date(d.getTime()+5*864e5);
+ return "🚚 Estimated delivery: "+fmt(a)+" – "+fmt(b)+" (2–5 days, Pakistan)";
+}
+function payoutCalc(amount){const commission=Math.round(amount*COMMISSION_RATE);return{amount,commission,net:amount-commission,rate:COMMISSION_RATE}}
+function spamCheck(text){
+ const t=String(text||"");let flags=[];
+ if(/(https?:\/\/|www\.|\.com|\.net|wa\.me|t\.me)/i.test(t))flags.push("link");
+ if(/(\+?\d[\d\s-]{8,}\d)/.test(t))flags.push("phone number");
+ if(/(.)\1{6,}/.test(t))flags.push("repeated characters");
+ if(t.length>10&&t===t.toUpperCase())flags.push("all caps");
+ if(/(free money|earn daily|investment scheme|crypto doubling)/i.test(t))flags.push("scam phrase");
+ return{ok:flags.length===0,flags};
+}
+function stockBadge(p){const st=p.stock??100;if(st<=0)return '<span class="badge-hot">Out of stock</span>';if(st<=5)return '<span class="badge-hot">Only '+st+' left — order soon</span>';if(st<=20)return '<span class="badge-low">Low stock ('+st+')</span>';return ""}
 let pendingPhotos=[],pendingShot="",pendingDoc="",pendingDocName="",pendingRegShot="",sellerStep=1;
 function compressImage(file,max=900){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",.82))};img.onerror=rej;img.src=url})}
-async function handlePhotos(input){pendingPhotos=[];for(const f of [...input.files].slice(0,20)){try{pendingPhotos.push(await compressImage(f))}catch(e){}}const t=document.getElementById("photoThumbs");if(t)t.innerHTML=pendingPhotos.map(x=>`<img src="${x}" alt="Listing photo preview">`).join("");toast(pendingPhotos.length+" photo(s) ready")}
+async function handlePhotos(input){pendingPhotos=[];for(const f of [...input.files].slice(0,20)){try{pendingPhotos.push(await compressImage(f))}catch(e){}}const t=document.getElementById("photoThumbs");if(t)t.innerHTML=pendingPhotos.map(x=>`<img src="${x}" alt="Listing photo preview">`).join("");toast(pendingPhotos.length+" photo(s) ready"+(input.files.length>20?" (first 20 used)":""))}
 async function handleShot(input){if(!input.files[0])return;pendingShot=await compressImage(input.files[0],900);const t=document.getElementById("shotThumb");if(t)t.innerHTML=`<img src="${pendingShot}" alt="Payment screenshot">`;toast("Payment screenshot attached")}
 async function handleDoc(input){
  const f=input.files[0];if(!f)return;
@@ -423,8 +473,8 @@ async function handleRegShot(input){
   toast("Payment screenshot attached");
  }catch(e){pendingRegShot="";input.value="";toast("Please upload a payment screenshot image.")}
 }
-function copyText(t){navigator.clipboard&&navigator.clipboard.writeText(t);toast("Copied")}
-function payMethodCard(m){return `<div class="paymethod">${m&&m.qr?`<img class="qr" src="${esc(m.qr)}" alt="QR code">`:`<div class="qr" style="display:grid;place-items:center;text-align:center;color:var(--muted);padding:10px;width:120px;height:120px;border:1px dashed var(--line);border-radius:12px">QR coming</div>`}<div><b>${esc(m?m.name:"")}</b><br>${esc(m?m.bank:"")}${m&&m.title?`<br>Account title: ${esc(m.title)}`:""}${m&&m.account?`<br>Account / IBAN: <b>${esc(m.account)}</b> <button type="button" class="smallbtn" onclick="copyText('${esc(m.account)}')">Copy</button>`:""}</div></div>`}
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast("Copied")).catch(()=>toast(t))}else toast(t)}
+function payMethodCard(m){return `<div class="paymethod">${m&&m.qr?`<img class="qr" src="${esc(m.qr)}" alt="QR code">`:`<div class="qr" style="display:grid;place-items:center;text-align:center;color:var(--muted);padding:10px;width:120px;height:120px;border:1px dashed var(--line);border-radius:12px">QR coming</div>`}<div><b>${esc(m?m.name:"")}</b><br>${esc(m?m.bank:"")}${m&&m.title?`<br>Account title: ${esc(m.title)}`:""}${m&&m.account?`<br>Account / IBAN: <b>${esc(m.account)}</b> <button type="button" class="smallbtn" onclick="copyText(this.dataset.v)" data-v="${esc(m.account)}">Copy</button>`:""}</div></div>`}
 function paymentChoices(prefix,amount,ref){
  const bank=PAYMENT_METHODS.find(m=>/bank/i.test(m.name))||PAYMENT_METHODS[0];
  const qr=PAYMENT_METHODS.find(m=>/qr|wallet/i.test(m.name))||PAYMENT_METHODS[1]||PAYMENT_METHODS[0];
@@ -446,7 +496,7 @@ function selectPayMethod(prefix,method){
  ["card","qr","bank"].forEach(m=>{
   const panel=document.getElementById(prefix+"-panel-"+m),choice=document.getElementById(prefix+"-choice-"+m);
   if(panel)panel.hidden=m!==method;
-  if(choice)choice.classList.toggle("active",m===method);
+  if(choice){choice.classList.toggle("active",m===method);choice.setAttribute("aria-pressed",m===method)}
  });
 }
 function payByCard(amount,ref,statusId){
@@ -476,7 +526,7 @@ function products(){return BASE.filter(p=>!deleted.includes(p.id)).map(p=>({...p
 function prod(id){return products().find(p=>p.id===id)}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
 function countryOptions(sel="+92"){return COUNTRIES.map(([n,c])=>`<option value="${c}" ${c===sel?"selected":""}>${n} ${c}</option>`).join("")}
-function phoneField(id,label,req=true){return `<div class="field"><label>${label}</label><div class="phone-row"><select id="${id}Code" aria-label="Country code">${countryOptions()}</select><input id="${id}" type="tel" placeholder="Phone number" ${req?"required":""}></div></div>`}
+function phoneField(id,label,req=true){return `<div class="field"><label for="${id}">${label}</label><div class="phone-row"><select id="${id}Code" aria-label="Country code">${countryOptions()}</select><input id="${id}" type="tel" placeholder="Phone number" ${req?"required":""}></div></div>`}
 function phoneVal(id){const n=$("#"+id).value.trim().replace(/^0+/,"");return $("#"+id+"Code").value+n}
 function stars(r,rev){return `<span class="stars">${"★".repeat(Math.round(r))}${"☆".repeat(5-Math.round(r))} <small>${r} (${rev})</small></span>`}
 function isOwner(){return user&&user.email&&user.email.toLowerCase()===OWNER_EMAIL}
@@ -509,7 +559,7 @@ function renderCats(){
   <button class="smallbtn" onclick="visitShop('${esc(s.name)}')">Visit shop</button></div>`).join("");
 }
 function setCat(c,scroll=true){activeCat=c;renderCats();render();if(scroll)$("#shopSection").scrollIntoView({behavior:"smooth"})}
-function visitShop(s){$("#filterShop").value=s;render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
+function visitShop(s){activeCat="";renderCats();const fs=$("#filterShop");if(![...fs.options].some(o=>o.value===s)){const o=document.createElement("option");o.value=s;o.textContent=s;fs.appendChild(o)}fs.value=s;render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
 function clearFilters(){activeCat="";searchTerm="";$("#searchInput").value="";$("#filterShop").value="";$("#filterPrice").value="";$("#filterStock").checked=false;$("#filterFav").checked=false;renderCats();render()}
 function showFavourites(){$("#filterFav").checked=true;render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
 function goHome(e){e.preventDefault();clearFilters();window.scrollTo({top:0,behavior:"smooth"})}
@@ -520,31 +570,35 @@ function render(){
  const max=Number($("#filterPrice").value);if(max)list=list.filter(p=>p.price<=max);
  if($("#filterStock").checked)list=list.filter(p=>(p.stock??1)>0);
  if($("#filterFav").checked)list=list.filter(p=>favs.includes(p.id));
- if(searchTerm){const q=searchTerm.toLowerCase();list=list.filter(p=>(p.name+" "+p.cat+" "+(p.sub||"")+" "+p.shop).toLowerCase().includes(q))}
+ if(searchTerm){const q=norm(searchTerm.trim());list=list.map(p=>({p,sc:searchScore(p,q)})).filter(o=>o.sc>12).sort((a,b)=>b.sc-a.sc).map(o=>o.p)}
  const sort=$("#sortSelect").value;
  if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
  if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));if(sort==="rating")list.sort((a,b)=>(b.rating||0)-(a.rating||0));
+ if(sort==="trending"&&!searchTerm)list.sort((a,b)=>trendingScore(b)-trendingScore(a));
+ if(sort==="value")list.sort((a,b)=>((b.rating||0)*Math.log2((b.reviews||0)+2)/b.price)-((a.rating||0)*Math.log2((a.reviews||0)+2)/a.price));
  $("#shopTitle").textContent=activeCat||(shop?shop:"All Products");
  $("#shopSub").textContent=list.length?`${list.length} product${list.length>1?"s":""} ready to order.`:"No products here yet — sellers can add them.";
  $("#grid").innerHTML=list.length?list.map((p,i)=>`
   <article class="card" style="animation-delay:${Math.min(i,8)*30}ms">
-   <div class="imgwrap" onclick="openProduct('${p.id}')"><img class="main" loading="lazy" decoding="async" fetchpriority="low" width="430" height="380" src="${p.img}" alt="${esc(p.name)}">
-   <button class="heart ${favs.includes(p.id)?"on":""}" onclick="event.stopPropagation();toggleFav('${p.id}')" aria-label="Favourite">${favs.includes(p.id)?"♥":"♡"}</button></div>
+   <div class="imgwrap" onclick="openProduct('${p.id}')"><img class="main" loading="lazy" onerror="this.onerror=null;this.src='https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg'" decoding="async" fetchpriority="low" width="430" height="380" src="${p.img}" alt="${esc(p.name)}">
+   <button class="heart ${favs.includes(p.id)?"on":""}" onclick="event.stopPropagation();toggleFav('${p.id}')" aria-label="Favourite ${esc(p.name)}" aria-pressed="${favs.includes(p.id)}">${favs.includes(p.id)?"♥":"♡"}</button></div>
    <div class="body"><div class="shopname">${esc(p.shop)}</div>${stars(p.rating||4.7,p.reviews||12)}
    <h3 onclick="openProduct('${p.id}')">${esc(p.name)}</h3>
    <div class="price"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
-   <div class="stock">${(p.stock??100)>0?`In stock (${p.stock??100})`:"Out of stock"}</div>
+   <div class="stock">${(p.stock??100)>0?`In stock (${p.stock??100})`:"Out of stock"} ${stockBadge(p)}</div>
    <button class="add" id="add-${p.id}" onclick="addBasket('${p.id}',this)" ${(p.stock??1)<=0?"disabled style=opacity:.5":""}>Add to Basket</button></div>
-  </article>`).join(""):`<div class="empty"><h3>Nothing here yet</h3><p>Sellers can list anything in this department.</p><br><button class="cta" onclick="openSeller()">Become a Seller</button></div>`;
+  </article>`).join(""):`<div class="empty"><h3>Nothing here yet</h3><p>${$("#filterFav").checked?"You have no favourites yet — tap ♡ on any product.":searchTerm?"No matches for your search. Try a shorter word.":"Sellers can list anything in this department."}</p><br><button class="cta" onclick="clearFilters()">Clear filters</button> <button class="cta" onclick="openSeller()">Become a Seller</button></div>`;
  renderRecent();
 }
 function renderRecent(){
  const items=recent.map(prod).filter(Boolean);
  $("#recentWrap").style.display=items.length?"block":"none";
- $("#recent").innerHTML=items.map(p=>`<div class="rc" onclick="openProduct('${p.id}')"><img loading="lazy" decoding="async" src="${p.img}" alt="${esc(p.name)}"><b>${esc(p.name)}</b><span>${money(p.price)}</span></div>`).join("");
+ $("#recent").innerHTML=items.map(p=>`<div class="rc" role="button" tabindex="0" aria-label="${esc(p.name)}" onclick="openProduct('${p.id}')" onkeydown="if(event.key==='Enter'){openProduct('${p.id}')}"><img loading="lazy" decoding="async" src="${p.img}" alt="${esc(p.name)}"><b>${esc(p.name)}</b><span>${money(p.price)}</span></div>`).join("");
 }
 function toggleFav(id){favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];save("lv_favs",favs);renderHeader();render()}
-function addBasket(id,btn,qty=1){basket[id]=(basket[id]||0)+qty;save("lv_basket",basket);renderHeader();renderBasket();
+function addBasket(id,btn,qty=1){const p=prod(id);if(!p)return;const stock=p.stock??100;if(stock<=0){toast("Out of stock");return}
+ if((basket[id]||0)+qty>stock){qty=stock-(basket[id]||0);if(qty<=0){toast("Only "+stock+" in stock");return}toast("Only "+stock+" in stock")}
+ basket[id]=(basket[id]||0)+qty;save("lv_basket",basket);renderHeader();renderBasket();
  if(btn){btn.textContent="✓ Added";btn.classList.add("added");setTimeout(()=>{btn.textContent="Add to Basket";btn.classList.remove("added")},1400)}toast("Added to basket")}
 function basketItems(){return Object.entries(basket).map(([id,qty])=>({...prod(id),qty})).filter(i=>i.name)}
 function renderBasket(){
@@ -556,9 +610,9 @@ function renderBasket(){
   :`<p style="text-align:center;color:var(--muted);padding:40px 0">Your basket is empty.</p>`;
  $("#basketTotal").textContent=money(total);
 }
-function chgQty(id,d){basket[id]=(basket[id]||0)+d;if(basket[id]<=0)delete basket[id];save("lv_basket",basket);renderHeader();renderBasket()}
-function openBasket(){renderBasket();$("#overlay").classList.add("open");$("#basketDrawer").classList.add("open")}
-function closeAll(){if(typeof otpTimer!=="undefined"&&otpTimer){clearInterval(otpTimer);otpTimer=null}$("#overlay").classList.remove("open");$("#basketDrawer").classList.remove("open");$("#modalRoot").innerHTML="";if(!document.querySelector(".dashview"))document.body.style.overflow=""}
+function chgQty(id,d){const p=prod(id);basket[id]=Math.min((basket[id]||0)+d,p?(p.stock??100):9999);if(basket[id]<=0)delete basket[id];save("lv_basket",basket);renderHeader();renderBasket()}
+function openBasket(){renderBasket();$("#overlay").classList.add("open");const dr=$("#basketDrawer");dr.classList.add("open");dr.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";const b=dr.querySelector("button");if(b)b.focus()}
+function closeAll(){if(typeof otpTimer!=="undefined"&&otpTimer){clearInterval(otpTimer);otpTimer=null}$("#overlay").classList.remove("open");const _dr=$("#basketDrawer");_dr.classList.remove("open");_dr.setAttribute("aria-hidden","true");$("#modalRoot").innerHTML="";if(!document.querySelector(".dashview"))document.body.style.overflow=""}
 function modal(html,wide=false,cls=""){
  $("#modalRoot").innerHTML=`<div class="modal open" onclick="if(event.target===this)closeAll()"><div class="sheet ${wide?"wide":""} ${cls}" role="dialog" aria-modal="true"><button class="x" onclick="closeAll()" aria-label="Close">✕</button><div class="sheet-scroll">${html}</div></div></div>`;
  document.body.style.overflow="hidden";
@@ -578,24 +632,25 @@ function modal(html,wide=false,cls=""){
   }
  }
  const sc=sheet.querySelector(".sheet-scroll");if(sc)sc.scrollTop=0;
+ const foc=sheet.querySelector("input:not([type=file]):not([hidden]),select,textarea,button:not(.x)");if(foc&&window.innerWidth>640)setTimeout(()=>{try{foc.focus({preventScroll:true})}catch(e){}},60);
 }
 function openProduct(id){
  const p=prod(id);if(!p)return;
  recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
- const rel=products().filter(x=>x.id!==id&&(x.cat===p.cat||x.shop===p.shop)).slice(0,4);
+ const rel=similarProducts(p,4);
  modal(`<div class="detail"><div><img class="big" id="detailImg" decoding="async" src="${p.img}" alt="${esc(p.name)}">${(p.imgs&&p.imgs.length>1)?`<div class="thumbs">${p.imgs.map(x=>`<img src="${x}" onclick="document.getElementById('detailImg').src=this.src" alt="${esc(p.name)}">`).join("")}</div>`:""}</div>
  <div><div class="shopname">${esc(p.shop)} · ${esc(p.sub||p.cat)}</div><h2 style="margin:8px 0">${esc(p.name)}</h2>
  ${stars(p.rating||4.7,p.reviews||12)}
  <div class="price" style="font-size:30px;margin:14px 0"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
  <p class="muted" style="font-size:15px;line-height:1.6">${esc(p.desc||"")}</p>
- <p class="stock">${(p.stock??100)>0?`In stock (${p.stock??100} available)`:"Out of stock"}</p>
+ <p class="stock">${(p.stock??100)>0?`In stock (${p.stock??100} available)`:"Out of stock"} ${stockBadge(p)}</p><p class="delivery">${deliveryEstimate()}</p><p class="muted">🔒 First Pay, Then Order · Payment verified before dispatch</p>
  <div class="field" style="margin-top:16px"><label>Quantity</label>
- <span class="qty"><button onclick="let e=document.getElementById('pq');e.textContent=Math.max(1,+e.textContent-1)">−</button><span id="pq">1</span><button onclick="let e=document.getElementById('pq');e.textContent=+e.textContent+1">+</button></span></div>
+ <span class="qty"><button onclick="let e=document.getElementById('pq');e.textContent=Math.max(1,+e.textContent-1)">−</button><span id="pq">1</span><button onclick="let e=document.getElementById('pq');e.textContent=Math.min(${p.stock??100},+e.textContent+1)">+</button></span></div>
  <button class="bigbtn gold" onclick="addBasket('${p.id}',null,+document.getElementById('pq').textContent);closeAll();openBasket()">Add to Basket</button>
  <button class="bigbtn ghost" onclick="toggleFav('${p.id}');openProduct('${p.id}')">${favs.includes(p.id)?"♥ Favourited":"♡ Add to Favourites"}</button>
  </div></div>
  ${rel.length?`<h3 style="font-family:Georgia,serif;margin:26px 0 12px">You may also like</h3><div class="grid">${rel.map(r=>`
-  <article class="card"><div class="imgwrap" onclick="openProduct('${r.id}')"><img class="main" loading="lazy" decoding="async" src="${r.img}" alt="${esc(r.name)}"></div>
+  <article class="card"><div class="imgwrap" onclick="openProduct('${r.id}')"><img class="main" loading="lazy" onerror="this.onerror=null;this.src='https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg'" decoding="async" src="${r.img}" alt="${esc(r.name)}"></div>
   <div class="body"><div class="shopname">${esc(r.shop)}</div><h3 onclick="openProduct('${r.id}')">${esc(r.name)}</h3>
   <div class="price"><small>PKR</small> ${Number(r.price).toLocaleString()}</div>
   <button class="add" onclick="addBasket('${r.id}',this)">Add to Basket</button></div></article>`).join("")}</div>`:""}`,true);
@@ -725,9 +780,11 @@ function doAuth(e,tab){e.preventDefault();
  const accounts=load("lv_accounts",{});
  if(tab==="register"){
   if(accounts[email]){toast("Account already exists — please log in.");openLogin("login");return false}
+  if($("#authPhone").value.replace(/\D/g,"").length<7){toast("Please enter a valid phone number.");return false}
   accounts[email]={name:$("#authName").value.trim(),phone:phoneVal("authPhone"),pass:$("#authPass").value};
   save("lv_accounts",accounts);
- }else if(accounts[email]&&accounts[email].pass!==$("#authPass").value){toast("Wrong password. Please try again.");return false}
+ }else if(!accounts[email]){toast("No account with this email — please create account first.");openLogin("register");return false}
+ else if(accounts[email].pass!==$("#authPass").value){toast("Wrong password. Please try again.");return false}
  const acc=accounts[email]||{};
  user={name:acc.name||email.split("@")[0],email,phone:acc.phone||""};
  save("lv_user",user);closeAll();renderHeader();renderCats();
@@ -884,6 +941,8 @@ function doSeller(e){e.preventDefault();
  for(let step=1;step<=4;step++){
   if(!validateSellerStep(step)){goSellerStep(step);validateSellerStep(step);return false}
  }
+ if(sellers.some(x=>norm(x.name)===norm($("#shopName").value.trim()))){toast("This shop name is already taken. Please choose another.");goSellerStep(1);return false}
+ const _spam=spamCheck($("#shopName").value);if(!_spam.ok){toast("Shop name cannot contain "+_spam.flags.join(", ")+".");goSellerStep(1);return false}
  const shop={name:$("#shopName").value.trim(),cat:$("#shopCat").value,country:$("#shopCountry").value,city:$("#shopCity").value.trim(),
   phone:phoneVal("shopPhone"),email:$("#shopEmail").value.trim().toLowerCase(),accountEmail:user.email,
   ownerName:$("#shopOwnerName").value.trim(),address:$("#shopAddress").value.trim(),
@@ -909,7 +968,7 @@ function openCheckout(){
  const total=items.reduce((s,i)=>s+i.qty*i.price,0);
  pendingShot="";
  modal(`<h2>Checkout — First Pay, Then Order</h2><p class="muted">${items.length} item(s) · Total <b>${money(total)}</b>. Please pay first by Card, QR Code, or Bank Transfer below. For QR / bank, upload payment screenshot, then place order.</p>
- <div class="paybox"><h3>Pay ${money(total)} first</h3><p class="muted">Choose how to pay. Order is confirmed after payment verification.</p>
+ <p class="delivery">${deliveryEstimate()}</p><div class="paybox"><h3>Pay ${money(total)} first</h3><p class="muted">Choose how to pay. Order is confirmed after payment verification.</p>
  ${paymentChoices("checkoutPay",total,"LV-ORDER-"+Date.now().toString().slice(-8))}
  </div>
  <form onsubmit="return placeOrder(event)">
@@ -924,7 +983,8 @@ function placeOrder(e){e.preventDefault();
  if(!pendingShot){toast("Please upload payment screenshot first — First Pay, Then Order.");return false}
  const items=basketItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
  const order={id:"LV"+Date.now().toString().slice(-8),date:new Date().toISOString().slice(0,10),customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop})),total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
- orders.unshift(order);save("lv_orders",orders);
+ const _sp=spamCheck(order.address+" "+order.customer);if(!_sp.ok&&_sp.flags.includes("scam phrase")){toast("Please check your details and try again.");return false}
+ orders.unshift(order);try{save("lv_orders",orders)}catch(err){orders.shift();toast("Screenshot too large to save. Please upload a smaller screenshot.");return false}
  profile={name:order.customer,phone:order.phone,address:order.address};save("lv_profile",profile);
  const lines=items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
  const text=`Assalam o Alaikum! New Label via order ${order.id}\n${lines}\nTotal: ${money(total)}\nPayment: First Pay done, payment screenshot attached/shared for verification.\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
@@ -974,11 +1034,13 @@ function openSellerCenter(tab="dashboard"){
   const next=delivered.length?new Date(new Date(delivered[0].date).getTime()+7*864e5).toISOString().slice(0,10):"After first delivered order (+7 days)";
   body=`<h2>Payouts</h2><p class="muted">Payout is released about 7 days after an order is delivered.</p>
   <div class="statgrid"><div class="stat"><b>${money(total)}</b><span>Total sales</span></div>
-  <div class="stat"><b>${money(pending)}</b><span>Pending payout</span></div>
-  <div class="stat"><b>${money(paid)}</b><span>Paid / releasable</span></div>
+  <div class="stat"><b>${money(payoutCalc(pending).net)}</b><span>Pending payout (after 10% commission)</span></div>
+  <div class="stat"><b>${money(payoutCalc(paid).net)}</b><span>Paid / releasable (after commission)</span></div>
+  <div class="stat"><b>${money(payoutCalc(total).commission)}</b><span>Marketplace commission (10% estimate)</span></div>
+  <div class="stat"><b>${money(payoutCalc(total).net)}</b><span>Your net earnings</span></div>
   <div class="stat"><b style="font-size:18px">${next}</b><span>Next payout date (estimate)</span></div></div>
   <h3 style="margin:22px 0 8px">Payout history</h3>
-  ${myOrders.length?`<table><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Expected payout</th></tr>${myOrders.map(o=>{const amt=o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0);const exp=new Date(new Date(o.date).getTime()+7*864e5).toISOString().slice(0,10);return `<tr><td>${o.id}</td><td>${o.date}</td><td>${money(amt)}</td><td>${o.status==="Delivered"?"Paid / releasable":"Pending"}</td><td>${exp}</td></tr>`}).join("")}</table>`:`<p class="muted">No payouts yet.</p>`}`;
+  ${myOrders.length?`<table><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Expected payout</th></tr>${myOrders.map(o=>{const amt=o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0);const exp=new Date(new Date(o.date).getTime()+7*864e5).toISOString().slice(0,10);return `<tr><td>${o.id}</td><td>${o.date}</td><td>${money(payoutCalc(amt).net)}<br><small>sale ${money(amt)} − commission ${money(payoutCalc(amt).commission)}</small></td><td>${o.status==="Delivered"?"Paid / releasable":"Pending"}</td><td>${exp}</td></tr>`}).join("")}</table>`:`<p class="muted">No payouts yet.</p>`}`;
  }else if(tab==="payment"){
   body=`<h2>Payment Settings</h2><p class="muted">Customers pay first (First Pay, Then Order) using QR / bank details shown at checkout, then upload payment screenshot.</p>
   ${PAYMENT_METHODS.map(m=>`<div class="paymethod">${m.qr?`<img class="qr" src="${m.qr}" alt="Payment QR code">`:`<div class="qr" style="display:grid;place-items:center;color:var(--muted)">QR coming</div>`}<div><b>${esc(m.name)}</b><br>${esc(m.bank)}${m.account?`<br>${esc(m.account)}`:""}</div></div>`).join("")}
@@ -999,6 +1061,7 @@ function openSellerCenter(tab="dashboard"){
  <div><button class="hbtn gold" onclick="closeDash()">← Back to Store</button></div></div>
  <div class="dash-wrap"><aside class="dash-side">${sellerTabs(tab)}</aside><main class="dash-main">${body}</main></div></div>`;
  document.body.style.overflow="hidden";window.scrollTo(0,0);
+ if(tab==="info"&&shop.phone){const el=$("#siPhone");if(el&&!el.value)el.value=shop.phone.replace(/^\+\d{1,3}/,"")}
 }
 function savePayoutInfo(e){e.preventDefault();const shop=myShop();shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();save("lv_sellers",sellers);toast("Payment settings saved.");return false}
 
@@ -1006,16 +1069,19 @@ function addListing(e,shopName){e.preventDefault();
  const p={id:"my-"+Date.now(),name:$("#newName").value.trim(),price:Number($("#newPrice").value),stock:Number($("#newStock").value),
  cat:$("#newCat").value,sub:$("#newCat").value,shop:shopName,rating:5,reviews:0,
  img:pendingPhotos[0]||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",imgs:pendingPhotos,desc:$("#newDesc").value.trim()};
- custom.unshift(p);save("lv_products",custom);renderCats();render();toast("Product added to your shop!");openSellerCenter("listings");return false;
+ const _sp2=spamCheck(p.name+" "+p.desc);if(!_sp2.ok){toast("Listing cannot contain "+_sp2.flags.join(", ")+". Please edit and try again.");return false}
+ if(!pendingPhotos.length)toast("Tip: add your own product photos for more sales.");
+ custom.unshift(p);try{save("lv_products",custom)}catch(err){custom.shift();toast("Photos too large to save. Please use fewer/smaller photos.");return false}
+ renderCats();render();toast("Product added to your shop!");openSellerCenter("listings");return false;
 }
 function saveShopInfo(e){e.preventDefault();const shop=myShop();const old=shop.name;
  shop.name=$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.phone=phoneVal("siPhone");
- custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});save("lv_products",custom);
+ custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});orders.forEach(o=>o.items.forEach(i=>{if(i.shop===old)i.shop=shop.name}));save("lv_orders",orders);save("lv_products",custom);
  save("lv_sellers",sellers);renderCats();render();toast("Shop info saved.");openSellerCenter("info");return false;
 }
-function deleteProduct(id){
+function deleteProduct(id){if(!confirm("Delete this product?"))return;delete basket[id];save("lv_basket",basket);favs=favs.filter(f=>f!==id);save("lv_favs",favs);
  if(custom.some(p=>p.id===id)){custom=custom.filter(p=>p.id!==id);save("lv_products",custom)}
- else{deleted.push(id);save("lv_deleted",deleted)}
+ else{if(!deleted.includes(id))deleted.push(id);save("lv_deleted",deleted)}
  renderCats();render();toast("Product deleted.");
 }
 function ownerTabs(active){return `<div class="tabs">${[["stats","Stats"],["products","Products"],["orders","Orders"],["sellers","Sellers"]].map(([k,l])=>`<button class="${active===k?"active":""}" onclick="openOwner('${k}')">${l}</button>`).join("")}</div>`}
@@ -1068,7 +1134,7 @@ function ownerAdd(e){e.preventDefault();
  save("lv_products",custom);renderCats();render();toast("Product added.");openOwner("products");return false;
 }
 function ownerEdit(id,field,val){
- val=Number(val);if(!val&&field==="price")return;
+ val=Number(val);if(isNaN(val)||val<0||(field==='price'&&val<1)){toast('Please enter a valid number.');render();return}
  if(custom.some(p=>p.id===id)){custom.find(p=>p.id===id)[field]=val;save("lv_products",custom)}
  else{overrides[id]={...(overrides[id]||{}),[field]:val};save("lv_overrides",overrides)}
  render();toast("Saved.");
@@ -1081,14 +1147,15 @@ $("#searchInput").addEventListener("input",e=>{
   const box=$("#suggest");
   if(!searchTerm){box.classList.remove("open");return}
   const q=searchTerm.toLowerCase();
-  const hits=products().filter(p=>(p.name+" "+p.cat+" "+p.shop).toLowerCase().includes(q)).slice(0,6);
+  const hits=products().map(p=>({p,sc:searchScore(p,norm(q))})).filter(o=>o.sc>12).sort((a,b)=>b.sc-a.sc).slice(0,6).map(o=>o.p);
   box.innerHTML=hits.length?hits.map(p=>`<button onclick="document.getElementById('suggest').classList.remove('open');openProduct('${p.id}')"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"><span><b>${esc(p.name)}</b><br><small>${esc(p.shop)} · ${money(p.price)}</small></span></button>`).join("")
    :`<button onclick="document.getElementById('suggest').classList.remove('open')">No matches for “${esc(searchTerm)}”</button>`;
   box.classList.add("open");
  },160);
 });
 document.addEventListener("click",e=>{if(!e.target.closest(".searchbox"))$("#suggest").classList.remove("open")});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
-$("#heroChips").innerHTML=BASE.slice(0,4).map(p=>`<div class="chip" onclick="openProduct('${p.id}')"><img loading="eager" decoding="async" width="300" height="220" src="${p.img}" alt="${esc(p.name)}"><b>${esc(p.name.split(" ").slice(0,4).join(" "))}</b><span>${money(p.price)}</span></div>`).join("");
+$("#searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#suggest").classList.remove("open");$("#shopSection").scrollIntoView({behavior:"smooth"})}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dashview")&&!$("#modalRoot").innerHTML)closeDash();else closeAll()}});
+$("#heroChips").innerHTML=BASE.slice(0,4).map(p=>`<div class="chip" role="button" tabindex="0" aria-label="${esc(p.name)}" onclick="openProduct('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct('${p.id}')}"><img loading="eager" decoding="async" width="300" height="220" src="${p.img}" alt="${esc(p.name)}"><b>${esc(p.name.split(" ").slice(0,4).join(" "))}</b><span>${money(p.price)}</span></div>`).join("");
 renderHeader();renderCats();render();renderBasket();
 </script></body></html>
