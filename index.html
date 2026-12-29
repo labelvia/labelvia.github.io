@@ -217,6 +217,11 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
 .dash-side button.active,.dash-side button:hover{background:#e7f2e9;color:var(--deep)}
 .dash-main{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0}
 .dash-main h2{font-family:Georgia,serif;font-size:28px;color:var(--deep2)}
+.lsteps{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.lstep-dot{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;font:inherit;font-weight:800;cursor:pointer;color:#33524a}.lstep-dot.active{border-color:var(--emerald);background:#ecfdf5;color:var(--deep)}.lstep-dot.done{border-color:var(--gold);background:#fdf6d8}
+.lphotogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:12px}.lphoto{position:relative;border:1px solid var(--line);border-radius:16px;padding:10px;background:#fff}.lphoto img{width:100%;height:170px;object-fit:cover;border-radius:12px}.lphoto label{display:block;font-size:13px;font-weight:700;margin-top:8px}.lphoto input{width:100%;padding:9px;border:1px solid var(--line);border-radius:9px;margin-top:5px;font:inherit}.coverbadge{position:absolute;top:16px;left:16px;background:var(--gold);color:#231a00;font-weight:900;font-size:12px;padding:4px 9px;border-radius:999px}.coverbadge.alt{background:#fff}.lphoto-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.lstep-nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.lstep-nav .bigbtn{flex:1;min-width:140px}
+.lpreview{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.lpreview-img{width:100%;height:300px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+@media(max-width:700px){.lpreview{grid-template-columns:1fr}}
 .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.thumbs img{width:86px;height:86px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .paybox{border:2px solid var(--gold);background:#fdf6d8;border-radius:18px;padding:18px;margin:16px 0}
 .paymethod{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px;display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
@@ -418,7 +423,7 @@ const COMMISSION_RATE=0.10; /* ESTIMATE 10% - owner: change this one number to y
 function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=0;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return dp[a.length][b.length]}
 function searchScore(p,q){
- const name=norm(p.name),cat=norm(p.cat+" "+(p.sub||"")),shop=norm(p.shop),desc=norm(p.desc);
+ const name=norm(p.name),cat=norm(p.cat+" "+(p.sub||"")),shop=norm(p.shop),desc=norm((p.desc||"")+" "+(p.tags||"")+" "+(p.materials||"")+" "+(p.sku||"")+" "+(p.alt||""));
  let score=0;const words=q.split(/\s+/).filter(Boolean);
  if(name===q)score+=100; if(name.startsWith(q))score+=60; if(name.includes(q))score+=40;
  words.forEach(w=>{
@@ -534,7 +539,7 @@ function payByCard(amount,ref,statusId){
  }
  return false;
 }
-function products(){return BASE.filter(p=>!deleted.includes(p.id)).map(p=>({...p,...(overrides[p.id]||{})})).concat(custom)}
+function products(){return BASE.filter(p=>!deleted.includes(p.id)).map(p=>({...p,...(overrides[p.id]||{})})).concat(custom.filter(p=>!p.expiresAt||new Date(p.expiresAt)>new Date()))}
 function prod(id){return products().find(p=>p.id===id)}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
 function countryOptions(sel="+92"){return COUNTRIES.map(([n,c])=>`<option value="${c}" ${c===sel?"selected":""}>${n} ${c}</option>`).join("")}
@@ -689,7 +694,7 @@ function render(){
  $("#shopSub").textContent=list.length?`${list.length} product${list.length>1?"s":""} ready to order.`:"No products here yet — sellers can add them.";
  $("#grid").innerHTML=list.length?list.map((p,i)=>`
   <article class="card" style="animation-delay:${Math.min(i,8)*30}ms">
-   <div class="imgwrap" onclick="openProduct('${p.id}')"><img class="main" loading="lazy" onerror="this.onerror=null;this.src='https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg'" decoding="async" fetchpriority="low" width="430" height="380" src="${p.img}" alt="${esc(p.name)}">
+   <div class="imgwrap" onclick="openProduct('${p.id}')"><img class="main" loading="lazy" onerror="this.onerror=null;this.src='https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg'" decoding="async" fetchpriority="low" width="430" height="380" src="${p.img}" alt="${esc(p.alt||p.name)}">
    <button class="heart ${favs.includes(p.id)?"on":""}" onclick="event.stopPropagation();toggleFav('${p.id}')" aria-label="Favourite ${esc(p.name)}" aria-pressed="${favs.includes(p.id)}">${favs.includes(p.id)?"♥":"♡"}</button></div>
    <div class="body"><div class="shopname">${esc(p.shop)}</div>${ratingHtml(p)}
    <h3 onclick="openProduct('${p.id}')">${esc(p.name)}</h3>
@@ -747,12 +752,14 @@ function openProduct(id){
  const p=prod(id);if(!p)return;
  recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
  const rel=similarProducts(p,4);
- modal(`<div class="detail"><div><img class="big" id="detailImg" decoding="async" src="${p.img}" alt="${esc(p.name)}">${(p.imgs&&p.imgs.length>1)?`<div class="thumbs">${p.imgs.map(x=>`<img src="${x}" onclick="document.getElementById('detailImg').src=this.src" alt="${esc(p.name)}">`).join("")}</div>`:""}</div>
+ modal(`<div class="detail"><div><img class="big" id="detailImg" decoding="async" src="${p.img}" alt="${esc(p.alt||(p.imgAlts&&p.imgAlts[0])||p.name)}">${(p.imgs&&p.imgs.length>1)?`<div class="thumbs">${p.imgs.map((x,i)=>`<img src="${x}" onclick="const d=document.getElementById('detailImg');d.src=this.src;d.alt=this.alt" alt="${esc((p.imgAlts&&p.imgAlts[i])||p.alt||p.name)}">`).join("")}</div>`:""}</div>
  <div><div class="shopname">${esc(p.shop)} · ${esc(p.sub||p.cat)}</div><h2 style="margin:8px 0">${esc(p.name)}</h2>
  ${ratingHtml(p)}
  <div class="price" style="font-size:30px;margin:14px 0"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
  <p class="muted" style="font-size:15px;line-height:1.6">${esc(p.desc||"")}</p>
- <p class="stock">${(p.stock??100)>0?`In stock (${p.stock??100} available)`:"Out of stock"} ${stockBadge(p)}</p><p class="delivery">${deliveryEstimate()}</p><p class="muted">🔒 Payment is verified before dispatch.</p>
+ <p class="stock">${(p.stock??100)>0?`In stock (${p.stock??100} available)`:"Out of stock"} ${stockBadge(p)}</p>
+ ${p.variations?`<p class="muted">Variations: ${esc(p.variations)}</p>`:""}${p.materials?`<p class="muted">Materials: ${esc(p.materials)}</p>`:""}${p.sku?`<p class="muted">SKU: ${esc(p.sku)}</p>`:""}${p.tags?`<p class="muted">Tags: ${esc(p.tags)}</p>`:""}${p.personalisation?`<p class="muted">✏️ Personalisation available: ${esc(p.personalisationPrompt||"Tell the seller your details on WhatsApp after ordering.")}</p>`:""}${p.shipMethod||p.shipDays?`<p class="muted">Delivery: ${esc(p.shipMethod||"Standard delivery")}${p.shipCost?` · ${money(Number(p.shipCost))}`:""}${p.shipDays?` · ${esc(p.shipDays)}`:""}</p>`:""}
+ <p class="delivery">${deliveryEstimate()}</p><p class="muted">🔒 Payment is verified before dispatch.</p>
  <div class="field" style="margin-top:16px"><label>Quantity</label>
  <span class="qty"><button onclick="let e=document.getElementById('pq');e.textContent=Math.max(1,+e.textContent-1)">−</button><span id="pq">1</span><button onclick="let e=document.getElementById('pq');e.textContent=Math.min(${p.stock??100},+e.textContent+1)">+</button></span></div>
  <button class="bigbtn gold" onclick="addBasket('${p.id}',null,+document.getElementById('pq').textContent);closeAll();openBasket()">Add to Basket</button>
@@ -1194,9 +1201,10 @@ function placeOrder(e){e.preventDefault();
  const groups=groupBasketBySeller(items);
  const missing=groups.filter(g=>!g.whatsapp);
  if(missing.length){toast("Seller WhatsApp number missing for: "+missing.map(g=>g.shop).join(", ")+". This order cannot be sent to that seller yet.");return false}
- const _now=new Date(),_estA=new Date(_now.getTime()+2*864e5).toISOString().slice(0,10),_estB=new Date(_now.getTime()+5*864e5).toISOString().slice(0,10);const order={id:"LV"+Date.now().toString().slice(-8),date:_now.toISOString().slice(0,10),createdAt:_now.toISOString(),accountEmail:user.email,deliveryEstimate:{from:_estA,to:_estB},timeline:[{status:"New",at:_now.toISOString()}],customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop})),sellerGroups:groups.map(g=>({shop:g.shop,whatsapp:g.whatsapp,subtotal:g.subtotal,items:g.items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop}))})),total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
+ const _now=new Date(),_estA=new Date(_now.getTime()+2*864e5).toISOString().slice(0,10),_estB=new Date(_now.getTime()+5*864e5).toISOString().slice(0,10);const order={id:"LV"+Date.now().toString().slice(-8),date:_now.toISOString().slice(0,10),createdAt:_now.toISOString(),accountEmail:user.email,deliveryEstimate:{from:_estA,to:_estB},timeline:[{status:"New",at:_now.toISOString()}],customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,shop:i.shop})),sellerGroups:groups.map(g=>({shop:g.shop,whatsapp:g.whatsapp,subtotal:g.subtotal,items:g.items.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price,shop:i.shop}))})),total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
  const _sp=spamCheck(order.address+" "+order.customer);if(!_sp.ok&&_sp.flags.includes("scam phrase")){toast("Please check your details and try again.");return false}
  orders.unshift(order);try{save("lv_orders",orders)}catch(err){orders.shift();toast("Screenshot too large to save. Please upload a smaller screenshot.");return false}
+ renewListingsOnSale(order); /* Rs 5 auto-renewal fee per sold listing, recorded in fees ledger */
  profile={name:order.customer,phone:order.phone,address:order.address};save("lv_profile",profile);/* verified account phone stays unchanged */
  basket={};save("lv_basket",basket);renderHeader();renderBasket();
  toast("Order placed! Now send it to the seller on WhatsApp.");
@@ -1213,7 +1221,7 @@ function openSellerCenter(tab="dashboard"){
  if(!user){toast("Please login first.");openLogin();return}
  const shop=myShop();if(!shop){openSeller();return}
  closeAll();pendingPhotos=[];
- const mine=products().filter(p=>p.shop===shop.name);
+ const mine=[...products().filter(p=>p.shop===shop.name),...custom.filter(p=>p.shop===shop.name&&p.expiresAt&&new Date(p.expiresAt)<=new Date())];
  const myOrders=orders.filter(o=>o.items.some(i=>i.shop===shop.name));
  let body="";
  if(tab==="dashboard"){
@@ -1224,18 +1232,10 @@ function openSellerCenter(tab="dashboard"){
   <p style="margin-top:18px"><button class="cta" onclick="openSellerCenter('listings')">+ Add Listing</button></p>
   ${mine.some(p=>(p.stock??100)<5)?`<p class="muted" style="margin-top:14px;color:#b3261e">⚠ Some listings are low on stock.</p>`:""}`;
  }else if(tab==="listings"){
-  body=`<h2>Listings</h2><p class="muted">Add a product with your own photos from your device (up to 20).</p>
-  <form onsubmit="return addListing(event,'${esc(shop.name)}')">
-  <div class="field"><label>Product name</label><input id="newName" required></div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-  <div class="field"><label>Price (PKR)</label><input id="newPrice" type="number" min="1" required></div>
-  <div class="field"><label>Stock</label><input id="newStock" type="number" min="0" value="100" required></div></div>
-  <div class="field"><label>Category</label><select id="newCat">${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
-  <div class="field"><label>Product photos — upload from your device (up to 20)</label><input id="newPhotos" type="file" accept="image/*" multiple onchange="handlePhotos(this)"><div class="thumbs" id="photoThumbs"></div></div>
-  <div class="field"><label>Description</label><textarea id="newDesc" rows="3" required minlength="10" placeholder="Tell buyers about your product"></textarea></div>
-  <button class="bigbtn gold">Add Product</button></form>
+  body=`<h2>Listings</h2><p class="muted">Add a listing the Etsy way: pictures &amp; alt text first, then title, description, category and price. Listing fee is <b>Rs 5 per listing</b> for 4 months — when it sells, it renews automatically for another Rs 5. Official Label via listings are exempt.</p>
+  ${listingFormHtml(shop.name)}
   <h3 style="margin:22px 0 8px">Your listings (${mine.length})</h3>
-  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
+  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Expiry / Renew Date</th><th>Listing Fee</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.alt||p.name)}"></td><td>${esc(p.name)}${p.sku?`<br><small>SKU: ${esc(p.sku)}</small>`:""}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td>${p.shop==="Label via"?"No expiry (official)":(p.expiresAt?fmtDay(p.expiresAt)+(listingExpired(p)?' <b style="color:#b3261e">Expired</b>':""):"—")}${p.renewals?`<br><small>Renewed ${p.renewals} time(s)</small>`:""}</td><td>${p.shop==="Label via"?"Exempt":money(p.listingFee??LISTING_FEE)+"<br><small>"+esc(p.feeStatus||"Deducted from payouts")+"</small>"}</td><td>${p.shop!=="Label via"?`<button class="smallbtn" onclick="renewListing('${p.id}')">Renew — Rs 5</button> `:""}<button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
  }else if(tab==="orders"){
   body=`<h2>Orders</h2>`+(myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.paymentStatus||"")}${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" alt="Payment screenshot" style="width:70px;height:70px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`);
  }else if(tab==="payouts"){
@@ -1243,14 +1243,20 @@ function openSellerCenter(tab="dashboard"){
   const delivered=myOrders.filter(o=>o.status==="Delivered");
   const paid=delivered.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0),0);
   const pending=total-paid;
+  const myFees=feesForShop(shop.name);
+  const feesDeducted=myFees.filter(f=>f.deductedFromPayout).reduce((s,f)=>s+f.amount,0);
+  const feesTotal=myFees.reduce((s,f)=>s+f.amount,0);
   const next=delivered.length?new Date(new Date(delivered[0].date).getTime()+7*864e5).toISOString().slice(0,10):"After first delivered order (+7 days)";
   body=`<h2>Payouts</h2><p class="muted">Payout is released about 7 days after an order is delivered.</p>
   <div class="statgrid"><div class="stat"><b>${money(total)}</b><span>Total sales</span></div>
   <div class="stat"><b>${money(payoutCalc(pending).net)}</b><span>Pending payout (after 10% commission)</span></div>
   <div class="stat"><b>${money(payoutCalc(paid).net)}</b><span>Paid / releasable (after commission)</span></div>
   <div class="stat"><b>${money(payoutCalc(total).commission)}</b><span>Marketplace commission (10% estimate)</span></div>
-  <div class="stat"><b>${money(payoutCalc(total).net)}</b><span>Your net earnings</span></div>
+  <div class="stat"><b>${money(payoutCalc(total).net-feesDeducted)}</b><span>Your net earnings (after commission &amp; listing fees)</span></div>
+  <div class="stat"><b>${money(feesTotal)}</b><span>Listing / renewal fees (Rs 5 each)</span></div>
   <div class="stat"><b style="font-size:18px">${next}</b><span>Next payout date (estimate)</span></div></div>
+  <h3 style="margin:22px 0 8px">Fees ledger (Rs 5 listing &amp; renewal fees)</h3>
+  ${myFees.length?`<table><tr><th>Date</th><th>Listing</th><th>Type</th><th>Fee</th><th>Status</th></tr>${myFees.map(f=>`<tr><td>${fmtDay(f.date)}</td><td>${esc(f.title||f.listingId)}</td><td>${esc(f.type)}</td><td>${money(f.amount)}</td><td>${esc(f.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No listing fees yet. Each new listing and each renewal on sale is Rs 5.</p>`}
   <h3 style="margin:22px 0 8px">Payout history</h3>
   ${myOrders.length?`<table><tr><th>Order</th><th>Date</th><th>Amount</th><th>Status</th><th>Expected payout</th></tr>${myOrders.map(o=>{const amt=o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0);const exp=new Date(new Date(o.date).getTime()+7*864e5).toISOString().slice(0,10);return `<tr><td>${o.id}</td><td>${o.date}</td><td>${money(payoutCalc(amt).net)}<br><small>sale ${money(amt)} − commission ${money(payoutCalc(amt).commission)}</small></td><td>${o.status==="Delivered"?"Paid / releasable":"Pending"}</td><td>${exp}</td></tr>`}).join("")}</table>`:`<p class="muted">No payouts yet.</p>`}`;
  }else if(tab==="payment"){
@@ -1274,18 +1280,230 @@ function openSellerCenter(tab="dashboard"){
  <div><button class="hbtn gold" onclick="closeDash()">← Back to Store</button></div></div>
  <div class="dash-wrap"><aside class="dash-side">${sellerTabs(tab)}</aside><main class="dash-main">${body}</main></div></div>`;
  document.body.style.overflow="hidden";window.scrollTo(0,0);
- if(tab==="info")setPhoneField("siPhone",shop.whatsapp||shop.phone||"")
+ if(tab==="info")setPhoneField("siPhone",shop.whatsapp||shop.phone||"");
+ if(tab==="listings")initListingForm(shop.name)
 }
 function savePayoutInfo(e){e.preventDefault();const shop=myShop();shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();save("lv_sellers",sellers);toast("Payment settings saved.");return false}
 
+/* ===== Etsy-style listing flow + Rs 5 listing fee ===== */
+const LISTING_FEE=5,LISTING_DAYS=120; /* Rs 5 per listing, 4 months like Etsy; auto-renews on sale for another Rs 5. Official Label via listings exempt. */
+const SUBCATS={"Electronics":["Mobiles","Computers","Audio","Cameras","Accessories","Other"],"Fashion":["Men","Women","Kids","Shoes","Bags","Watches & Jewellery"],"Home & Kitchen":["Furniture","Kitchen","Decor","Bedding","Cleaning","Other"],"Beauty & Personal Care":["Skin Care","Hair Care","Foot Care","Makeup","Fragrance","Personal Care"],"Sports":["Fitness","Cycling","Outdoor","Team Sports","Other"],"Toys":["Kids Toys","Games","Educational","Other"],"Grocery":["Food","Drinks","Snacks","Household","Other"],"Automotive":["Car Accessories","Bike Accessories","Care","Other"],"Baby":["Baby Care","Clothing","Feeding","Toys","Other"],"Pet Supplies":["Food","Care","Toys","Accessories","Other"]};
+let listingPhotos=[],listingStep=1,listingFeeShot="",listingDragIdx=-1,listingShopName="";
+function listingFeeFor(shopName){return shopName==="Label via"?0:LISTING_FEE}
+function feesLedger(){return load("lv_fees",[])}
+function feesForShop(shopName){return feesLedger().filter(f=>f.shop===shopName)}
+function recordListingFee(shopName,listingId,title,type,deducted,status){
+ if(shopName==="Label via")return null;
+ const fees=feesLedger();
+ const entry={id:"FEE-"+Date.now().toString().slice(-8)+Math.floor(Math.random()*90+10),shop:shopName,listingId,title,type,amount:LISTING_FEE,date:new Date().toISOString(),deductedFromPayout:!!deducted,status:status||(deducted?"Deducted from payouts":"Paid - verification pending")};
+ fees.unshift(entry);save("lv_fees",fees);return entry;
+}
+function listingExpiryDate(from){const base=from&&new Date(from)>new Date()?new Date(from):new Date();return new Date(base.getTime()+LISTING_DAYS*864e5).toISOString()}
+function fmtDay(v){if(!v)return "—";const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function listingExpired(p){return !!(p.expiresAt&&new Date(p.expiresAt)<=new Date())}
+function renewListing(id,auto){
+ const p=custom.find(x=>x.id===id);if(!p)return false;
+ if(p.shop==="Label via"){p.expiresAt=listingExpiryDate(p.expiresAt);save("lv_products",custom);return true}
+ p.expiresAt=listingExpiryDate(p.expiresAt);p.renewals=(p.renewals||0)+1;p.lastRenewedAt=new Date().toISOString();
+ save("lv_products",custom);
+ recordListingFee(p.shop,p.id,p.name,auto?"Auto-renewal on sale":"Manual renewal",true,"Deducted from payouts");
+ if(!auto){renderCats();render();toast("Listing renewed for 4 months. Rs 5 fee recorded in Payouts.");openSellerCenter("listings")}
+ return true;
+}
+function renewListingsOnSale(order){
+ const seen=new Set();let changed=false;
+ (order.items||[]).forEach(i=>{
+  if(!i.id||seen.has(i.id))return;seen.add(i.id);
+  const p=custom.find(x=>x.id===i.id);
+  if(p&&p.shop!=="Label via"){renewListing(p.id,true);changed=true}
+ });
+ if(changed){renderCats();render()}
+}
+function listingDraftKey(shopName){return "lv_listing_draft_"+String(shopName||"").toLowerCase().replace(/[^a-z0-9]+/g,"-")}
+function collectListing(){
+ const v=id=>{const e=document.getElementById(id);return e?e.value.trim():""};
+ const pers=document.getElementById("newPersonalisation");
+ return{photos:listingPhotos,title:v("newName"),desc:v("newDesc"),cat:v("newCat"),sub:v("newSub"),price:v("newPrice"),stock:v("newStock"),
+ sku:v("newSku"),variations:v("newVariations"),tags:v("newTags"),materials:v("newMaterials"),
+ shipMethod:v("newShipMethod"),shipCost:v("newShipCost"),shipDays:v("newShipDays"),
+ personalisation:!!(pers&&pers.checked),personalisationPrompt:v("newPersPrompt"),savedAt:new Date().toISOString()};
+}
+function saveListingDraft(silent){
+ if(!document.getElementById("listingForm"))return false;
+ try{save(listingDraftKey(listingShopName),collectListing());if(!silent)toast("Draft saved. You can continue later from Shop Manager → Listings.");return true}
+ catch(e){if(!silent)toast("Draft too large to save. Please use fewer/smaller photos.");return false}
+}
+function clearListingDraft(){localStorage.removeItem(listingDraftKey(listingShopName));listingPhotos=[];listingFeeShot="";openSellerCenter("listings");toast("Draft cleared.")}
+function subOptions(cat,sel){return (SUBCATS[cat]||["Other"]).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")}
+function onListingCatChange(){const cat=$("#newCat").value;$("#newSub").innerHTML=subOptions(cat,"")}
+function renderListingPhotos(){
+ const t=document.getElementById("listingPhotoGrid");if(!t)return;
+ t.innerHTML=listingPhotos.length?listingPhotos.map((ph,i)=>`<div class="lphoto" draggable="true" ondragstart="listingDragIdx=${i}" ondragover="event.preventDefault()" ondrop="dropListingPhoto(${i})">
+  <img src="${ph.src}" alt="${esc(ph.alt||"Listing photo "+(i+1))}">
+  ${i===0?`<span class="coverbadge">★ Cover photo</span>`:`<span class="coverbadge alt">${i+1}</span>`}
+  <label>Alt text for this picture *<input value="${esc(ph.alt||"")}" maxlength="125" placeholder="Describe this picture for search & accessibility" oninput="listingPhotos[${i}].alt=this.value"></label>
+  <div class="lphoto-btns">
+   <button type="button" class="smallbtn" onclick="moveListingPhoto(${i},-1)" ${i===0?"disabled":""}>← Move</button>
+   <button type="button" class="smallbtn" onclick="moveListingPhoto(${i},1)" ${i===listingPhotos.length-1?"disabled":""}>Move →</button>
+   ${i!==0?`<button type="button" class="smallbtn" onclick="makeCoverPhoto(${i})">Make cover</button>`:""}
+   <button type="button" class="smallbtn danger" onclick="removeListingPhoto(${i})">Delete</button>
+  </div></div>`).join("")
+ :`<p class="muted">No pictures yet. Add up to 20 pictures — the first picture is your cover photo. Drag pictures to reorder them.</p>`;
+ const c=document.getElementById("listingPhotoCount");if(c)c.textContent=listingPhotos.length+" / 20 pictures";
+}
+async function handleListingPhotos(input){
+ const files=[...input.files];let added=0;
+ for(const f of files){
+  if(listingPhotos.length>=20)break;
+  try{listingPhotos.push({src:await compressImage(f),alt:""});added++}catch(e){}
+ }
+ input.value="";renderListingPhotos();
+ toast(added+" picture(s) added. Now write alt text for each picture."+(files.length>added?" (20 picture limit)":""));
+}
+function moveListingPhoto(i,dir){const j=i+dir;if(j<0||j>=listingPhotos.length)return;[listingPhotos[i],listingPhotos[j]]=[listingPhotos[j],listingPhotos[i]];renderListingPhotos()}
+function makeCoverPhoto(i){const[ph]=listingPhotos.splice(i,1);listingPhotos.unshift(ph);renderListingPhotos();toast("Cover photo updated.")}
+function removeListingPhoto(i){listingPhotos.splice(i,1);renderListingPhotos()}
+function dropListingPhoto(i){if(listingDragIdx<0||listingDragIdx===i)return;const[ph]=listingPhotos.splice(listingDragIdx,1);listingPhotos.splice(i,0,ph);listingDragIdx=-1;renderListingPhotos()}
+async function handleFeeShot(input){if(!input.files[0])return;listingFeeShot=await compressImage(input.files[0],900);const t=document.getElementById("feeShotThumb");if(t)t.innerHTML=`<img src="${listingFeeShot}" alt="Listing fee payment screenshot">`;toast("Listing fee payment screenshot attached")}
+function listingFeeChoice(){const r=document.querySelector('input[name="feePay"]:checked');return r?r.value:"deduct"}
+function onFeeChoiceChange(){
+ const payNow=listingFeeChoice()==="paynow";
+ const box=document.getElementById("feePayNowBox");if(box)box.hidden=!payNow;
+}
+function validateListingStep(step,quiet){
+ const d=collectListing();let msg="";
+ if(step===1){
+  if(!listingPhotos.length)msg="Step 1: please add at least 1 picture.";
+  else if(listingPhotos.some(ph=>!ph.alt||ph.alt.trim().length<3))msg="Step 1: please write alt text for every picture (describe each picture).";
+ }else if(step===2){
+  if(d.title.length<10)msg="Step 2: title must be at least 10 characters. Write a clear, searchable title.";
+  else if(d.title.length>140)msg="Step 2: title must be 140 characters or less.";
+ }else if(step===3){
+  if(d.desc.length<20)msg="Step 3: description must be at least 20 characters. Tell buyers size, use, and what is included.";
+ }else if(step===4){
+  if(!d.cat||!d.sub)msg="Step 4: please choose a category and subcategory.";
+ }else if(step===5){
+  if(!(Number(d.price)>=1))msg="Step 5: please enter a price of at least PKR 1.";
+  else if(d.stock===""||Number(d.stock)<0||!Number.isInteger(Number(d.stock)))msg="Step 5: stock must be a whole number (0 or more).";
+  else if(d.tags&&d.tags.split(",").map(x=>x.trim()).filter(Boolean).length>13)msg="Step 5: maximum 13 tags, separated by commas.";
+  else if(d.shipCost!==""&&Number(d.shipCost)<0)msg="Step 5: delivery cost cannot be negative.";
+  else if(d.personalisation&&!d.personalisationPrompt)msg="Step 5: write what personalisation details the buyer should give, or untick personalisation.";
+ }
+ if(msg&&!quiet)toast(msg);
+ return !msg;
+}
+function listingStepGo(step){
+ if(step>listingStep){for(let s=listingStep;s<step;s++){if(!validateListingStep(s)){step=s;break}}}
+ listingStep=Math.min(6,Math.max(1,step));
+ document.querySelectorAll(".lstep").forEach(el=>{el.hidden=Number(el.dataset.step)!==listingStep});
+ document.querySelectorAll(".lstep-dot").forEach(el=>{const n=Number(el.dataset.step);el.classList.toggle("active",n===listingStep);el.classList.toggle("done",n<listingStep)});
+ if(listingStep===6)refreshListingPreview();
+ const nb=document.getElementById("listingNextBtn");if(nb)nb.hidden=listingStep===6;
+ const pb=document.getElementById("listingPublishBtn");if(pb)pb.hidden=listingStep!==6;
+ saveListingDraft(true);
+ const top=document.getElementById("listingForm");if(top)top.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function refreshListingPreview(){
+ const box=document.getElementById("listingPreview");if(!box)return;
+ const d=collectListing(),fee=listingFeeFor(listingShopName);
+ const cover=listingPhotos[0]||{src:"",alt:""};
+ box.innerHTML=`<div class="lpreview">
+  <div>${cover.src?`<img class="lpreview-img" src="${cover.src}" alt="${esc(cover.alt||d.title)}">`:`<div class="lpreview-img" style="display:grid;place-items:center;color:var(--muted)">No cover picture</div>`}
+  ${listingPhotos.length>1?`<div class="thumbs">${listingPhotos.map(ph=>`<img src="${ph.src}" alt="${esc(ph.alt||d.title)}">`).join("")}</div>`:""}</div>
+  <div><div class="shopname">${esc(listingShopName)} · ${esc(d.sub||d.cat)}</div>
+  <h3 style="margin:6px 0">${esc(d.title||"Your title")}</h3>
+  <div class="price" style="font-size:26px"><small>PKR</small> ${Number(d.price||0).toLocaleString()}</div>
+  <p class="muted">${esc(d.desc||"Your description will appear here.")}</p>
+  <p class="muted">Stock: ${esc(d.stock||"0")}${d.sku?` · SKU: ${esc(d.sku)}`:""}${d.variations?`<br>Variations: ${esc(d.variations)}`:""}${d.materials?`<br>Materials: ${esc(d.materials)}`:""}${d.tags?`<br>Tags: ${esc(d.tags)}`:""}
+  <br>Delivery: ${esc(d.shipMethod||"Standard delivery")}${d.shipCost?` · ${money(Number(d.shipCost))}`:""}${d.shipDays?` · ${esc(d.shipDays)}`:""}
+  ${d.personalisation?`<br>✏️ Personalisation: ${esc(d.personalisationPrompt)}`:""}</p></div></div>
+  <div class="paybox"><h3>Listing fee: ${fee?money(fee):"Free (official Label via shop)"}</h3>
+  ${fee?`<p class="muted">Publishing this listing costs <b>Rs 5</b>. It stays live for <b>4 months</b> (until ${fmtDay(listingExpiryDate())}). When it sells, it <b>renews automatically for another 4 months and another Rs 5</b> is recorded. Expiry / renew date is shown in Shop Manager → Listings, and every fee is recorded in Payouts → Fees ledger.</p>
+  <label style="display:block;margin:10px 0"><input type="radio" name="feePay" value="deduct" checked onchange="onFeeChoiceChange()"> Deduct Rs 5 from my payouts (recommended)</label>
+  <label style="display:block;margin:10px 0"><input type="radio" name="feePay" value="paynow" onchange="onFeeChoiceChange()"> Pay Rs 5 now by Card / QR / Bank and upload screenshot</label>
+  <div id="feePayNowBox" hidden>${paymentChoices("listingFee",fee,"LV-FEE-"+Date.now().toString().slice(-8))}
+  <div class="field"><label>Rs 5 payment screenshot (compulsory if paying now)</label><input type="file" accept="image/*" onchange="handleFeeShot(this)"><div class="thumbs" id="feeShotThumb"></div></div></div>`
+  :`<p class="muted">Official Label via listings have no listing fee and no renewal fee.</p>`}
+  </div>`;
+}
+function listingFormHtml(shopName){
+ listingShopName=shopName;
+ const steps=["1 · Pictures","2 · Title","3 · Description","4 · Category","5 · Price & details","6 · Preview & publish"];
+ return `<form id="listingForm" onsubmit="return addListing(event,'${esc(shopName)}')">
+ <div class="lsteps">${steps.map((s,i)=>`<button type="button" class="lstep-dot" data-step="${i+1}" onclick="listingStepGo(${i+1})">${s}</button>`).join("")}</div>
+ <section class="lstep" data-step="1"><h3>Step 1 — Pictures</h3>
+  <p class="muted">Upload your own pictures from your device (up to 20). First picture = cover. Drag to reorder, then write alt text for every picture — alt text helps buyers find your listing in search.</p>
+  <div class="field"><label>Product pictures *</label><input id="newPhotos" type="file" accept="image/*" multiple onchange="handleListingPhotos(this)">
+  <p class="muted" id="listingPhotoCount">0 / 20 pictures</p><div id="listingPhotoGrid" class="lphotogrid"></div></div></section>
+ <section class="lstep" data-step="2" hidden><h3>Step 2 — Title</h3>
+  <div class="field"><label>Title * (10–140 characters)</label><input id="newName" maxlength="140" placeholder="e.g. Handmade Leather Wallet for Men — Brown, RFID Safe">
+  <p class="muted">Use words buyers search for: what it is, who it is for, colour, size, material.</p></div></section>
+ <section class="lstep" data-step="3" hidden><h3>Step 3 — Description</h3>
+  <div class="field"><label>Description *</label><textarea id="newDesc" rows="6" placeholder="Tell buyers everything: size, material, how to use, what is included in the box, care instructions…"></textarea></div></section>
+ <section class="lstep" data-step="4" hidden><h3>Step 4 — Category</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div class="field"><label>Category *</label><select id="newCat" onchange="onListingCatChange()">${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
+  <div class="field"><label>Subcategory *</label><select id="newSub">${subOptions(DEPTS[0][0],"")}</select></div></div></section>
+ <section class="lstep" data-step="5" hidden><h3>Step 5 — Price, stock &amp; details</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div class="field"><label>Price (PKR) *</label><input id="newPrice" type="number" min="1" step="1"></div>
+  <div class="field"><label>Stock *</label><input id="newStock" type="number" min="0" step="1" value="100"></div>
+  <div class="field"><label>SKU (optional)</label><input id="newSku" placeholder="Your own product code"></div>
+  <div class="field"><label>Variations (optional)</label><input id="newVariations" placeholder="e.g. Size: S, M, L · Colour: Black, Brown"></div></div>
+  <div class="field"><label>Tags (optional, max 13, comma separated)</label><input id="newTags" placeholder="gift for him, handmade, leather wallet"></div>
+  <div class="field"><label>Materials (optional)</label><input id="newMaterials" placeholder="e.g. Leather, cotton, wood"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+  <div class="field"><label>Delivery / shipping method</label><input id="newShipMethod" placeholder="Standard delivery"></div>
+  <div class="field"><label>Delivery cost (PKR)</label><input id="newShipCost" type="number" min="0" step="1" placeholder="0"></div>
+  <div class="field"><label>Delivery time</label><input id="newShipDays" placeholder="2–5 days"></div></div>
+  <label style="display:block;margin:12px 0"><input type="checkbox" id="newPersonalisation" onchange="document.getElementById('persPromptWrap').hidden=!this.checked"> Offer personalisation (buyer can add a name / message)</label>
+  <div class="field" id="persPromptWrap" hidden><label>What should the buyer tell you?</label><input id="newPersPrompt" placeholder="e.g. Name to engrave (max 10 letters)"></div></section>
+ <section class="lstep" data-step="6" hidden><h3>Step 6 — Preview &amp; publish</h3><div id="listingPreview"></div></section>
+ <div class="lstep-nav">
+  <button type="button" class="bigbtn ghost" onclick="listingStepGo(listingStep-1)">← Back</button>
+  <button type="button" class="bigbtn ghost" onclick="saveListingDraft()">💾 Save Draft</button>
+  <button type="button" class="bigbtn ghost" onclick="clearListingDraft()">Clear Draft</button>
+  <button type="button" class="bigbtn" id="listingNextBtn" onclick="listingStepGo(listingStep+1)">Next →</button>
+  <button type="submit" class="bigbtn gold" id="listingPublishBtn">Publish Listing${listingFeeFor(shopName)?" — Rs 5 fee":""}</button>
+ </div></form>`;
+}
+function initListingForm(shopName){
+ listingShopName=shopName;listingStep=1;listingFeeShot="";
+ const draft=load(listingDraftKey(shopName),null);
+ listingPhotos=draft&&Array.isArray(draft.photos)?draft.photos.slice(0,20):[];
+ if(draft){
+  const set=(id,val)=>{const e=document.getElementById(id);if(e&&val!=null)e.value=val};
+  set("newName",draft.title);set("newDesc",draft.desc);
+  if(draft.cat){set("newCat",draft.cat);$("#newSub").innerHTML=subOptions(draft.cat,draft.sub||"")}
+  set("newPrice",draft.price);set("newStock",draft.stock);set("newSku",draft.sku);set("newVariations",draft.variations);
+  set("newTags",draft.tags);set("newMaterials",draft.materials);set("newShipMethod",draft.shipMethod);
+  set("newShipCost",draft.shipCost);set("newShipDays",draft.shipDays);set("newPersPrompt",draft.personalisationPrompt);
+  const pers=document.getElementById("newPersonalisation");if(pers){pers.checked=!!draft.personalisation;document.getElementById("persPromptWrap").hidden=!pers.checked}
+  if(draft.title||listingPhotos.length)toast("Draft restored — continue your listing.");
+ }
+ renderListingPhotos();listingStepGo(1);
+}
 function addListing(e,shopName){e.preventDefault();
- const p={id:"my-"+Date.now(),name:$("#newName").value.trim(),price:Number($("#newPrice").value),stock:Number($("#newStock").value),
- cat:$("#newCat").value,sub:$("#newCat").value,shop:shopName,rating:0,reviews:0,
- img:pendingPhotos[0]||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",imgs:pendingPhotos,desc:$("#newDesc").value.trim()};
- const _sp2=spamCheck(p.name+" "+p.desc);if(!_sp2.ok){toast("Listing cannot contain "+_sp2.flags.join(", ")+". Please edit and try again.");return false}
- if(!pendingPhotos.length)toast("Tip: add your own product photos for more sales.");
+ if(listingStep!==6){listingStepGo(6);toast("Please check the preview and listing fee, then publish.");return false}
+ if(!verificationGate("publish a listing"))return false;
+ for(let step=1;step<=5;step++){if(!validateListingStep(step)){listingStepGo(step);return false}}
+ const d=collectListing(),fee=listingFeeFor(shopName);
+ const payChoice=fee?listingFeeChoice():"exempt";
+ if(fee&&payChoice==="paynow"&&!listingFeeShot){toast("Please upload the Rs 5 payment screenshot, or choose Deduct from payouts.");listingStepGo(6);return false}
+ const _sp2=spamCheck(d.title+" "+d.desc+" "+d.tags);if(!_sp2.ok){toast("Listing cannot contain "+_sp2.flags.join(", ")+". Please edit and try again.");return false}
+ const now=new Date().toISOString();
+ const p={id:"my-"+Date.now(),name:d.title,price:Number(d.price),stock:Number(d.stock),
+ cat:d.cat,sub:d.sub,shop:shopName,rating:0,reviews:0,
+ img:listingPhotos[0].src,imgs:listingPhotos.map(ph=>ph.src),imgAlts:listingPhotos.map(ph=>ph.alt.trim()),alt:listingPhotos[0].alt.trim(),
+ desc:d.desc,sku:d.sku,variations:d.variations,tags:d.tags,materials:d.materials,
+ shipMethod:d.shipMethod,shipCost:d.shipCost?Number(d.shipCost):0,shipDays:d.shipDays,
+ personalisation:d.personalisation,personalisationPrompt:d.personalisationPrompt,
+ listingFee:fee,feeStatus:fee?(payChoice==="paynow"?"Rs 5 paid - screenshot verification pending":"Rs 5 deducted from payouts"):"Exempt (official)",
+ publishedAt:now,expiresAt:shopName==="Label via"?"":listingExpiryDate(),renewals:0,status:"active"};
  custom.unshift(p);try{save("lv_products",custom)}catch(err){custom.shift();toast("Photos too large to save. Please use fewer/smaller photos.");return false}
- renderCats();render();toast("Product added to your shop!");openSellerCenter("listings");return false;
+ if(fee)recordListingFee(shopName,p.id,p.name,"New listing",payChoice!=="paynow",payChoice==="paynow"?"Rs 5 paid - screenshot verification pending":"Deducted from payouts");
+ localStorage.removeItem(listingDraftKey(shopName));listingPhotos=[];listingFeeShot="";
+ renderCats();render();toast(fee?"Listing published! Rs 5 fee recorded. Expires "+fmtDay(p.expiresAt)+".":"Listing published!");openSellerCenter("listings");return false;
 }
 function saveShopInfo(e){e.preventDefault();const shop=myShop();const old=shop.name;
  if(!validWhatsApp(phoneVal("siPhone"))){toast("Please enter a valid WhatsApp number with country code.");$("#siPhone").focus();return false}
