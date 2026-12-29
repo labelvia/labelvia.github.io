@@ -121,6 +121,13 @@ footer button:hover{color:#fff}.fbot{border-top:1px solid rgba(255,255,255,.15);
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .tabs button{padding:9px 16px;border-radius:999px;background:#f3efe0;font-weight:700;color:#40584f}
 .tabs button.active{background:var(--deep);color:#fff}
+.auth-methods{display:grid;grid-template-columns:repeat(3,1fr)}
+.auth-methods button{padding:10px 6px}
+.otp-code{text-align:center;font-size:24px!important;font-weight:800;letter-spacing:8px}
+.otp-status{min-height:20px;margin:10px 0}
+.otp-actions{display:grid;gap:8px;margin-top:6px}
+.otp-actions .bigbtn{margin-top:0}
+.otp-actions button:disabled{opacity:.55;cursor:not-allowed}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #f0ead8;vertical-align:middle}
 td img{width:44px;height:44px;object-fit:cover;border-radius:9px}
 .smallbtn{background:#e7f2e9;color:var(--deep);padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
@@ -286,6 +293,10 @@ const PAYMENT_METHODS=[
    Owner: create a Safepay merchant account, then set enabled:true and add your public key + hosted checkout URL below.
    Never put a Safepay secret/private key in this file. */
 const SAFEPAY={enabled:false,publicKey:'',checkoutUrl:''};
+/* OTP login via Supabase Auth email OTP (free project).
+   Owner: create a free Supabase project, enable Email OTP in Authentication, then paste the Project URL and anon public key below.
+   Never put the service_role key in this file. Email OTP works first; mobile/SMS OTP also needs an SMS provider/gateway configured in Supabase. */
+const SUPABASE={url:'',anonKey:''};
 const GOOGLE_CLIENT_ID="528302067978-b9uffmepbh89nl3hpg2s1ngk93k1ak8t.apps.googleusercontent.com";
 const COUNTRIES=[["Pakistan","+92"],["United Kingdom","+44"],["United States","+1"],["Canada","+1"],["United Arab Emirates","+971"],["Saudi Arabia","+966"],["India","+91"],["Bangladesh","+880"],["China","+86"],["Turkey","+90"],["Qatar","+974"],["Kuwait","+965"],["Oman","+968"],["Bahrain","+973"],["Malaysia","+60"],["Indonesia","+62"],["Singapore","+65"],["Thailand","+66"],["Philippines","+63"],["Vietnam","+84"],["Japan","+81"],["South Korea","+82"],["Australia","+61"],["New Zealand","+64"],["Germany","+49"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Switzerland","+41"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Ireland","+353"],["Portugal","+351"],["Poland","+48"],["Greece","+30"],["Russia","+7"],["Ukraine","+380"],["Egypt","+20"],["Nigeria","+234"],["Kenya","+254"],["South Africa","+27"],["Morocco","+212"],["Algeria","+213"],["Tunisia","+216"],["Iraq","+964"],["Iran","+98"],["Afghanistan","+93"],["Nepal","+977"],["Sri Lanka","+94"],["Myanmar","+95"],["Cambodia","+855"],["Brazil","+55"],["Mexico","+52"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["Venezuela","+58"]];
 const DEPTS=[["Electronics","📱"],["Fashion","👗"],["Home & Kitchen","🏠"],["Beauty & Personal Care","💄"],["Sports","⚽"],["Toys","🧸"],["Grocery","🛒"],["Automotive","🚗"],["Baby","👶"],["Pet Supplies","🐾"]];
@@ -473,7 +484,7 @@ function renderBasket(){
 }
 function chgQty(id,d){basket[id]=(basket[id]||0)+d;if(basket[id]<=0)delete basket[id];save("lv_basket",basket);renderHeader();renderBasket()}
 function openBasket(){renderBasket();$("#overlay").classList.add("open");$("#basketDrawer").classList.add("open")}
-function closeAll(){$("#overlay").classList.remove("open");$("#basketDrawer").classList.remove("open");$("#modalRoot").innerHTML="";if(!document.querySelector(".dashview"))document.body.style.overflow=""}
+function closeAll(){if(typeof otpTimer!=="undefined"&&otpTimer){clearInterval(otpTimer);otpTimer=null}$("#overlay").classList.remove("open");$("#basketDrawer").classList.remove("open");$("#modalRoot").innerHTML="";if(!document.querySelector(".dashview"))document.body.style.overflow=""}
 function modal(html,wide=false,cls=""){
  $("#modalRoot").innerHTML=`<div class="modal open" onclick="if(event.target===this)closeAll()"><div class="sheet ${wide?"wide":""} ${cls}" role="dialog" aria-modal="true"><button class="x" onclick="closeAll()" aria-label="Close">✕</button><div class="sheet-scroll">${html}</div></div></div>`;
  document.body.style.overflow="hidden";
@@ -516,20 +527,124 @@ function openProduct(id){
   <button class="add" onclick="addBasket('${r.id}',this)">Add to Basket</button></div></article>`).join("")}</div>`:""}`,true);
 }
 const G_ICON=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
-function openLogin(tab="login"){
- modal(`<h2>${tab==="login"?"Welcome back":"Create your account"}</h2>
+let otpEmail="",otpSent=false,otpResendUntil=0,otpTimer=null;
+function otpConfigured(){return !!(SUPABASE.url&&SUPABASE.anonKey)}
+function otpStatus(msg,color){const el=$("#otpMsg");if(el){el.textContent=msg||"";el.style.color=color||""}}
+function otpSecondsLeft(){return Math.max(0,Math.ceil((otpResendUntil-Date.now())/1000))}
+function updateOtpTimer(){
+ const left=otpSecondsLeft(),resend=$("#otpResendBtn"),send=$("#otpSendBtn"),timer=$("#otpTimer");
+ if(!resend&&!send&&!timer){if(otpTimer){clearInterval(otpTimer);otpTimer=null}return}
+ if(timer)timer.textContent=left>0?`You can resend the code in ${left} second${left===1?"":"s"}.`:(otpSent?"You can resend the code now.":"");
+ if(resend){resend.disabled=!otpSent||left>0;resend.textContent=left>0?`Resend Code (${left}s)`:"Resend Code"}
+ if(send)send.disabled=left>0;
+ if(left>0&&!otpTimer)otpTimer=setInterval(updateOtpTimer,500);
+ if(left<=0&&otpTimer){clearInterval(otpTimer);otpTimer=null}
+}
+function startOtpTimer(){
+ otpResendUntil=Date.now()+60000;
+ if(otpTimer)clearInterval(otpTimer);
+ updateOtpTimer();
+ otpTimer=setInterval(updateOtpTimer,500);
+}
+function openLogin(tab="login",method="password"){
+ const heading=method==="otp"?"Login with OTP Code":method==="google"?"Continue with Google":(tab==="login"?"Welcome back":"Create your account");
+ let body="";
+ if(method==="google"){
+  body=`<button class="googlebtn" onclick="googleLogin()">${G_ICON} Continue with Google</button>
+  <div id="googleMsg"></div>
+  <p class="muted">Use your Google account to log in or create your Label via account.</p>`;
+ }else if(method==="otp"){
+  body=`<p class="muted">Enter your email to receive a 6-digit code. This works for both account creation and login — no password needed.</p>
+  <div class="field"><label>Email or mobile number</label><input id="otpIdentifier" type="text" autocomplete="username" placeholder="you@example.com or +92 3xx xxxxxxx" value="${esc(otpEmail)}"></div>
+  <p class="muted">Email OTP is available first. Mobile OTP needs an SMS gateway, so please use your email for the code for now.</p>
+  <div class="field"><label>6-digit code</label><input id="otpCode" class="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="------" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"></div>
+  <p class="muted otp-status" id="otpMsg" role="status">${otpConfigured()?(otpSent?"Code sent. Check your email and enter the 6-digit code.":""):"OTP activating soon - use Google or password for now"}</p>
+  <p class="muted" id="otpTimer" role="status"></p>
+  <div class="otp-actions">
+   <button type="button" class="bigbtn gold" id="otpSendBtn" onclick="sendOtp()">Send Code</button>
+   <button type="button" class="bigbtn" id="otpVerifyBtn" onclick="verifyOtp()">Verify</button>
+   <button type="button" class="bigbtn ghost" id="otpResendBtn" onclick="sendOtp(true)" disabled>Resend Code</button>
+  </div>`;
+ }else{
+  body=`<div class="tabs"><button class="${tab==="login"?"active":""}" onclick="openLogin('login','password')">Log In</button>
+  <button class="${tab==="register"?"active":""}" onclick="openLogin('register','password')">Create Account</button></div>
+  <form onsubmit="return doAuth(event,'${tab}')">
+  ${tab==="register"?`<div class="field"><label>Your name</label><input id="authName" required placeholder="Full name"></div>
+  ${phoneField("authPhone","Phone number (any country)")}`:""}
+  <div class="field"><label>Email</label><input id="authEmail" type="email" required placeholder="you@example.com"></div>
+  <div class="field"><label>Password</label><input id="authPass" type="password" required minlength="4" placeholder="Password"></div>
+  <button type="submit" class="bigbtn gold">${tab==="login"?"Log In":"Create Account"}</button></form>`;
+ }
+ modal(`<h2>${heading}</h2>
  <p class="muted">Browse freely — login only when you order or sell.</p>
- <button class="googlebtn" onclick="googleLogin()">${G_ICON} Continue with Google</button>
- <div id="googleMsg"></div>
- <div class="divider">or with email / phone</div>
- <div class="tabs"><button class="${tab==="login"?"active":""}" onclick="openLogin('login')">Log In</button>
- <button class="${tab==="register"?"active":""}" onclick="openLogin('register')">Create Account</button></div>
- <form onsubmit="return doAuth(event,'${tab}')">
- ${tab==="register"?`<div class="field"><label>Your name</label><input id="authName" required placeholder="Full name"></div>
- ${phoneField("authPhone","Phone number (any country)")}`:""}
- <div class="field"><label>Email</label><input id="authEmail" type="email" required placeholder="you@example.com"></div>
- <div class="field"><label>Password</label><input id="authPass" type="password" required minlength="4" placeholder="Password"></div>
- <button type="submit" class="bigbtn gold">${tab==="login"?"Log In":"Create Account"}</button></form>`);
+ <div class="tabs auth-methods" role="tablist" aria-label="Login method">
+  <button class="${method==="password"?"active":""}" onclick="openLogin('${tab}','password')">Password</button>
+  <button class="${method==="otp"?"active":""}" onclick="openLogin('${tab}','otp')">OTP Code</button>
+  <button class="${method==="google"?"active":""}" onclick="openLogin('${tab}','google')">Google</button>
+ </div>
+ ${body}`);
+ if(method==="otp")updateOtpTimer();
+}
+async function supabaseAuth(path,payload){
+ const base=SUPABASE.url.replace(/\/+$/,"");
+ const res=await fetch(base+"/auth/v1/"+path,{
+  method:"POST",
+  headers:{"apikey":SUPABASE.anonKey,"Authorization":"Bearer "+SUPABASE.anonKey,"Content-Type":"application/json"},
+  body:JSON.stringify(payload)
+ });
+ let data={};try{data=await res.json()}catch(e){}
+ if(!res.ok)throw new Error(data.error_description||data.msg||data.message||data.error||"OTP request failed. Please try again.");
+ return data;
+}
+async function sendOtp(isResend=false){
+ const input=$("#otpIdentifier"),identifier=(input?input.value:"").trim();
+ if(!otpConfigured()){otpStatus("OTP activating soon - use Google or password for now","#b3261e");toast("OTP activating soon - use Google or password for now");return false}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)){
+  otpStatus("Please enter a valid email address. Mobile OTP needs an SMS gateway, so email OTP is available first.","#b3261e");
+  if(input)input.focus();
+  return false;
+ }
+ if(otpSecondsLeft()>0){updateOtpTimer();return false}
+ const send=$("#otpSendBtn"),resend=$("#otpResendBtn");
+ if(send)send.disabled=true;if(resend)resend.disabled=true;
+ otpStatus(isResend?"Resending code…":"Sending code…");
+ try{
+  await supabaseAuth("otp",{email:identifier.toLowerCase(),create_user:true});
+  otpEmail=identifier.toLowerCase();otpSent=true;
+  otpStatus("Code sent. Check your email and enter the 6-digit code.","#146c43");
+  const code=$("#otpCode");if(code)code.focus();
+  startOtpTimer();
+ }catch(err){
+  otpStatus(err.message||"Could not send the code. Please try again.","#b3261e");
+  updateOtpTimer();
+ }
+ return false;
+}
+async function verifyOtp(){
+ const identifier=(($("#otpIdentifier")||{}).value||otpEmail).trim().toLowerCase();
+ const token=(($("#otpCode")||{}).value||"").trim();
+ if(!otpConfigured()){otpStatus("OTP activating soon - use Google or password for now","#b3261e");toast("OTP activating soon - use Google or password for now");return false}
+ if(!otpSent||identifier!==otpEmail){otpStatus("Please tap Send Code first, then enter the code sent to your email.","#b3261e");return false}
+ if(!/^\d{6}$/.test(token)){otpStatus("Please enter the 6-digit code from your email.","#b3261e");const c=$("#otpCode");if(c)c.focus();return false}
+ const btn=$("#otpVerifyBtn");if(btn)btn.disabled=true;
+ otpStatus("Verifying code…");
+ try{
+  const session=await supabaseAuth("verify",{type:"email",email:identifier,token});
+  const sbUser=session.user||{},meta=sbUser.user_metadata||{};
+  const email=(sbUser.email||identifier).toLowerCase();
+  save("lv_supabase_session",session);
+  const accounts=load("lv_accounts",{});
+  if(!accounts[email]){accounts[email]={name:meta.full_name||meta.name||email.split("@")[0],phone:meta.phone||sbUser.phone||"",otp:true};save("lv_accounts",accounts)}
+  user={name:meta.full_name||meta.name||accounts[email].name||email.split("@")[0],email,phone:meta.phone||sbUser.phone||accounts[email].phone||"",picture:meta.avatar_url||meta.picture||"",otp:true,supabase:true};
+  save("lv_user",user);
+  otpSent=false;otpResendUntil=0;if(otpTimer){clearInterval(otpTimer);otpTimer=null}
+  closeAll();renderHeader();renderCats();
+  toast(isOwner()?"Welcome, Owner! Owner Panel is in the top bar.":"Welcome, "+user.name+"! You are logged in.");
+ }catch(err){
+  otpStatus(err.message||"That code could not be verified. Please check it and try again.","#b3261e");
+  if(btn)btn.disabled=false;
+ }
+ return false;
 }
 function doAuth(e,tab){e.preventDefault();
  const email=$("#authEmail").value.trim().toLowerCase();
@@ -567,7 +682,7 @@ function onGoogleCredential(resp){
   toast(isOwner()?"Welcome, Owner! Owner Panel is in the top bar.":"Welcome, "+user.name+"! Logged in with Google.");
  }catch(e){toast("Google login failed. Please log in with email.")}
 }
-function logout(){user=null;localStorage.removeItem("lv_user");renderHeader();toast("Logged out. See you soon!")}
+function logout(){user=null;localStorage.removeItem("lv_user");localStorage.removeItem("lv_supabase_session");renderHeader();toast("Logged out. See you soon!")}
 function openSeller(){
  if(!user){toast("Please login first, then become a seller.");openLogin();return}
  if(myShop()){openSellerCenter();return}
