@@ -1,521 +1,545 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Label via — Everything Marketplace</title>
-<meta name="description" content="Label via is a simple, friendly everything marketplace. Browse products, open your shop, and sell anything.">
-<link rel="preconnect" href="https://img.drz.lazcdn.com" crossorigin>
-<link rel="dns-prefetch" href="https://img.drz.lazcdn.com">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23065f46'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='%23d4af37' font-family='Georgia'%3EL%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Label via is a simple, friendly everything marketplace. Sellers from anywhere can open a shop and sell anything.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='48' fill='%23065f46'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23f5c542' font-family='Georgia'>L</text></svg>">
+<link rel="preconnect" href="https://img.drz.lazcdn.com"><link rel="dns-prefetch" href="https://img.drz.lazcdn.com">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
-:root{--emerald:#065f46;--emerald2:#047857;--deep:#022c22;--gold:#d4af37;--gold2:#f3d27a;--cream:#fffaf0;--ink:#14231d;--muted:#63756c;--card:#fff;--line:#e5e0cf;--shadow:0 18px 45px rgba(2,44,34,.14)}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:96px}
-body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fffaf0,#f4f7f2 45%,#fffaf0);min-height:100vh}
-a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0}
-.topbar{background:var(--deep);color:#e9f5ee;text-align:center;padding:8px 14px;font-size:13px;letter-spacing:.02em}
-.topbar b{color:var(--gold2)}
-header{position:sticky;top:0;z-index:50;background:rgba(255,250,240,.97);border-bottom:1px solid var(--line)}
-.header-in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:18px;padding:14px 20px}
-.logo{display:flex;align-items:center;gap:11px;flex-shrink:0}
-.logo-mark{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#10b981,var(--emerald) 60%,var(--deep));display:grid;place-items:center;color:var(--gold2);font-family:Georgia,serif;font-size:27px;border:2px solid var(--gold);box-shadow:var(--shadow)}
-.logo-name{font-family:Georgia,serif;font-size:28px;line-height:1;color:var(--deep)}
-.logo-name span{color:var(--emerald2)}
-.logo-sub{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-.search-wrap{flex:1;position:relative}
-.search-wrap input{width:100%;padding:15px 52px 15px 20px;border:2px solid #d9e6dd;border-radius:999px;background:#fff;font-size:16px;outline:none;transition:border-color .2s ease,box-shadow .2s ease}
-.search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 5px rgba(212,175,55,.18),0 0 0 9px rgba(6,95,70,.08)}
-.search-btn{position:absolute;right:5px;top:5px;width:44px;height:44px;border-radius:50%;background:var(--emerald);color:#fff;font-size:19px}
-.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.btn{padding:11px 18px;border-radius:999px;font-weight:700;transition:transform .18s ease,background-color .18s ease;display:inline-flex;align-items:center;gap:7px;justify-content:center}
-.btn:hover{transform:translateY(-1px)}
-.btn-gold{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#3a2c05;box-shadow:0 8px 20px rgba(212,175,55,.35)}
-.btn-emerald{background:var(--emerald);color:#fff}
-.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--deep)}
-.btn-small{padding:8px 13px;font-size:13px}
-.basket-btn{position:relative;background:#fff;border:1px solid var(--line);width:46px;height:46px;border-radius:50%;font-size:20px}
-.basket-count{position:absolute;top:-4px;right:-4px;background:var(--gold);color:#3a2c05;min-width:21px;height:21px;border-radius:999px;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
-#becomeSeller{display:none}
-.user-chip{display:none;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--emerald)}
-.hero{max-width:1240px;margin:auto;padding:44px 20px 10px;display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
-.hero h1{font-family:Georgia,serif;font-size:clamp(38px,5.4vw,64px);line-height:1.04;color:var(--deep)}
-.hero h1 em{color:var(--emerald2);font-style:normal;position:relative}
-.hero h1 em:after{content:"";position:absolute;left:0;right:0;bottom:4px;height:9px;background:rgba(212,175,55,.35);z-index:-1;border-radius:99px}
-.hero p{margin:18px 0 24px;font-size:18px;line-height:1.65;color:#40534a;max-width:560px}
-.steps{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px 16px;display:flex;gap:11px;align-items:center;box-shadow:0 8px 24px rgba(2,44,34,.06)}
-.step-num{width:32px;height:32px;border-radius:50%;background:var(--emerald);color:var(--gold2);display:grid;place-items:center;font-weight:800}
-.step small{display:block;color:var(--muted)}
-.hero-card{position:relative;background:linear-gradient(150deg,var(--emerald),var(--deep));border-radius:30px;padding:26px;color:#fff;overflow:hidden;box-shadow:var(--shadow);min-height:340px}
-.hero-card:before{content:"";position:absolute;width:340px;height:340px;border:2px solid rgba(212,175,55,.35);border-radius:50%;right:-110px;top:-110px}
-.hero-card:after{content:"";position:absolute;width:220px;height:220px;border:2px dashed rgba(255,255,255,.18);border-radius:50%;left:-70px;bottom:-90px}
-.hero-card h2{font-family:Georgia,serif;font-size:32px;position:relative;z-index:1}
-.hero-card p{color:#d9eee2;position:relative;z-index:1}
-.chips{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
-.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px}
-.chip img{width:100%;height:86px;object-fit:cover;border-radius:12px;margin-bottom:9px}
-.chip b{font-size:14px}.chip span{display:block;color:var(--gold2);font-weight:800;margin-top:3px}
-.section{max-width:1240px;margin:auto;padding:38px 20px 8px}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:20px}
-.section h2{font-family:Georgia,serif;font-size:clamp(28px,3.4vw,40px);color:var(--deep)}
-.section-head p{color:var(--muted);margin-top:6px}
-.carousel-shell{position:relative;overflow:hidden;padding:18px 0 8px}
-.carousel{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:14px 6px 22px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
-.carousel::-webkit-scrollbar{display:none}
-.cat{scroll-snap-align:center;flex:0 0 auto;width:132px;text-align:center;background:none;transition:transform .25s ease}
-.cat-circle{width:112px;height:112px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:42px;background:radial-gradient(circle at 30% 25%,#fff,#eaf5ee 58%,#d7eadd);border:3px solid #e3ddc8;box-shadow:0 10px 22px rgba(2,44,34,.1);transition:transform .25s ease,border-color .25s ease}
-.cat span{display:block;margin-top:11px;font-weight:750;font-size:14px;line-height:1.3}
-@media(hover:hover){.cat:hover{transform:translateY(-4px)}}
-.cat.active .cat-circle{border-color:var(--gold);transform:scale(1.1);background:radial-gradient(circle at 30% 25%,#fff8dd,#f3d27a 55%,var(--gold));box-shadow:0 18px 38px rgba(212,175,55,.4)}
-.cat.active span{color:var(--emerald)}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 20px}
-.pill{padding:9px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:14px}
-.pill.active{background:var(--emerald);color:#fff;border-color:var(--emerald)}
-.toolbar select{margin-left:auto;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 8px 22px rgba(2,44,34,.07);transition:opacity .35s ease,transform .35s ease;opacity:0;transform:translateY(14px);content-visibility:auto;contain-intrinsic-size:auto 540px}
-.card.show{opacity:1;transform:none}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:130px}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#14312a;background:#f7f5ee}
+:root{--deep:#065f46;--deep2:#04402f;--gold:#f5c542;--gold2:#d9a51f;--muted:#6b7d76;--line:#e3ddcb;--card:#fff}
+button{font:inherit;cursor:pointer;border:0}input,select,textarea{font:inherit}
+.topbar{background:var(--deep2);color:#eafff5;text-align:center;padding:8px 12px;font-size:13px}.topbar b{color:var(--gold)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1280px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--deep);flex:none}
+.logo .mark{width:44px;height:44px;border-radius:50%;background:var(--deep);color:var(--gold);display:grid;place-items:center;font-family:Georgia,serif;font-size:26px}
+.logo b{font-family:Georgia,serif;font-size:24px;display:block;line-height:1}.logo small{letter-spacing:2px;font-size:9px;color:var(--muted)}
+.searchbox{flex:1;position:relative;min-width:120px}
+.searchbox input{width:100%;padding:13px 18px;border:2px solid var(--deep);border-radius:999px;outline:none;background:#fff}
+.searchbox input:focus{border-color:var(--gold2);box-shadow:0 0 0 4px rgba(245,197,66,.25)}
+.suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.14);overflow:hidden;display:none;z-index:60}
+.suggest.open{display:block}.suggest button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;padding:10px 14px}
+.suggest button:hover{background:#f3efe0}.suggest img{width:38px;height:38px;object-fit:cover;border-radius:8px}.suggest small{color:var(--muted)}
+.hbtn{background:none;color:var(--deep);font-weight:700;padding:9px 10px;border-radius:999px;white-space:nowrap}
+.hbtn:hover{background:#eef5ef}.hbtn.gold{background:var(--gold);color:#3a2c00}.hbtn.owner{background:var(--deep);color:#fff}
+.iconbtn{position:relative;background:none;font-size:22px;padding:8px;color:var(--deep)}
+.badge{position:absolute;top:0;right:0;background:#c0392b;color:#fff;font-size:11px;min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+.avatar{width:32px;height:32px;border-radius:50%;vertical-align:middle;object-fit:cover}
+.catnav{max-width:1280px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.catnav::-webkit-scrollbar{display:none}.catnav button{background:none;padding:7px 12px;border-radius:999px;white-space:nowrap;color:#33524a;font-weight:600}
+.catnav button.active,.catnav button:hover{background:#e7f2e9;color:var(--deep)}
+.hero{max-width:1280px;margin:22px auto 6px;padding:0 16px}
+.hero-in{background:linear-gradient(120deg,#eaf5ec,#fdf6d8);border:1px solid var(--line);border-radius:28px;padding:34px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}
+.hero h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,56px);line-height:1.05;color:var(--deep2)}
+.hero h1 em{color:var(--gold2);font-style:normal;border-bottom:5px solid var(--gold)}
+.hero p{margin:14px 0 20px;color:#40584f;font-size:17px;max-width:520px}
+.cta{background:var(--deep);color:#fff;padding:14px 26px;border-radius:999px;font-weight:800;transition:transform .2s,opacity .2s}
+.cta:hover{transform:translateY(-2px)}
+.hero-chips{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chip{background:#fff;border-radius:18px;padding:10px;box-shadow:0 10px 24px rgba(6,95,70,.10);cursor:pointer;transition:transform .2s}
+.chip:hover{transform:translateY(-3px)}.chip img{width:100%;height:110px;object-fit:cover;border-radius:12px}
+.chip b{display:block;font-size:13px;margin-top:8px}.chip span{color:var(--deep);font-weight:800;font-size:13px}
+.section{max-width:1280px;margin:auto;padding:26px 16px 8px}
+.section h2{font-family:Georgia,serif;font-size:30px;color:var(--deep2)}.section .sub{color:var(--muted);margin-top:4px}
+.circles{display:flex;gap:18px;overflow-x:auto;padding:20px 4px 14px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.circles::-webkit-scrollbar{display:none}
+.circle{flex:none;width:118px;text-align:center;background:none;scroll-snap-align:start}
+.circle .ring{width:104px;height:104px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:40px;background:linear-gradient(145deg,#e7f2e9,#fdf3cf);border:3px solid transparent;transition:transform .25s,border-color .25s}
+.circle:hover .ring,.circle.active .ring{transform:scale(1.06);border-color:var(--gold)}
+.circle span{display:block;margin-top:9px;font-weight:700;font-size:13px;color:#33524a}
+.layout{max-width:1280px;margin:auto;padding:14px 16px 40px;display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:start}
+.filters{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;position:sticky;top:132px}
+.filters h3{font-size:16px;margin-bottom:12px}.filters h4{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:16px 0 8px}
+.filters label{display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px;cursor:pointer}
+.filters select,.filters input[type=number]{width:100%;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.shophead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.shophead h2{font-family:Georgia,serif;font-size:28px}.shophead p{color:var(--muted)}
+.sortsel{padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 340px;transition:transform .25s,opacity .25s;animation:rise .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(hover:hover){.card:hover{transform:translateY(-4px)}}
-.card-img{position:relative;aspect-ratio:1/1;background:#f2efe4;overflow:hidden}
-.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
-@media(hover:hover){.card:hover .card-img img{transform:scale(1.03)}}
-.badge{position:absolute;top:12px;left:12px;background:rgba(2,44,34,.88);color:var(--gold2);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
-.card-body{padding:17px}
-.shop-name{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--emerald2);font-weight:800}
-.card h3{font-size:17px;line-height:1.35;margin:7px 0 8px;min-height:46px}
-.card p{color:var(--muted);font-size:14px;line-height:1.55;min-height:66px}
-.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:15px;gap:10px}
-.price{font-size:21px;font-weight:900;color:var(--deep)}
-.price small{font-size:12px;color:var(--muted);font-weight:700}
-.add-btn{background:var(--emerald);color:#fff;padding:11px 15px;border-radius:999px;font-weight:800;transition:background-color .18s ease;white-space:nowrap}
-.add-btn:hover{background:var(--emerald2)}
-.add-btn.added{background:var(--gold);color:#3a2c05}
-.empty{grid-column:1/-1;text-align:center;padding:60px 20px;background:#fff;border:1px dashed #cfc7a8;border-radius:24px;color:var(--muted)}
-.seller-band{margin:52px auto 0;max-width:1240px;padding:0 20px}
-.seller-in{background:linear-gradient(135deg,var(--deep),var(--emerald));border-radius:30px;color:#fff;padding:38px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;box-shadow:var(--shadow)}
-.seller-in h2{font-family:Georgia,serif;font-size:36px}
-.seller-in p{color:#d9eee2;margin-top:10px;line-height:1.65;max-width:650px}
-footer{margin-top:60px;background:var(--deep);color:#cfe5d8;padding:42px 20px}
-.footer-in{max-width:1240px;margin:auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px}
-footer h3{color:#fff;font-family:Georgia,serif;font-size:26px;margin-bottom:10px}
-footer h4{color:var(--gold2);margin-bottom:12px}
-footer a,footer p{display:block;line-height:2;font-size:14px}
-.copy{max-width:1240px;margin:28px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);font-size:13px;color:#9db8aa}
-.overlay{position:fixed;inset:0;background:rgba(2,30,23,.55);z-index:80;opacity:0;pointer-events:none;transition:opacity .22s ease}
+.card .imgwrap{position:relative;cursor:pointer}.card img.main{width:100%;height:190px;object-fit:cover;display:block}
+.heart{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#fff;font-size:19px;color:#999;box-shadow:0 4px 14px rgba(0,0,0,.15);display:grid;place-items:center}
+.heart.on{color:#d6336c}
+.card .body{padding:14px}.shopname{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.stars{color:var(--gold2);font-size:13px}.stars small{color:var(--muted)}
+.card h3{font-size:15px;margin:5px 0;cursor:pointer;line-height:1.35}
+.price{font-size:20px;font-weight:900;color:var(--deep)}.price small{font-size:11px;color:var(--muted)}
+.stock{font-size:12px;color:var(--muted)}
+.add{width:100%;margin-top:11px;background:var(--deep);color:#fff;padding:11px;border-radius:999px;font-weight:800;transition:opacity .2s,transform .2s}
+.add:hover{opacity:.92}.add.added{background:var(--gold);color:#3a2c00}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:20px}
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
+.shopcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px}
+.shopcard .mark{width:52px;height:52px;border-radius:50%;background:var(--deep);color:var(--gold);display:grid;place-items:center;font-family:Georgia,serif;font-size:26px;margin-bottom:10px}
+.shopcard p{color:var(--muted);font-size:14px;margin:5px 0 12px}
+.recent{display:flex;gap:12px;overflow-x:auto;padding:14px 2px;scrollbar-width:none}.recent::-webkit-scrollbar{display:none}
+.recent .rc{flex:none;width:130px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;cursor:pointer}
+.recent img{width:100%;height:86px;object-fit:cover;border-radius:10px}.recent b{font-size:12px;display:block;margin-top:6px}.recent span{font-size:12px;color:var(--deep);font-weight:800}
+footer{background:var(--deep2);color:#d9efe2;margin-top:44px}
+.fwrap{max-width:1280px;margin:auto;padding:38px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:26px}
+footer h4{color:var(--gold);margin-bottom:12px}footer button{display:block;background:none;color:#d9efe2;padding:4px 0;text-align:left}
+footer button:hover{color:#fff}.fbot{border-top:1px solid rgba(255,255,255,.15);text-align:center;padding:16px;font-size:13px}
+.overlay{position:fixed;inset:0;background:rgba(4,40,30,.55);z-index:80;opacity:0;pointer-events:none;transition:opacity .25s}
 .overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(430px,94vw);background:#fffdf7;z-index:90;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);will-change:transform;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.2)}
+.drawer{position:fixed;top:0;right:0;height:100dvh;width:min(410px,94vw);background:#fff;z-index:90;transform:translateX(105%);transition:transform .3s;will-change:transform;display:flex;flex-direction:column}
 .drawer.open{transform:none}
-.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid var(--line)}
-.drawer-head h2{font-family:Georgia,serif;color:var(--deep)}
-.close{width:38px;height:38px;border-radius:50%;background:#f1ead6;font-size:18px}
-.drawer-body{flex:1;overflow:auto;padding:18px 20px}
-.basket-item{display:grid;grid-template-columns:68px 1fr auto;gap:13px;padding:13px 0;border-bottom:1px solid #eee6d2}
-.basket-item img{width:68px;height:68px;object-fit:cover;border-radius:14px}
-.basket-item h4{font-size:14px;line-height:1.35}
-.basket-item .p{color:var(--emerald);font-weight:900;margin-top:5px}
-.qty{display:flex;align-items:center;gap:8px;margin-top:9px}
-.qty button{width:28px;height:28px;border-radius:50%;background:#eaf5ee;font-weight:900}
-.remove{background:none;color:#b42318;font-size:13px;font-weight:700}
-.drawer-foot{padding:18px 20px;border-top:1px solid var(--line);background:#fff}
-.total-row{display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:14px}
-.modal{position:fixed;inset:0;z-index:95;display:none;place-items:center;padding:16px}
+.drawer header{position:static;display:flex;justify-content:space-between;align-items:center;padding:18px;border-bottom:1px solid var(--line)}
+.drawer .items{flex:1;overflow:auto;padding:14px 18px}
+.bitem{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f0ead8}
+.bitem img{width:64px;height:64px;object-fit:cover;border-radius:12px}.bitem h4{font-size:14px}
+.qty{display:inline-flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-top:7px}
+.qty button{background:none;font-weight:900;color:var(--deep)}
+.drawer .foot{padding:18px;border-top:1px solid var(--line)}.total{display:flex;justify-content:space-between;font-size:18px;font-weight:900;margin-bottom:12px}
+.modal{position:fixed;inset:0;z-index:95;display:none;place-items:center;padding:16px;background:rgba(4,40,30,.55)}
 .modal.open{display:grid}
-.modal-box{position:relative;background:#fffdf7;width:min(520px,100%);max-height:92dvh;overflow:auto;border-radius:28px;padding:30px;box-shadow:var(--shadow);animation:pop .22s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.modal-box h2{font-family:Georgia,serif;font-size:31px;color:var(--deep)}
-.modal-box .sub{color:var(--muted);line-height:1.6;margin:9px 0 20px}
-.modal-close{position:absolute;top:16px;right:16px}
-.field{margin-bottom:14px}
-.field label{display:block;font-weight:750;font-size:14px;margin-bottom:7px}
-.field input,.field select,.field textarea{width:100%;padding:13px 15px;border:1.5px solid #d9e2da;border-radius:14px;background:#fff;outline:none}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.16)}
-.full{width:100%;padding:14px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:#eef3ec;border-radius:999px;padding:4px;margin-bottom:20px}
-.tabs button{padding:10px;border-radius:999px;background:transparent;font-weight:800;color:var(--muted)}
-.tabs button.active{background:#fff;color:var(--deep);box-shadow:0 4px 14px rgba(0,0,0,.08)}
-.note{background:#fff8dd;border:1px solid #ead98f;color:#66520a;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.55;margin-bottom:16px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--deep);color:#fff;padding:14px 20px;border-radius:999px;z-index:120;font-weight:750;box-shadow:var(--shadow);transition:transform .3s ease;max-width:92vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
-.reveal.show{opacity:1;transform:none}
-@media(max-width:980px){.grid{grid-template-columns:repeat(3,1fr)}.hero{grid-template-columns:1fr}.hero-card{min-height:auto}}
-@media(max-width:720px){
-.header-in{flex-wrap:wrap;gap:12px;padding:12px 14px}.search-wrap{order:3;flex-basis:100%}
-.logo-name{font-size:24px}.logo-sub{display:none}
-.hero{padding-top:28px}.grid{grid-template-columns:repeat(2,1fr);gap:13px}
-.card h3{font-size:15px;min-height:42px}.card p{font-size:13px;min-height:80px}.card-body{padding:13px}
-.price{font-size:18px}.add-btn{padding:10px 12px;font-size:13px}
-.seller-in{grid-template-columns:1fr;padding:28px}.footer-in{grid-template-columns:1fr}
-.toolbar select{margin-left:0}.cat{width:112px}.cat-circle{width:96px;height:96px;font-size:36px}
-}
-@media(max-width:430px){.grid{grid-template-columns:1fr 1fr}.chips{grid-template-columns:1fr 1fr}.btn{padding:10px 13px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation:none!important;transition:none!important}.reveal,.card{opacity:1;transform:none}}
-</style>
-</head>
-<body>
-<div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything.</div>
+.sheet{background:#fff;width:min(480px,100%);max-height:92dvh;overflow:auto;border-radius:24px;padding:26px;animation:pop .25s both;position:relative}
+.sheet.wide{width:min(920px,100%)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+.sheet h2{font-family:Georgia,serif;font-size:27px;color:var(--deep2)}.sheet .muted{color:var(--muted);margin:6px 0 16px;font-size:14px}
+.x{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;background:#f3efe0;font-size:17px}
+.field{margin-bottom:13px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;outline:none;background:#fff}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--deep)}
+.phone-row{display:grid;grid-template-columns:150px 1fr;gap:8px}
+.bigbtn{width:100%;background:var(--deep);color:#fff;padding:14px;border-radius:999px;font-weight:800;margin-top:6px}
+.bigbtn.gold{background:var(--gold);color:#3a2c00}.bigbtn.ghost{background:#f3efe0;color:var(--deep2)}
+.googlebtn{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;background:#fff;border:1.5px solid #dadce0;color:#3c4043;padding:13px;border-radius:999px;font-weight:700;font-size:15px;margin-bottom:6px;transition:box-shadow .2s}
+.googlebtn:hover{box-shadow:0 4px 16px rgba(0,0,0,.13)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{padding:9px 16px;border-radius:999px;background:#f3efe0;font-weight:700;color:#40584f}
+.tabs button.active{background:var(--deep);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #f0ead8;vertical-align:middle}
+td img{width:44px;height:44px;object-fit:cover;border-radius:9px}
+.smallbtn{background:#e7f2e9;color:var(--deep);padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px}
+.smallbtn.danger{background:#fdecec;color:#b3261e}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{background:#f7f5ee;border:1px solid var(--line);border-radius:18px;padding:18px}.stat b{font-size:28px;color:var(--deep);display:block}.stat span{color:var(--muted);font-size:13px}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:24px}.detail img.big{width:100%;height:340px;object-fit:cover;border-radius:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:var(--deep2);color:#fff;padding:13px 22px;border-radius:999px;z-index:120;opacity:0;transition:transform .3s,opacity .3s;font-weight:700;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media(max-width:860px){.hero-in{grid-template-columns:1fr;padding:24px}.layout{grid-template-columns:1fr}.filters{position:static}.detail{grid-template-columns:1fr}.logo small{display:none}.hbtn{padding:8px 6px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything, sellers from anywhere.</div>
 <header>
-  <div class="header-in">
-    <a class="logo" href="#">
-      <div class="logo-mark">L</div>
-      <div><div class="logo-name">Label <span>via</span></div><div class="logo-sub">Everything Marketplace</div></div>
-    </a>
-    <div class="search-wrap">
-      <input id="searchInput" type="search" placeholder="Search products, shops and categories..." aria-label="Search products">
-      <button class="search-btn" id="searchBtn" aria-label="Search">⌕</button>
-    </div>
-    <div class="header-actions">
-      <span class="user-chip" id="userChip"></span>
-      <button class="btn btn-ghost btn-small" id="becomeSeller">Become a Seller</button>
-      <button class="btn btn-gold" id="loginBtn">Login Here</button>
-      <button class="basket-btn" id="basketBtn" aria-label="Open basket">🧺<span class="basket-count" id="basketCount">0</span></button>
-    </div>
-  </div>
+ <div class="hwrap">
+  <a class="logo" href="#" onclick="goHome(event)"><span class="mark">L</span><span><b>Label via</b><small>EVERYTHING MARKETPLACE</small></span></a>
+  <div class="searchbox"><input id="searchInput" type="search" placeholder="Search products, shops and categories..." autocomplete="off" aria-label="Search">
+   <div class="suggest" id="suggest"></div></div>
+  <span id="headerActions" style="display:flex;align-items:center;gap:2px"></span>
+  <button class="iconbtn" onclick="showFavourites()" title="Favourites" aria-label="Favourites">♡<span class="badge" id="favBadge" style="display:none">0</span></button>
+  <button class="iconbtn" onclick="openBasket()" title="Basket" aria-label="Basket">🧺<span class="badge" id="basketBadge" style="display:none">0</span></button>
+ </div>
+ <nav class="catnav" id="catNav"></nav>
 </header>
-
-<main>
-  <section class="hero">
-    <div class="reveal">
-      <h1>Everything you love, <em>one simple shop.</em></h1>
-      <p>Browse freely, discover products from friendly sellers, and order in a few easy steps. Sellers from anywhere can open a shop and sell anything.</p>
-      <button class="btn btn-emerald" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Now ↓</button>
-      <div class="steps">
-        <div class="step"><div class="step-num">1</div><div><b>Browse</b><small>Search anything</small></div></div>
-        <div class="step"><div class="step-num">2</div><div><b>Login</b><small>Quick and easy</small></div></div>
-        <div class="step"><div class="step-num">3</div><div><b>Order</b><small>Send on WhatsApp</small></div></div>
-      </div>
-    </div>
-    <div class="hero-card reveal">
-      <h2>Popular today</h2>
-      <p>Fresh picks from the Label via store.</p>
-      <div class="chips" id="heroChips"></div>
-    </div>
-  </section>
-
-  <section class="section reveal">
-    <div class="section-head">
-      <div><h2>Shop by category</h2><p>Tap a circle to explore. Drag or swipe to see more.</p></div>
-    </div>
-    <div class="carousel-shell"><div class="carousel" id="carousel"></div></div>
-  </section>
-
-  <section class="section" id="shop">
-    <div class="section-head">
-      <div><h2 id="shopTitle">All Products</h2><p id="shopSub">Handpicked products, ready to order.</p></div>
-    </div>
-    <div class="toolbar">
-      <button class="pill active" data-filter="All">All</button>
-      <button class="pill" data-filter="Beauty & Personal Care">Beauty</button>
-      <button class="pill" data-filter="Hair Care">Hair Care</button>
-      <button class="pill" data-filter="Skin Care">Skin Care</button>
-      <button class="pill" data-filter="Foot Care">Foot Care</button>
-      <select id="sortSelect" aria-label="Sort products">
-        <option value="featured">Sort: Featured</option>
-        <option value="low">Price: Low to High</option>
-        <option value="high">Price: High to Low</option>
-        <option value="name">Name: A to Z</option>
-      </select>
-    </div>
-    <div class="grid" id="productGrid"></div>
-  </section>
-
-  <section class="seller-band reveal">
-    <div class="seller-in">
-      <div>
-        <h2>Sell anything on Label via</h2>
-        <p>Open your shop, add your products, and reach customers with a simple storefront made for sellers everywhere.</p>
-      </div>
-      <button class="btn btn-gold" id="sellerBandBtn">Become a Seller</button>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="footer-in">
-    <div><h3>Label via</h3><p>A simple, friendly everything marketplace for buyers and sellers.</p></div>
-    <div><h4>Shop</h4><a href="#shop">All Products</a><a href="#shop">Beauty & Personal Care</a><a href="#shop">Hair Care</a><a href="#shop">Skin Care</a></div>
-    <div><h4>Sellers</h4><a href="#" id="footerSeller">Become a Seller</a><a href="#" id="footerLogin">Login Here</a><p>support@labelvia.com</p></div>
-  </div>
-  <div class="copy">© 2026 Label via. All rights reserved.</div>
-</footer>
-
-<div class="overlay" id="overlay"></div>
-
+<section class="hero"><div class="hero-in">
+ <div><h1>Everything you love, <em>one simple shop.</em></h1>
+ <p>Discover products from friendly sellers everywhere — beauty, fashion, electronics, home and much more, all in one place.</p>
+ <button class="cta" onclick="document.getElementById('shopSection').scrollIntoView({behavior:'smooth'})">Shop Now ↓</button></div>
+ <div class="hero-chips" id="heroChips"></div>
+</div></section>
+<section class="section"><h2>Shop by category</h2><p class="sub">Tap a circle to explore. Drag or swipe to see more.</p>
+<div class="circles" id="circles"></div></section>
+<div class="layout" id="shopSection">
+ <aside class="filters">
+  <h3>Filters</h3>
+  <h4>Category</h4><div id="filterCats"></div>
+  <h4>Shop</h4><select id="filterShop" onchange="render()"><option value="">All shops</option></select>
+  <h4>Max price (PKR)</h4><input type="number" id="filterPrice" placeholder="Any price" min="0" oninput="render()">
+  <h4>Availability</h4><label><input type="checkbox" id="filterStock" onchange="render()"> In stock only</label>
+  <label><input type="checkbox" id="filterFav" onchange="render()"> My favourites</label>
+  <button class="bigbtn ghost" onclick="clearFilters()">Clear filters</button>
+ </aside>
+ <main>
+  <div class="shophead"><div><h2 id="shopTitle">All Products</h2><p id="shopSub"></p></div>
+  <select class="sortsel" id="sortSelect" onchange="render()" aria-label="Sort products">
+   <option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option>
+   <option value="high">Price: High to Low</option><option value="name">Name A–Z</option><option value="rating">Top Rated</option>
+  </select></div>
+  <div class="grid" id="grid"></div>
+  <div id="recentWrap" style="display:none"><h2 style="font-family:Georgia,serif;font-size:24px;margin-top:30px">Recently viewed</h2><div class="recent" id="recent"></div></div>
+ </main>
+</div>
+<section class="section"><h2>Shops on Label via</h2><p class="sub">Friendly sellers from anywhere can open a shop and sell anything.</p>
+<div class="shops" id="shops"></div></section>
+<footer><div class="fwrap">
+ <div><h4>Label via</h4><p style="font-size:14px;line-height:1.6">One simple, friendly marketplace for everything. Sellers from anywhere, products for everyone.</p></div>
+ <div><h4>Departments</h4><div id="footCats"></div></div>
+ <div><h4>Sell</h4><button onclick="openSeller()">Become a Seller</button><button onclick="openSellerCenter()">Seller Center</button><button onclick="openLogin()">Login Here</button></div>
+ <div><h4>Help</h4><button onclick="toast('Browse freely — login only to order.')">How to order</button><button onclick="toast('Orders are confirmed on WhatsApp after checkout.')">Delivery &amp; orders</button><button onclick="toast('Email us: labelviaofficial@gmail.com')">Contact us</button></div>
+</div><div class="fbot">© 2026 Label via — Everything Marketplace</div></footer>
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
 <aside class="drawer" id="basketDrawer" aria-label="Basket">
-  <div class="drawer-head"><h2>Your Basket</h2><button class="close" data-close>✕</button></div>
-  <div class="drawer-body" id="basketBody"></div>
-  <div class="drawer-foot">
-    <div class="total-row"><span>Total</span><span id="basketTotal">Rs 0</span></div>
-    <div id="checkoutArea"></div>
-  </div>
+ <header><h2 style="font-family:Georgia,serif">Your Basket</h2><button class="x" style="position:static" onclick="closeAll()">✕</button></header>
+ <div class="items" id="basketItems"></div>
+ <div class="foot"><div class="total"><span>Total</span><span id="basketTotal">PKR 0</span></div>
+ <button class="bigbtn gold" onclick="openCheckout()">Checkout</button></div>
 </aside>
-
-<div class="modal" id="loginModal">
-  <div class="modal-box">
-    <button class="close modal-close" data-close>✕</button>
-    <h2>Welcome</h2>
-    <p class="sub">Browse freely. Login when you are ready to order or sell.</p>
-    <div class="tabs">
-      <button id="tabLogin" class="active">Log In</button>
-      <button id="tabRegister">Create Account</button>
-    </div>
-    <form id="loginForm">
-      <div class="field" id="nameField" style="display:none"><label>Your name</label><input id="authName" placeholder="Your name"></div>
-      <div class="field"><label>Email or mobile number</label><input id="authId" required placeholder="you@example.com"></div>
-      <div class="field"><label>Password</label><input id="authPassword" type="password" required minlength="4" placeholder="Your password"></div>
-      <button class="btn btn-emerald full" id="authSubmit">Log In</button>
-    </form>
-  </div>
-</div>
-
-<div class="modal" id="sellerModal">
-  <div class="modal-box">
-    <button class="close modal-close" data-close>✕</button>
-    <h2>Become a Seller</h2>
-    <p class="sub">Tell us about your shop. You can add your first product right after.</p>
-    <form id="sellerForm">
-      <div class="field"><label>Shop name</label><input id="sellerShop" required placeholder="My Shop"></div>
-      <div class="field"><label>What will you sell?</label>
-        <select id="sellerCategory" required></select>
-      </div>
-      <div class="field"><label>City</label><input id="sellerCity" required placeholder="Lahore"></div>
-      <div class="field"><label>Phone</label><input id="sellerPhone" required placeholder="+92..."></div>
-      <div class="field"><label>Email</label><input id="sellerEmail" type="email" required placeholder="you@example.com"></div>
-      <button class="btn btn-gold full">Open My Shop</button>
-    </form>
-    <div id="addProductArea" style="display:none;margin-top:26px">
-      <h2 style="font-size:25px">Add a product</h2>
-      <p class="sub">Your product will appear in the shop on this device.</p>
-      <form id="productForm">
-        <div class="field"><label>Product name</label><input id="newName" required></div>
-        <div class="field"><label>Price (PKR)</label><input id="newPrice" type="number" min="1" required></div>
-        <div class="field"><label>Category</label><select id="newCategory"></select></div>
-        <div class="field"><label>Image URL</label><input id="newImage" placeholder="https://..."></div>
-        <div class="field"><label>Description</label><textarea id="newDesc" rows="3" required></textarea></div>
-        <button class="btn btn-emerald full">Add Product</button>
-      </form>
-    </div>
-  </div>
-</div>
-
+<div id="modalRoot"></div>
 <div class="toast" id="toast"></div>
-
 <script>
-const CATEGORIES=[
- {name:"Electronics",icon:"📱"},{name:"Fashion",icon:"👗"},{name:"Home & Kitchen",icon:"🏠"},
- {name:"Beauty & Personal Care",icon:"💄"},{name:"Sports",icon:"⚽"},{name:"Toys",icon:"🧸"},
- {name:"Grocery",icon:"🛒"},{name:"Automotive",icon:"🚗"},{name:"Baby",icon:"🍼"},{name:"Pet Supplies",icon:"🐾"}
-];
-const BASE_PRODUCTS=[
- {id:"adore-02",name:"Adore 02 Black Brown Hair Colour",price:499,cat:"Hair Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/16a159ef14f911e0312ecb1f74496ce3.jpg",desc:"Rich black-brown colour for a natural, glossy finish. Easy to apply at home with complete colouring kit."},
- {id:"adore-03",name:"Adore 03 Dark Brown Hair Colour",price:549,cat:"Hair Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/7f671387a2c90687d7477ba020e11d3d.jpg",desc:"Deep dark-brown shade that covers grey hair and leaves hair looking smooth, shiny and refreshed."},
- {id:"adore-45",name:"Adore 45 Natural Black Hair Colour",price:499,cat:"Hair Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/f632314f0b24d04df473b56f8c13b29e.jpg",desc:"Natural black colour with a soft, even finish. A simple home colouring choice for everyday confidence."},
- {id:"shea-50",name:"Adore Shea Butter Petroleum Jelly 50g",price:249,cat:"Skin Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"Nourishing shea body petroleum jelly for dry hands, elbows and feet. Handy 50g jar for daily care."},
- {id:"shea-100",name:"Adore Shea Butter Petroleum Jelly 100g",price:399,cat:"Skin Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"Rich shea moisture for rough, dry skin on hands, elbows and feet. Family-friendly 100g size."},
- {id:"shea-200",name:"Adore Shea Butter Petroleum Jelly 200g",price:549,cat:"Skin Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"Best-value 200g shea body jelly that helps soften dry, rough areas and lock in moisture."},
- {id:"happy-feet",name:"Adore Happy Feet Crack Repair",price:399,cat:"Foot Care",shop:"Label via",img:"https://img.drz.lazcdn.com/g/kf/S069fcc327c8f4685a5caadba848cbd24t.jpg",desc:"Crack-repair foot care that helps soften hard heels and rough soles for smoother, happier feet."},
- {id:"heel-balm",name:"Axarch Heel Balm",price:349,cat:"Foot Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/71106399c9cb6434ff4cba15bc7154a9.jpg",desc:"Intensive heel balm for dry, cracked heels. Apply regularly to help restore softness and comfort."},
- {id:"saffron",name:"Axarch Soft Cream Saffron",price:399,cat:"Skin Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/fa872a1e62250345363ad77b019e3ecf.jpg",desc:"Soft saffron cream for daily moisturising, leaving skin feeling smooth, fresh and cared for."},
- {id:"almond-shea",name:"Axarch Soft Cream Almond Shea",price:399,cat:"Skin Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/7176a42e697cf20058250dc0746a8cc4.jpg",desc:"Almond and shea soft cream that nourishes dry skin and helps keep it supple through the day."},
- {id:"quick-dark",name:"Adore Quick Dark Hair Colouring Shampoo",price:699,cat:"Hair Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/90cbe415fa2e3360b579d472b32f0549.jpg",desc:"Quick dark colouring shampoo for fast grey coverage and a natural-looking dark finish at home."},
- {id:"hair-removal",name:"Axarch Hair Removal Cream Lemon",price:349,cat:"Beauty & Personal Care",shop:"Label via",img:"https://img.drz.lazcdn.com/static/pk/p/fc7087fd6826534f35b0da232b80e8dd.jpg",desc:"Lemon hair-removal cream for smooth skin with an easy, gentle-feeling application."}
-];
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const money=n=>"Rs "+Number(n).toLocaleString("en-PK");
-let activeCategory="All", searchTerm="", sortMode="featured", authMode="login";
-let basket=JSON.parse(localStorage.getItem("lv_basket")||"[]");
-let user=JSON.parse(localStorage.getItem("lv_user")||"null");
-let seller=JSON.parse(localStorage.getItem("lv_seller")||"null");
-let myProducts=JSON.parse(localStorage.getItem("lv_products")||"[]");
-const allProducts=()=>[...myProducts,...BASE_PRODUCTS];
-
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
-function saveBasket(){localStorage.setItem("lv_basket",JSON.stringify(basket));renderBasket()}
-function openOverlay(){$("#overlay").classList.add("open")}
-function closeAll(){$("#overlay").classList.remove("open");$("#basketDrawer").classList.remove("open");$$(".modal").forEach(m=>m.classList.remove("open"))}
-$("#overlay").onclick=closeAll;
-$$("[data-close]").forEach(b=>b.onclick=closeAll);
-
-function renderCategories(){
- $("#carousel").innerHTML=CATEGORIES.map(c=>`<button class="cat ${activeCategory===c.name?'active':''}" data-cat="${c.name}"><div class="cat-circle">${c.icon}</div><span>${c.name}</span></button>`).join("");
- $$(".cat").forEach(el=>el.onclick=()=>{activeCategory=activeCategory===el.dataset.cat?"All":el.dataset.cat;syncFilters();renderCategories();renderProducts();$("#shop").scrollIntoView({behavior:"smooth"})});
- const opts=CATEGORIES.map(c=>`<option>${c.name}</option>`).join("")+"<option>Everything / Multiple Categories</option>";
- $("#sellerCategory").innerHTML=opts;$("#newCategory").innerHTML=CATEGORIES.map(c=>`<option>${c.name}</option>`).join("");
-}
-function syncFilters(){$$(".pill").forEach(p=>p.classList.toggle("active",p.dataset.filter===activeCategory))}
-$$(".pill").forEach(p=>p.onclick=()=>{activeCategory=p.dataset.filter;syncFilters();renderCategories();renderProducts()});
-$("#sortSelect").onchange=e=>{sortMode=e.target.value;renderProducts()};
-let searchTimer;$("#searchInput").addEventListener("input",e=>{clearTimeout(searchTimer);const v=e.target.value.trim().toLowerCase();searchTimer=setTimeout(()=>{if(v!==searchTerm){searchTerm=v;renderProducts()}},160)});
-$("#searchBtn").onclick=()=>{$("#shop").scrollIntoView({behavior:"smooth"})};
-
-function visibleProducts(){
- let list=allProducts().filter(p=>{
-  const catOk=activeCategory==="All"||p.cat===activeCategory||(activeCategory==="Beauty & Personal Care"&&["Hair Care","Skin Care","Foot Care"].includes(p.cat));
-  const q=!searchTerm||(p.name+" "+p.cat+" "+p.shop+" "+p.desc).toLowerCase().includes(searchTerm);
-  return catOk&&q;
- });
- if(sortMode==="low")list.sort((a,b)=>a.price-b.price);
- if(sortMode==="high")list.sort((a,b)=>b.price-a.price);
- if(sortMode==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
- return list;
-}
-function renderProducts(){
- const list=visibleProducts();
- $("#shopTitle").textContent=searchTerm?`Results for “${searchTerm}”`:activeCategory==="All"?"All Products":activeCategory;
- $("#shopSub").textContent=list.length?`${list.length} product${list.length>1?"s":""} ready to order.`:"No products here yet — sellers can add them.";
- $("#productGrid").innerHTML=list.length?list.map(p=>`
-  <article class="card">
-   <div class="card-img"><img loading="lazy" decoding="async" fetchpriority="low" width="600" height="600" src="${p.img}" alt="${p.name}"><span class="badge">${p.cat}</span></div>
-   <div class="card-body"><div class="shop-name">${p.shop}</div><h3>${p.name}</h3><p>${p.desc}</p>
-   <div class="price-row"><div class="price"><small>PKR</small> ${money(p.price)}</div>
-   <button class="add-btn" data-add="${p.id}">Add to Basket</button></div></div>
-  </article>`).join("")
- :`<div class="empty"><h3>Nothing here yet</h3><p>Try another search, or open your shop and add the first product in this category.</p></div>`;
- $$("[data-add]").forEach(b=>b.onclick=()=>{
-   const item=basket.find(i=>i.id===b.dataset.add);
-   if(item)item.qty++;else basket.push({id:b.dataset.add,qty:1});
-   saveBasket();b.textContent="✓ Added";b.classList.add("added");
-   setTimeout(()=>{b.textContent="Add to Basket";b.classList.remove("added")},1400);
-   toast("Added to your basket");
- });
- requestAnimationFrame(()=>$$(".card").forEach((c,i)=>setTimeout(()=>c.classList.add("show"),Math.min(i,8)*30)));
-}
-function renderHero(){
- $("#heroChips").innerHTML=BASE_PRODUCTS.slice(0,4).map(p=>`<div class="chip"><img loading="eager" decoding="async" width="300" height="172" src="${p.img}" alt="${p.name}"><b>${p.name.split(" ").slice(0,3).join(" ")}</b><span>${money(p.price)}</span></div>`).join("");
-}
-function basketItems(){return basket.map(i=>({...allProducts().find(p=>p.id===i.id),qty:i.qty})).filter(i=>i.name)}
-function renderBasket(){
- const items=basketItems(),count=items.reduce((s,i)=>s+i.qty,0),total=items.reduce((s,i)=>s+i.qty*i.price,0);
- $("#basketCount").textContent=count;$("#basketTotal").textContent=money(total);
- $("#basketBody").innerHTML=items.length?items.map(i=>`
-  <div class="basket-item"><img loading="lazy" decoding="async" width="136" height="136" src="${i.img}" alt="${i.name}">
-   <div><h4>${i.name}</h4><div class="p">${money(i.price)}</div>
-   <div class="qty"><button data-dec="${i.id}">−</button><b>${i.qty}</b><button data-inc="${i.id}">+</button></div></div>
-   <button class="remove" data-remove="${i.id}">Remove</button>
-  </div>`).join("")
- :`<div class="empty"><h3>Your basket is empty</h3><p>Add something you like from the shop.</p></div>`;
- $$("[data-inc]").forEach(b=>b.onclick=()=>{basket.find(i=>i.id===b.dataset.inc).qty++;saveBasket()});
- $$("[data-dec]").forEach(b=>b.onclick=()=>{const i=basket.find(x=>x.id===b.dataset.dec);i.qty--;if(i.qty<1)basket=basket.filter(x=>x.id!==i.id);saveBasket()});
- $$("[data-remove]").forEach(b=>b.onclick=()=>{basket=basket.filter(i=>i.id!==b.dataset.remove);saveBasket()});
- renderCheckout(items,total);
-}
-function renderCheckout(items,total){
- const area=$("#checkoutArea");
- if(!items.length){area.innerHTML=`<button class="btn btn-emerald full" data-close-shop>Continue Shopping</button>`}
- else if(!user){area.innerHTML=`<div class="note">Please login to place your order. Browsing is free for everyone.</div><button class="btn btn-gold full" id="checkoutLogin">Login Here</button>`}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const OWNER_EMAIL="labelviaofficial@gmail.com";
+const GOOGLE_CLIENT_ID="528302067978-b9uffmepbh89nl3hpg2s1ngk93k1ak8t.apps.googleusercontent.com";
+const COUNTRIES=[["Pakistan","+92"],["United Kingdom","+44"],["United States","+1"],["Canada","+1"],["United Arab Emirates","+971"],["Saudi Arabia","+966"],["India","+91"],["Bangladesh","+880"],["China","+86"],["Turkey","+90"],["Qatar","+974"],["Kuwait","+965"],["Oman","+968"],["Bahrain","+973"],["Malaysia","+60"],["Indonesia","+62"],["Singapore","+65"],["Thailand","+66"],["Philippines","+63"],["Vietnam","+84"],["Japan","+81"],["South Korea","+82"],["Australia","+61"],["New Zealand","+64"],["Germany","+49"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Switzerland","+41"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Ireland","+353"],["Portugal","+351"],["Poland","+48"],["Greece","+30"],["Russia","+7"],["Ukraine","+380"],["Egypt","+20"],["Nigeria","+234"],["Kenya","+254"],["South Africa","+27"],["Morocco","+212"],["Algeria","+213"],["Tunisia","+216"],["Iraq","+964"],["Iran","+98"],["Afghanistan","+93"],["Nepal","+977"],["Sri Lanka","+94"],["Myanmar","+95"],["Cambodia","+855"],["Brazil","+55"],["Mexico","+52"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["Venezuela","+58"]];
+const DEPTS=[["Electronics","📱"],["Fashion","👗"],["Home & Kitchen","🏠"],["Beauty & Personal Care","💄"],["Sports","⚽"],["Toys","🧸"],["Grocery","🛒"],["Automotive","🚗"],["Baby","👶"],["Pet Supplies","🐾"]];
+const BASE=[
+{id:"adore-02",name:"Adore 02 Black Brown Hair Colour",price:499,stock:100,cat:"Beauty & Personal Care",sub:"Hair Care",shop:"Label via",rating:4.8,reviews:126,img:"https://img.drz.lazcdn.com/static/pk/p/16a159ef14f911e0312ecb1f74496ce3.jpg",desc:"Rich black-brown colour for a natural, glossy finish. Easy to apply at home with complete colouring kit."},
+{id:"adore-03",name:"Adore 03 Dark Brown Hair Colour",price:549,stock:100,cat:"Beauty & Personal Care",sub:"Hair Care",shop:"Label via",rating:4.9,reviews:98,img:"https://img.drz.lazcdn.com/static/pk/p/7f671387a2c90687d7477ba020e11d3d.jpg",desc:"Deep dark-brown shade that covers grey hair and leaves hair looking smooth, shiny and refreshed."},
+{id:"adore-45",name:"Adore 45 Natural Black Hair Colour",price:499,stock:100,cat:"Beauty & Personal Care",sub:"Hair Care",shop:"Label via",rating:4.7,reviews:143,img:"https://img.drz.lazcdn.com/static/pk/p/f632314f0b24d04df473b56f8c13b29e.jpg",desc:"Natural black colour with a soft, even finish. A simple home colouring choice for everyday confidence."},
+{id:"shea-50",name:"Adore Shea Butter Petroleum Jelly 50g",price:249,stock:98,cat:"Beauty & Personal Care",sub:"Skin Care",shop:"Label via",rating:4.9,reviews:212,img:"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"Nourishing shea body petroleum jelly for dry hands, elbows and feet. Handy 50g jar for daily care."},
+{id:"shea-100",name:"Adore Shea Butter Petroleum Jelly 100g",price:399,stock:100,cat:"Beauty & Personal Care",sub:"Skin Care",shop:"Label via",rating:4.8,reviews:167,img:"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"Rich shea moisture for rough, dry skin on hands, elbows and feet. Family-friendly 100g size."},
+{id:"shea-200",name:"Adore Shea Butter Petroleum Jelly 200g",price:549,stock:100,cat:"Beauty & Personal Care",sub:"Skin Care",shop:"Label via",rating:4.9,reviews:89,img:"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"Best-value 200g shea body jelly that helps soften dry, rough areas and lock in moisture."},
+{id:"happy-feet",name:"Adore Happy Feet Crack Repair",price:399,stock:100,cat:"Beauty & Personal Care",sub:"Foot Care",shop:"Label via",rating:4.7,reviews:76,img:"https://img.drz.lazcdn.com/g/kf/S069fcc327c8f4685a5caadba848cbd24t.jpg",desc:"Crack-repair foot care that helps soften hard heels and rough soles for smoother, happier feet."},
+{id:"heel-balm",name:"Axarch Heel Balm",price:349,stock:100,cat:"Beauty & Personal Care",sub:"Foot Care",shop:"Label via",rating:4.6,reviews:64,img:"https://img.drz.lazcdn.com/static/pk/p/71106399c9cb6434ff4cba15bc7154a9.jpg",desc:"Intensive heel balm for dry, cracked heels. Apply regularly to help restore softness and comfort."},
+{id:"saffron",name:"Axarch Soft Cream Saffron",price:399,stock:100,cat:"Beauty & Personal Care",sub:"Skin Care",shop:"Label via",rating:4.8,reviews:91,img:"https://img.drz.lazcdn.com/static/pk/p/fa872a1e62250345363ad77b019e3ecf.jpg",desc:"Soft saffron cream for daily moisturising, leaving skin feeling smooth, fresh and cared for."},
+{id:"almond-shea",name:"Axarch Soft Cream Almond Shea",price:399,stock:100,cat:"Beauty & Personal Care",sub:"Skin Care",shop:"Label via",rating:4.7,reviews:58,img:"https://img.drz.lazcdn.com/static/pk/p/7176a42e697cf20058250dc0746a8cc4.jpg",desc:"Almond and shea soft cream that nourishes dry skin and helps keep it supple through the day."},
+{id:"quick-dark",name:"Adore Quick Dark Hair Colouring Shampoo",price:699,stock:100,cat:"Beauty & Personal Care",sub:"Hair Care",shop:"Label via",rating:4.6,reviews:47,img:"https://img.drz.lazcdn.com/static/pk/p/90cbe415fa2e3360b579d472b32f0549.jpg",desc:"Quick dark colouring shampoo for fast grey coverage and a natural-looking dark finish at home."},
+{id:"hair-removal",name:"Axarch Hair Removal Cream Lemon",price:349,stock:100,cat:"Beauty & Personal Care",sub:"Beauty & Personal Care",shop:"Label via",rating:4.5,reviews:39,img:"https://img.drz.lazcdn.com/static/pk/p/fc7087fd6826534f35b0da232b80e8dd.jpg",desc:"Lemon hair-removal cream for smooth skin with an easy, gentle-feeling application."}];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let user=load("lv_user",null),basket=load("lv_basket",{}),favs=load("lv_favs",[]),recent=load("lv_recent",[]);
+let overrides=load("lv_overrides",{}),custom=load("lv_products",[]),deleted=load("lv_deleted",[]);
+let sellers=load("lv_sellers",[]),orders=load("lv_orders",[]),profile=load("lv_profile",{});
+let activeCat="",searchTerm="";
+const money=n=>"PKR "+Number(n).toLocaleString("en-PK");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function products(){return BASE.filter(p=>!deleted.includes(p.id)).map(p=>({...p,...(overrides[p.id]||{})})).concat(custom)}
+function prod(id){return products().find(p=>p.id===id)}
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
+function countryOptions(sel="+92"){return COUNTRIES.map(([n,c])=>`<option value="${c}" ${c===sel?"selected":""}>${n} ${c}</option>`).join("")}
+function phoneField(id,label,req=true){return `<div class="field"><label>${label}</label><div class="phone-row"><select id="${id}Code" aria-label="Country code">${countryOptions()}</select><input id="${id}" type="tel" placeholder="Phone number" ${req?"required":""}></div></div>`}
+function phoneVal(id){const n=$("#"+id).value.trim().replace(/^0+/,"");return $("#"+id+"Code").value+n}
+function stars(r,rev){return `<span class="stars">${"★".repeat(Math.round(r))}${"☆".repeat(5-Math.round(r))} <small>${r} (${rev})</small></span>`}
+function isOwner(){return user&&user.email&&user.email.toLowerCase()===OWNER_EMAIL}
+function myShop(){return user?sellers.find(s=>s.email===user.email):null}
+function renderHeader(){
+ const a=$("#headerActions");
+ if(!user){a.innerHTML=`<button class="hbtn gold" onclick="openLogin()">Login Here</button>`}
  else{
-  const profile=JSON.parse(localStorage.getItem("lv_profile")||"{}");
-  area.innerHTML=`<form id="checkoutForm">
-   <div class="field"><label>Your name</label><input id="coName" required value="${profile.name||user.name||""}" placeholder="Full name"></div>
-   <div class="field"><label>Phone number</label><input id="coPhone" required value="${profile.phone||""}" placeholder="+92..."></div>
-   <div class="field"><label>Delivery address</label><textarea id="coAddress" required rows="2" placeholder="House, street, area, city">${profile.address||""}</textarea></div>
-   <button class="btn btn-emerald full">Order on WhatsApp</button></form>`;
-  $("#checkoutForm").onsubmit=e=>{
-   e.preventDefault();
-   const name=$("#coName").value.trim(),phone=$("#coPhone").value.trim(),address=$("#coAddress").value.trim();
-   localStorage.setItem("lv_profile",JSON.stringify({name,phone,address}));
-   const lines=items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
-   const msg=`Assalam o Alaikum! I want to order from Label via:\n\n${lines}\n\nTotal: ${money(total)}\n\nName: ${name}\nPhone: ${phone}\nAddress: ${address}`;
-   window.open("https://wa.me/923396401020?text="+encodeURIComponent(msg),"_blank");
-   toast("Opening WhatsApp with your order");
-  };
+  const shop=myShop();
+  a.innerHTML=`${isOwner()?`<button class="hbtn owner" onclick="openOwner()">Owner Panel</button>`:""}
+  ${shop?`<button class="hbtn" onclick="openSellerCenter()">My Shop</button>`:`<button class="hbtn" onclick="openSeller()">Become a Seller</button>`}
+  <span class="hbtn" style="cursor:default">${user.picture?`<img class="avatar" src="${esc(user.picture)}" alt="">`:"👋"} ${esc((user.name||user.email||"").split(" ")[0])}</span>
+  <button class="hbtn" onclick="logout()">Logout</button>`;
  }
- const cl=$("#checkoutLogin");if(cl)cl.onclick=()=>{closeAll();openLogin()};
- const cs=area.querySelector("[data-close-shop]");if(cs)cs.onclick=closeAll;
+ const count=Object.values(basket).reduce((s,q)=>s+q,0);
+ $("#basketBadge").textContent=count;$("#basketBadge").style.display=count?"grid":"none";
+ $("#favBadge").textContent=favs.length;$("#favBadge").style.display=favs.length?"grid":"none";
 }
-$("#basketBtn").onclick=()=>{renderBasket();openOverlay();$("#basketDrawer").classList.add("open")};
-
-function renderUser(){
- if(user){
-  $("#loginBtn").textContent="Logout";
-  $("#userChip").style.display="flex";
-  $("#userChip").textContent="👋 "+(user.name||user.id.split("@")[0]);
-  $("#becomeSeller").style.display="inline-flex";
- }else{
-  $("#loginBtn").textContent="Login Here";
-  $("#userChip").style.display="none";
-  $("#becomeSeller").style.display="none";
+function renderCats(){
+ $("#catNav").innerHTML=`<button class="${!activeCat?"active":""}" onclick="setCat('')">All Products</button>`+DEPTS.map(([n])=>`<button class="${activeCat===n?"active":""}" onclick="setCat('${n}')">${n}</button>`).join("");
+ $("#circles").innerHTML=DEPTS.map(([n,i])=>`<button class="circle ${activeCat===n?"active":""}" onclick="setCat('${n}')"><span class="ring">${i}</span><span>${n}</span></button>`).join("");
+ $("#filterCats").innerHTML=DEPTS.map(([n])=>`<label><input type="radio" name="fcat" value="${n}" ${activeCat===n?"checked":""} onchange="setCat('${n}',false)"> ${n}</label>`).join("")+`<label><input type="radio" name="fcat" value="" ${!activeCat?"checked":""} onchange="setCat('',false)"> All</label>`;
+ $("#footCats").innerHTML=DEPTS.map(([n])=>`<button onclick="setCat('${n}')">${n}</button>`).join("");
+ const shops=[...new Set(products().map(p=>p.shop))];
+ const fs=$("#filterShop"),cur=fs.value;
+ fs.innerHTML=`<option value="">All shops</option>`+shops.map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
+ $("#shops").innerHTML=[{name:"Label via",cat:"Beauty & Personal Care",city:"Lahore"},...sellers].map(s=>`
+  <div class="shopcard"><div class="mark">${esc(s.name[0]||"L")}</div><h3>${esc(s.name)}</h3>
+  <div>${stars(4.8,120)}</div><p>${esc(s.cat||"Everything")} · ${esc(s.city||"Worldwide")}</p>
+  <button class="smallbtn" onclick="visitShop('${esc(s.name)}')">Visit shop</button></div>`).join("");
+}
+function setCat(c,scroll=true){activeCat=c;renderCats();render();if(scroll)$("#shopSection").scrollIntoView({behavior:"smooth"})}
+function visitShop(s){$("#filterShop").value=s;render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
+function clearFilters(){activeCat="";searchTerm="";$("#searchInput").value="";$("#filterShop").value="";$("#filterPrice").value="";$("#filterStock").checked=false;$("#filterFav").checked=false;renderCats();render()}
+function showFavourites(){$("#filterFav").checked=true;render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
+function goHome(e){e.preventDefault();clearFilters();window.scrollTo({top:0,behavior:"smooth"})}
+function render(){
+ let list=products();
+ if(activeCat)list=list.filter(p=>p.cat===activeCat);
+ const shop=$("#filterShop").value;if(shop)list=list.filter(p=>p.shop===shop);
+ const max=Number($("#filterPrice").value);if(max)list=list.filter(p=>p.price<=max);
+ if($("#filterStock").checked)list=list.filter(p=>(p.stock??1)>0);
+ if($("#filterFav").checked)list=list.filter(p=>favs.includes(p.id));
+ if(searchTerm){const q=searchTerm.toLowerCase();list=list.filter(p=>(p.name+" "+p.cat+" "+(p.sub||"")+" "+p.shop).toLowerCase().includes(q))}
+ const sort=$("#sortSelect").value;
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));if(sort==="rating")list.sort((a,b)=>(b.rating||0)-(a.rating||0));
+ $("#shopTitle").textContent=activeCat||(shop?shop:"All Products");
+ $("#shopSub").textContent=list.length?`${list.length} product${list.length>1?"s":""} ready to order.`:"No products here yet — sellers can add them.";
+ $("#grid").innerHTML=list.length?list.map((p,i)=>`
+  <article class="card" style="animation-delay:${Math.min(i,8)*30}ms">
+   <div class="imgwrap" onclick="openProduct('${p.id}')"><img class="main" loading="lazy" decoding="async" fetchpriority="low" width="430" height="380" src="${p.img}" alt="${esc(p.name)}">
+   <button class="heart ${favs.includes(p.id)?"on":""}" onclick="event.stopPropagation();toggleFav('${p.id}')" aria-label="Favourite">${favs.includes(p.id)?"♥":"♡"}</button></div>
+   <div class="body"><div class="shopname">${esc(p.shop)}</div>${stars(p.rating||4.7,p.reviews||12)}
+   <h3 onclick="openProduct('${p.id}')">${esc(p.name)}</h3>
+   <div class="price"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
+   <div class="stock">${(p.stock??100)>0?`In stock (${p.stock??100})`:"Out of stock"}</div>
+   <button class="add" id="add-${p.id}" onclick="addBasket('${p.id}',this)" ${(p.stock??1)<=0?"disabled style=opacity:.5":""}>Add to Basket</button></div>
+  </article>`).join(""):`<div class="empty"><h3>Nothing here yet</h3><p>Sellers can list anything in this department.</p><br><button class="cta" onclick="openSeller()">Become a Seller</button></div>`;
+ renderRecent();
+}
+function renderRecent(){
+ const items=recent.map(prod).filter(Boolean);
+ $("#recentWrap").style.display=items.length?"block":"none";
+ $("#recent").innerHTML=items.map(p=>`<div class="rc" onclick="openProduct('${p.id}')"><img loading="lazy" decoding="async" src="${p.img}" alt=""><b>${esc(p.name)}</b><span>${money(p.price)}</span></div>`).join("");
+}
+function toggleFav(id){favs=favs.includes(id)?favs.filter(f=>f!==id):[...favs,id];save("lv_favs",favs);renderHeader();render()}
+function addBasket(id,btn,qty=1){basket[id]=(basket[id]||0)+qty;save("lv_basket",basket);renderHeader();renderBasket();
+ if(btn){btn.textContent="✓ Added";btn.classList.add("added");setTimeout(()=>{btn.textContent="Add to Basket";btn.classList.remove("added")},1400)}toast("Added to basket")}
+function basketItems(){return Object.entries(basket).map(([id,qty])=>({...prod(id),qty})).filter(i=>i.name)}
+function renderBasket(){
+ const items=basketItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
+ $("#basketItems").innerHTML=items.length?items.map(i=>`<div class="bitem"><img loading="lazy" decoding="async" src="${i.img}" alt="">
+  <div style="flex:1"><h4>${esc(i.name)}</h4><div class="stock">${esc(i.shop)}</div><b>${money(i.price*i.qty)}</b><br>
+  <span class="qty"><button onclick="chgQty('${i.id}',-1)">−</button>${i.qty}<button onclick="chgQty('${i.id}',1)">+</button></span>
+  <button class="smallbtn danger" onclick="chgQty('${i.id}',-9999)">Remove</button></div></div>`).join("")
+  :`<p style="text-align:center;color:var(--muted);padding:40px 0">Your basket is empty.</p>`;
+ $("#basketTotal").textContent=money(total);
+}
+function chgQty(id,d){basket[id]=(basket[id]||0)+d;if(basket[id]<=0)delete basket[id];save("lv_basket",basket);renderHeader();renderBasket()}
+function openBasket(){renderBasket();$("#overlay").classList.add("open");$("#basketDrawer").classList.add("open")}
+function closeAll(){$("#overlay").classList.remove("open");$("#basketDrawer").classList.remove("open");$("#modalRoot").innerHTML=""}
+function modal(html,wide=false){$("#modalRoot").innerHTML=`<div class="modal open" onclick="if(event.target===this)closeAll()"><div class="sheet ${wide?"wide":""}"><button class="x" onclick="closeAll()">✕</button>${html}</div></div>`}
+function openProduct(id){
+ const p=prod(id);if(!p)return;
+ recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
+ const rel=products().filter(x=>x.id!==id&&(x.cat===p.cat||x.shop===p.shop)).slice(0,4);
+ modal(`<div class="detail"><div><img class="big" decoding="async" src="${p.img}" alt="${esc(p.name)}"></div>
+ <div><div class="shopname">${esc(p.shop)} · ${esc(p.sub||p.cat)}</div><h2 style="margin:8px 0">${esc(p.name)}</h2>
+ ${stars(p.rating||4.7,p.reviews||12)}
+ <div class="price" style="font-size:30px;margin:14px 0"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
+ <p class="muted" style="font-size:15px;line-height:1.6">${esc(p.desc||"")}</p>
+ <p class="stock">${(p.stock??100)>0?`In stock (${p.stock??100} available)`:"Out of stock"}</p>
+ <div class="field" style="margin-top:16px"><label>Quantity</label>
+ <span class="qty"><button onclick="let e=document.getElementById('pq');e.textContent=Math.max(1,+e.textContent-1)">−</button><span id="pq">1</span><button onclick="let e=document.getElementById('pq');e.textContent=+e.textContent+1">+</button></span></div>
+ <button class="bigbtn gold" onclick="addBasket('${p.id}',null,+document.getElementById('pq').textContent);closeAll();openBasket()">Add to Basket</button>
+ <button class="bigbtn ghost" onclick="toggleFav('${p.id}');openProduct('${p.id}')">${favs.includes(p.id)?"♥ Favourited":"♡ Add to Favourites"}</button>
+ </div></div>
+ ${rel.length?`<h3 style="font-family:Georgia,serif;margin:26px 0 12px">You may also like</h3><div class="grid">${rel.map(r=>`
+  <article class="card"><div class="imgwrap" onclick="openProduct('${r.id}')"><img class="main" loading="lazy" decoding="async" src="${r.img}" alt=""></div>
+  <div class="body"><div class="shopname">${esc(r.shop)}</div><h3 onclick="openProduct('${r.id}')">${esc(r.name)}</h3>
+  <div class="price"><small>PKR</small> ${Number(r.price).toLocaleString()}</div>
+  <button class="add" onclick="addBasket('${r.id}',this)">Add to Basket</button></div></article>`).join("")}</div>`:""}`,true);
+}
+const G_ICON=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
+function openLogin(tab="login"){
+ modal(`<h2>${tab==="login"?"Welcome back":"Create your account"}</h2>
+ <p class="muted">Browse freely — login only when you order or sell.</p>
+ <button class="googlebtn" onclick="googleLogin()">${G_ICON} Continue with Google</button>
+ <div id="googleMsg"></div>
+ <div class="divider">or with email / phone</div>
+ <div class="tabs"><button class="${tab==="login"?"active":""}" onclick="openLogin('login')">Log In</button>
+ <button class="${tab==="register"?"active":""}" onclick="openLogin('register')">Create Account</button></div>
+ <form onsubmit="return doAuth(event,'${tab}')">
+ ${tab==="register"?`<div class="field"><label>Your name</label><input id="authName" required placeholder="Full name"></div>
+ ${phoneField("authPhone","Phone number (any country)")}`:""}
+ <div class="field"><label>Email</label><input id="authEmail" type="email" required placeholder="you@example.com"></div>
+ <div class="field"><label>Password</label><input id="authPass" type="password" required minlength="4" placeholder="Password"></div>
+ <button class="bigbtn gold">${tab==="login"?"Log In":"Create Account"}</button></form>`);
+}
+function doAuth(e,tab){e.preventDefault();
+ const email=$("#authEmail").value.trim().toLowerCase();
+ const accounts=load("lv_accounts",{});
+ if(tab==="register"){
+  if(accounts[email]){toast("Account already exists — please log in.");openLogin("login");return false}
+  accounts[email]={name:$("#authName").value.trim(),phone:phoneVal("authPhone"),pass:$("#authPass").value};
+  save("lv_accounts",accounts);
+ }else if(accounts[email]&&accounts[email].pass!==$("#authPass").value){toast("Wrong password. Please try again.");return false}
+ const acc=accounts[email]||{};
+ user={name:acc.name||email.split("@")[0],email,phone:acc.phone||""};
+ save("lv_user",user);closeAll();renderHeader();renderCats();
+ toast(isOwner()?"Welcome, Owner! Owner Panel is in the top bar.":"Welcome, "+user.name+"! You are logged in.");
+ return false;
+}
+function googleLogin(){
+ const msg=$("#googleMsg");
+ if(!window.google||!google.accounts||!google.accounts.id){
+  if(msg)msg.innerHTML=`<p class="muted" style="color:#b3261e">Google login is still loading — please wait a moment and try again, or log in with email below.</p>`;return;
  }
- renderBasket();
+ try{
+  google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:onGoogleCredential,auto_select:false});
+  google.accounts.id.prompt(n=>{
+   if(n.isNotDisplayed()||n.isSkippedMoment()){
+    if(msg)msg.innerHTML=`<p class="muted" style="color:#b3261e">Google sign-in could not open on this address yet (origin not authorized). Please log in with email below — Google login will work once this website address is added in Google settings.</p>`;
+   }
+  });
+ }catch(err){if(msg)msg.innerHTML=`<p class="muted" style="color:#b3261e">Google login is not available right now. Please log in with email below.</p>`}
 }
-function openLogin(){openOverlay();$("#loginModal").classList.add("open")}
-$("#loginBtn").onclick=()=>{
- if(user){user=null;localStorage.removeItem("lv_user");renderUser();toast("Logged out. See you soon!")}
- else openLogin();
-};
-$("#footerLogin").onclick=e=>{e.preventDefault();user?toast("You are already logged in"):openLogin()};
-function setAuthMode(mode){
- authMode=mode;
- $("#tabLogin").classList.toggle("active",mode==="login");
- $("#tabRegister").classList.toggle("active",mode==="register");
- $("#nameField").style.display=mode==="register"?"block":"none";
- $("#authSubmit").textContent=mode==="register"?"Create Account":"Log In";
+function onGoogleCredential(resp){
+ try{
+  const payload=JSON.parse(decodeURIComponent(atob(resp.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")).split("").map(c=>"%" + ("00"+c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+  user={name:payload.name||payload.email.split("@")[0],email:(payload.email||"").toLowerCase(),picture:payload.picture||"",google:true};
+  save("lv_user",user);closeAll();renderHeader();renderCats();
+  toast(isOwner()?"Welcome, Owner! Owner Panel is in the top bar.":"Welcome, "+user.name+"! Logged in with Google.");
+ }catch(e){toast("Google login failed. Please log in with email.")}
 }
-$("#tabLogin").onclick=()=>setAuthMode("login");
-$("#tabRegister").onclick=()=>setAuthMode("register");
-$("#loginForm").onsubmit=e=>{
- e.preventDefault();
- const id=$("#authId").value.trim(),pass=$("#authPassword").value;
- const accounts=JSON.parse(localStorage.getItem("lv_accounts")||"{}");
- if(authMode==="register"){
-  if(accounts[id]){toast("Account already exists. Please log in.");setAuthMode("login");return}
-  accounts[id]={name:$("#authName").value.trim()||id.split("@")[0],pass};
-  localStorage.setItem("lv_accounts",JSON.stringify(accounts));
-  user={id,name:accounts[id].name};
- }else{
-  if(!accounts[id]||accounts[id].pass!==pass){toast("Email or password is not correct.");return}
-  user={id,name:accounts[id].name};
- }
- localStorage.setItem("lv_user",JSON.stringify(user));
- closeAll();renderUser();toast("Welcome, "+user.name+"!");
-};
-
+function logout(){user=null;localStorage.removeItem("lv_user");renderHeader();toast("Logged out. See you soon!")}
 function openSeller(){
  if(!user){toast("Please login first, then become a seller.");openLogin();return}
- openOverlay();$("#sellerModal").classList.add("open");
- if(seller){
-  $("#sellerShop").value=seller.shop;$("#sellerCity").value=seller.city;
-  $("#sellerPhone").value=seller.phone;$("#sellerEmail").value=seller.email;
-  $("#sellerCategory").value=seller.category;
-  $("#addProductArea").style.display="block";
- }
+ if(myShop()){openSellerCenter();return}
+ modal(`<h2>Become a Seller</h2><p class="muted">Tell us about your shop. You can add your first product right after. Sellers from any country are welcome.</p>
+ <form onsubmit="return doSeller(event)">
+ <div class="field"><label>Shop name</label><input id="shopName" required placeholder="Your shop name"></div>
+ <div class="field"><label>What will you sell?</label><select id="shopCat"><option>Everything / Multiple Categories</option>${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
+ <div class="field"><label>Country</label><select id="shopCountry">${COUNTRIES.map(([n])=>`<option ${n==="Pakistan"?"selected":""}>${n}</option>`).join("")}</select></div>
+ <div class="field"><label>City</label><input id="shopCity" required placeholder="Your city"></div>
+ ${phoneField("shopPhone","Phone number (any country)")}
+ <div class="field"><label>Email</label><input id="shopEmail" type="email" required value="${esc(user.email)}"></div>
+ <button class="bigbtn gold">Open My Shop</button></form>`);
 }
-$("#becomeSeller").onclick=openSeller;
-$("#sellerBandBtn").onclick=openSeller;
-$("#footerSeller").onclick=e=>{e.preventDefault();openSeller()};
-$("#sellerForm").onsubmit=e=>{
- e.preventDefault();
- seller={shop:$("#sellerShop").value.trim(),category:$("#sellerCategory").value,city:$("#sellerCity").value.trim(),phone:$("#sellerPhone").value.trim(),email:$("#sellerEmail").value.trim()};
- localStorage.setItem("lv_seller",JSON.stringify(seller));
- $("#addProductArea").style.display="block";
- toast("Your shop “"+seller.shop+"” is open!");
- $("#addProductArea").scrollIntoView({behavior:"smooth"});
-};
-$("#productForm").onsubmit=e=>{
- e.preventDefault();
- const p={id:"my-"+Date.now(),name:$("#newName").value.trim(),price:Number($("#newPrice").value),
-  cat:$("#newCategory").value,shop:seller?seller.shop:"My Shop",
-  img:$("#newImage").value.trim()||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",
-  desc:$("#newDesc").value.trim()};
- myProducts.unshift(p);localStorage.setItem("lv_products",JSON.stringify(myProducts));
- e.target.reset();activeCategory="All";searchTerm="";$("#searchInput").value="";
- syncFilters();renderCategories();renderProducts();closeAll();
- $("#shop").scrollIntoView({behavior:"smooth"});toast("Product added to your shop");
-};
-
-/* Drag-to-scroll category carousel */
-const car=$("#carousel");let down=false,startX=0,startScroll=0,dragMoved=false,dragRaf=0,pendingScroll=null;
-car.addEventListener("pointerdown",e=>{down=true;dragMoved=false;startX=e.clientX;startScroll=car.scrollLeft},{passive:true});
-window.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-startX;if(Math.abs(dx)>6)dragMoved=true;pendingScroll=startScroll-dx;if(!dragRaf)dragRaf=requestAnimationFrame(()=>{dragRaf=0;if(pendingScroll!==null)car.scrollLeft=pendingScroll})},{passive:true});
-window.addEventListener("pointerup",()=>{down=false;if(dragMoved)setTimeout(()=>dragMoved=false,50)},{passive:true});
-car.addEventListener("click",e=>{if(dragMoved){e.preventDefault();e.stopPropagation()}},true);
-
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");io.unobserve(e.target)}}),{threshold:.12});
-$$(".reveal").forEach(el=>io.observe(el));
-
-renderCategories();renderHero();renderProducts();renderUser();
-</script>
-</body>
-</html>
+function doSeller(e){e.preventDefault();
+ const shop={name:$("#shopName").value.trim(),cat:$("#shopCat").value,country:$("#shopCountry").value,city:$("#shopCity").value.trim(),phone:phoneVal("shopPhone"),email:user.email,joined:new Date().toISOString().slice(0,10)};
+ sellers.push(shop);save("lv_sellers",sellers);renderHeader();renderCats();render();
+ toast("Shop opened! Welcome to Label via, "+shop.name+".");openSellerCenter("listings");return false;
+}
+function openCheckout(){
+ const items=basketItems();
+ if(!items.length){toast("Your basket is empty.");return}
+ if(!user){toast("Please login to order.");closeAll();openLogin();return}
+ const total=items.reduce((s,i)=>s+i.qty*i.price,0);
+ modal(`<h2>Checkout</h2><p class="muted">${items.length} item(s) · Total <b>${money(total)}</b>. Confirm on WhatsApp after placing the order.</p>
+ <form onsubmit="return placeOrder(event)">
+ <div class="field"><label>Your name</label><input id="coName" required value="${esc(profile.name||user.name||"")}"></div>
+ ${phoneField("coPhone","Phone number (any country)")}
+ <div class="field"><label>Delivery address</label><textarea id="coAddr" required rows="3" placeholder="House, street, city, country">${esc(profile.address||"")}</textarea></div>
+ <button class="bigbtn gold">Place Order on WhatsApp</button></form>`);
+ if(profile.phone)$("#coPhone").value=profile.phone.replace(/^\+\d+/,"");
+}
+function placeOrder(e){e.preventDefault();
+ const items=basketItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
+ const order={id:"LV"+Date.now().toString().slice(-8),date:new Date().toISOString().slice(0,10),customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop})),total,status:"New"};
+ orders.unshift(order);save("lv_orders",orders);
+ profile={name:order.customer,phone:order.phone,address:order.address};save("lv_profile",profile);
+ const lines=items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
+ const text=`Assalam o Alaikum! New Label via order ${order.id}\n${lines}\nTotal: ${money(total)}\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
+ basket={};save("lv_basket",basket);renderHeader();closeAll();
+ toast("Order placed! Opening WhatsApp to confirm.");
+ window.open("https://wa.me/923396401020?text="+encodeURIComponent(text),"_blank");
+ return false;
+}
+function sellerTabs(active){return `<div class="tabs">${[["dashboard","Dashboard"],["listings","Listings"],["orders","Orders"],["info","Shop Info"]].map(([k,l])=>`<button class="${active===k?"active":""}" onclick="openSellerCenter('${k}')">${l}</button>`).join("")}</div>`}
+function openSellerCenter(tab="dashboard"){
+ if(!user){toast("Please login first.");openLogin();return}
+ const shop=myShop();if(!shop){openSeller();return}
+ const mine=products().filter(p=>p.shop===shop.name);
+ const myOrders=orders.filter(o=>o.items.some(i=>i.shop===shop.name));
+ let body="";
+ if(tab==="dashboard"){
+  const units=myOrders.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty,0),0);
+  const sales=myOrders.reduce((s,o)=>s+o.items.filter(i=>i.shop===shop.name).reduce((a,i)=>a+i.qty*i.price,0),0);
+  body=`<div class="statgrid"><div class="stat"><b>${mine.length}</b><span>Listings</span></div>
+  <div class="stat"><b>${myOrders.length}</b><span>Orders</span></div><div class="stat"><b>${units}</b><span>Units sold</span></div>
+  <div class="stat"><b>${money(sales)}</b><span>Sales</span></div></div>
+  ${mine.some(p=>(p.stock??100)<5)?`<p class="muted" style="margin-top:14px;color:#b3261e">⚠ Some listings are low on stock.</p>`:""}`;
+ }else if(tab==="listings"){
+  body=`<form onsubmit="return addListing(event,'${esc(shop.name)}')">
+  <div class="field"><label>Product name</label><input id="newName" required></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+  <div class="field"><label>Price (PKR)</label><input id="newPrice" type="number" min="1" required></div>
+  <div class="field"><label>Stock</label><input id="newStock" type="number" min="0" value="100" required></div></div>
+  <div class="field"><label>Category</label><select id="newCat">${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
+  <div class="field"><label>Photo URL</label><input id="newImg" type="url" placeholder="https://... (optional)"></div>
+  <div class="field"><label>Description</label><textarea id="newDesc" rows="3" required minlength="10" placeholder="Tell buyers about your product"></textarea></div>
+  <button class="bigbtn gold">Add Product</button></form>
+  <h3 style="margin:22px 0 8px">Your listings (${mine.length})</h3>
+  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}"></td><td>${esc(p.name)}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
+ }else if(tab==="orders"){
+  body=myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`;
+ }else{
+  body=`<form onsubmit="return saveShopInfo(event)">
+  <div class="field"><label>Shop name</label><input id="siName" value="${esc(shop.name)}" required></div>
+  <div class="field"><label>Category</label><select id="siCat"><option>Everything / Multiple Categories</option>${DEPTS.map(([n])=>`<option ${shop.cat===n?"selected":""}>${n}</option>`).join("")}</select></div>
+  <div class="field"><label>City</label><input id="siCity" value="${esc(shop.city)}" required></div>
+  ${phoneField("siPhone","Phone number (any country)")}
+  <button class="bigbtn gold">Save Shop Info</button></form>`;
+ }
+ modal(`<h2>Seller Center</h2><p class="muted">${esc(shop.name)} · ${esc(shop.city)}, ${esc(shop.country||"")}</p>${sellerTabs(tab)}${body}`,true);
+}
+function addListing(e,shopName){e.preventDefault();
+ const p={id:"my-"+Date.now(),name:$("#newName").value.trim(),price:Number($("#newPrice").value),stock:Number($("#newStock").value),
+ cat:$("#newCat").value,sub:$("#newCat").value,shop:shopName,rating:5,reviews:0,
+ img:$("#newImg").value.trim()||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:$("#newDesc").value.trim()};
+ custom.unshift(p);save("lv_products",custom);renderCats();render();toast("Product added to your shop!");openSellerCenter("listings");return false;
+}
+function saveShopInfo(e){e.preventDefault();const shop=myShop();const old=shop.name;
+ shop.name=$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.phone=phoneVal("siPhone");
+ custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});save("lv_products",custom);
+ save("lv_sellers",sellers);renderCats();render();toast("Shop info saved.");openSellerCenter("info");return false;
+}
+function deleteProduct(id){
+ if(custom.some(p=>p.id===id)){custom=custom.filter(p=>p.id!==id);save("lv_products",custom)}
+ else{deleted.push(id);save("lv_deleted",deleted)}
+ renderCats();render();toast("Product deleted.");
+}
+function ownerTabs(active){return `<div class="tabs">${[["stats","Stats"],["products","Products"],["orders","Orders"],["sellers","Sellers"]].map(([k,l])=>`<button class="${active===k?"active":""}" onclick="openOwner('${k}')">${l}</button>`).join("")}</div>`}
+function openOwner(tab="stats"){
+ if(!isOwner()){toast("Owner Panel is only for the website owner.");return}
+ const all=products();let body="";
+ if(tab==="stats"){
+  const revenue=orders.reduce((s,o)=>s+o.total,0);
+  body=`<div class="statgrid"><div class="stat"><b>${all.length}</b><span>Products live</span></div>
+  <div class="stat"><b>${orders.length}</b><span>Orders</span></div>
+  <div class="stat"><b>${money(revenue)}</b><span>Total order value</span></div>
+  <div class="stat"><b>${sellers.length+1}</b><span>Shops (incl. Label via)</span></div>
+  <div class="stat"><b>${favs.length}</b><span>Favourites on this device</span></div></div>
+  <p class="muted" style="margin-top:16px">Orders placed on this website appear in the Orders tab. New sellers appear in the Sellers tab.</p>`;
+ }else if(tab==="products"){
+  body=`<form onsubmit="return ownerAdd(event)"><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px">
+  <div class="field"><label>New product name</label><input id="owName" required></div>
+  <div class="field"><label>Price (PKR)</label><input id="owPrice" type="number" min="1" required></div>
+  <div class="field"><label>Stock</label><input id="owStock" type="number" min="0" value="100" required></div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+  <div class="field"><label>Category</label><select id="owCat">${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
+  <div class="field"><label>Photo URL</label><input id="owImg" type="url" placeholder="https://... (optional)"></div></div>
+  <button class="bigbtn gold">Add Product</button></form>
+  <h3 style="margin:22px 0 8px">All products (${all.length})</h3>
+  <table><tr><th></th><th>Product</th><th>Shop</th><th>Price (PKR)</th><th>Stock</th><th></th></tr>
+  ${all.map(p=>`<tr><td><img loading="lazy" src="${p.img}"></td><td>${esc(p.name)}</td><td>${esc(p.shop)}</td>
+  <td><input type="number" min="1" value="${p.price}" style="width:90px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','price',this.value)"></td>
+  <td><input type="number" min="0" value="${p.stock??100}" style="width:70px;padding:7px;border:1px solid var(--line);border-radius:8px" onchange="ownerEdit('${p.id}','stock',this.value)"></td>
+  <td><button class="smallbtn danger" onclick="deleteProduct('${p.id}');openOwner('products')">Delete</button></td></tr>`).join("")}</table>`;
+ }else if(tab==="orders"){
+  body=orders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
+  ${orders.map((o,i)=>`<tr><td>${o.id}<br><small>${o.date}</small></td>
+  <td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td>
+  <td>${o.items.map(x=>esc(x.name)+" x "+x.qty).join("<br>")}</td><td>${money(o.total)}</td>
+  <td><select onchange="orders[${i}].status=this.value;save('lv_orders',orders);toast('Order status updated.')" style="padding:7px;border:1px solid var(--line);border-radius:8px">
+  ${["New","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`
+  :`<p class="muted">No orders yet. When a customer orders, it will appear here.</p>`;
+ }else{
+  body=`<table><tr><th>Shop</th><th>Category</th><th>City / Country</th><th>Phone</th><th>Email</th><th>Joined</th></tr>
+  <tr><td><b>Label via</b> (owner shop)</td><td>Beauty &amp; Personal Care</td><td>Lahore, Pakistan</td><td>+923396401020</td><td>${OWNER_EMAIL}</td><td>—</td></tr>
+  ${sellers.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
+  ${sellers.length?"":`<p class="muted" style="margin-top:12px">No other sellers have registered on this device yet.</p>`}`;
+ }
+ modal(`<h2>Owner Panel</h2><p class="muted">Manage your whole marketplace — only you can see this.</p>${ownerTabs(tab)}${body}`,true);
+}
+function ownerAdd(e){e.preventDefault();
+ custom.unshift({id:"my-"+Date.now(),name:$("#owName").value.trim(),price:Number($("#owPrice").value),stock:Number($("#owStock").value),
+ cat:$("#owCat").value,sub:$("#owCat").value,shop:"Label via",rating:5,reviews:0,
+ img:$("#owImg").value.trim()||"https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg",desc:"New product from Label via."});
+ save("lv_products",custom);renderCats();render();toast("Product added.");openOwner("products");return false;
+}
+function ownerEdit(id,field,val){
+ val=Number(val);if(!val&&field==="price")return;
+ if(custom.some(p=>p.id===id)){custom.find(p=>p.id===id)[field]=val;save("lv_products",custom)}
+ else{overrides[id]={...(overrides[id]||{}),[field]:val};save("lv_overrides",overrides)}
+ render();toast("Saved.");
+}
+let searchT;
+$("#searchInput").addEventListener("input",e=>{
+ clearTimeout(searchT);
+ searchT=setTimeout(()=>{
+  searchTerm=e.target.value.trim();render();
+  const box=$("#suggest");
+  if(!searchTerm){box.classList.remove("open");return}
+  const q=searchTerm.toLowerCase();
+  const hits=products().filter(p=>(p.name+" "+p.cat+" "+p.shop).toLowerCase().includes(q)).slice(0,6);
+  box.innerHTML=hits.length?hits.map(p=>`<button onclick="document.getElementById('suggest').classList.remove('open');openProduct('${p.id}')"><img loading="lazy" src="${p.img}"><span><b>${esc(p.name)}</b><br><small>${esc(p.shop)} · ${money(p.price)}</small></span></button>`).join("")
+   :`<button onclick="document.getElementById('suggest').classList.remove('open')">No matches for “${esc(searchTerm)}”</button>`;
+  box.classList.add("open");
+ },160);
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".searchbox"))$("#suggest").classList.remove("open")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll()});
+$("#heroChips").innerHTML=BASE.slice(0,4).map(p=>`<div class="chip" onclick="openProduct('${p.id}')"><img loading="eager" decoding="async" width="300" height="220" src="${p.img}" alt="${esc(p.name)}"><b>${esc(p.name.split(" ").slice(0,4).join(" "))}</b><span>${money(p.price)}</span></div>`).join("");
+renderHeader();renderCats();render();renderBasket();
+</script></body></html>
