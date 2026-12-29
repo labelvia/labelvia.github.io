@@ -368,6 +368,7 @@ footer{background:#2f466c;color:#fff}footer h4{color:#fff;font-size:17px}footer 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const OWNER_EMAIL="labelviaofficial@gmail.com";
+const OWNER_WHATSAPP="+923396401020"; /* Official Label via shop only. Other sellers receive orders on their own WhatsApp. */
 /* Owner: fill QR codes and bank accounts here. qr = image URL/path, bank, title, account (number/IBAN) */
 const PAYMENT_METHODS=[
  {name:"Bank Transfer",qr:"",bank:"QR / Bank details coming - owner will add",title:"",account:""},
@@ -381,6 +382,11 @@ const SAFEPAY={enabled:false,publicKey:'',checkoutUrl:''};
    Owner: create a free Supabase project, enable Email OTP in Authentication, then paste the Project URL and anon public key below.
    Never put the service_role key in this file. Email OTP works first; mobile/SMS OTP also needs an SMS provider/gateway configured in Supabase. */
 const SUPABASE={url:'https://uuharcqarxzelncmhbah.supabase.co',anonKey:'sb_publishable_hWq7lFVdaDPaQY6dvVxvLA_sPJedyFc'};
+/* WhatsApp OTP needs a WhatsApp Business API provider + secure backend endpoint (never put provider secrets in this file).
+   Backend contract: POST {action:'send',channel:'whatsapp',phone:'+92...'} -> {ok:true};
+   POST {action:'verify',channel:'whatsapp',phone:'+92...',code:'123456'} -> {ok:true,user:{name,email,phone}}.
+   Until enabled with a real endpoint, the site shows an honest activating-soon message and sends no code. */
+const WHATSAPP_OTP={enabled:false,endpoint:''};
 const GOOGLE_CLIENT_ID="528302067978-b9uffmepbh89nl3hpg2s1ngk93k1ak8t.apps.googleusercontent.com";
 const COUNTRIES=[["Pakistan","+92"],["United Kingdom","+44"],["United States","+1"],["Canada","+1"],["United Arab Emirates","+971"],["Saudi Arabia","+966"],["India","+91"],["Bangladesh","+880"],["China","+86"],["Turkey","+90"],["Qatar","+974"],["Kuwait","+965"],["Oman","+968"],["Bahrain","+973"],["Malaysia","+60"],["Indonesia","+62"],["Singapore","+65"],["Thailand","+66"],["Philippines","+63"],["Vietnam","+84"],["Japan","+81"],["South Korea","+82"],["Australia","+61"],["New Zealand","+64"],["Germany","+49"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Switzerland","+41"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Ireland","+353"],["Portugal","+351"],["Poland","+48"],["Greece","+30"],["Russia","+7"],["Ukraine","+380"],["Egypt","+20"],["Nigeria","+234"],["Kenya","+254"],["South Africa","+27"],["Morocco","+212"],["Algeria","+213"],["Tunisia","+216"],["Iraq","+964"],["Iran","+98"],["Afghanistan","+93"],["Nepal","+977"],["Sri Lanka","+94"],["Myanmar","+95"],["Cambodia","+855"],["Brazil","+55"],["Mexico","+52"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["Venezuela","+58"]];
 const DEPTS=[["Electronics","📱"],["Fashion","👗"],["Home & Kitchen","🏠"],["Beauty & Personal Care","💄"],["Sports","⚽"],["Toys","🧸"],["Grocery","🛒"],["Automotive","🚗"],["Baby","👶"],["Pet Supplies","🐾"]];
@@ -531,7 +537,34 @@ function prod(id){return products().find(p=>p.id===id)}
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}
 function countryOptions(sel="+92"){return COUNTRIES.map(([n,c])=>`<option value="${c}" ${c===sel?"selected":""}>${n} ${c}</option>`).join("")}
 function phoneField(id,label,req=true){return `<div class="field"><label for="${id}">${label}</label><div class="phone-row"><select id="${id}Code" aria-label="Country code">${countryOptions()}</select><input id="${id}" type="tel" placeholder="Phone number" ${req?"required":""}></div></div>`}
-function phoneVal(id){const n=$("#"+id).value.trim().replace(/^0+/,"");return $("#"+id+"Code").value+n}
+function phoneVal(id){const n=$("#"+id).value.trim().replace(/[^0-9]/g,"").replace(/^0+/,"");return $("#"+id+"Code").value+n}
+function normalizeWhatsApp(v){const d=String(v||"").replace(/\D/g,"");return d?("+"+d):""}
+function validWhatsApp(v){const d=String(v||"").replace(/\D/g,"");return d.length>=8&&d.length<=15&&!d.startsWith("0")}
+function setPhoneField(id,full){const v=normalizeWhatsApp(full);if(!v)return;const codes=[...new Set(COUNTRIES.map(c=>c[1]))].sort((a,b)=>b.length-a.length);const code=codes.find(c=>v.startsWith(c));const sel=$("#"+id+"Code"),inp=$("#"+id);if(code&&sel)sel.value=code;if(inp)inp.value=code?v.slice(code.length):v.replace(/^\+/,"")}
+function sellerRecordForShop(shopName){return sellers.find(x=>x.name===shopName)||null}
+function sellerWhatsAppForShop(shopName,product){
+ if(shopName==="Label via")return OWNER_WHATSAPP;
+ const fromProduct=product&&(product.sellerWhatsApp||product.whatsapp||product.shopWhatsApp||product.sellerPhone||product.shopPhone);
+ if(validWhatsApp(fromProduct))return normalizeWhatsApp(fromProduct);
+ const rec=sellerRecordForShop(shopName);
+ const fromSeller=rec&&(rec.whatsapp||rec.phone);
+ return validWhatsApp(fromSeller)?normalizeWhatsApp(fromSeller):"";
+}
+function groupBasketBySeller(items){
+ const groups=new Map();
+ items.forEach(i=>{
+  const shop=i.shop||"Label via";
+  if(!groups.has(shop))groups.set(shop,{shop,whatsapp:sellerWhatsAppForShop(shop,i),items:[],subtotal:0});
+  const g=groups.get(shop);g.items.push(i);g.subtotal+=i.qty*i.price;
+  if(!g.whatsapp)g.whatsapp=sellerWhatsAppForShop(shop,i);
+ });
+ return [...groups.values()];
+}
+function sellerOrderText(order,group){
+ const lines=group.items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
+ return `Assalam o Alaikum! New Label via order ${order.id} for ${group.shop}\n${lines}\nSeller total: ${money(group.subtotal)}\nPayment screenshot: customer has uploaded it on Label via and will attach/share it in this WhatsApp chat for verification.\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
+}
+function sellerWhatsAppLink(order,group){return "https://wa.me/"+group.whatsapp.replace(/\D/g,"")+"?text="+encodeURIComponent(sellerOrderText(order,group))}
 function stars(r,rev){return `<span class="stars">${"★".repeat(Math.round(r))}${"☆".repeat(5-Math.round(r))} <small>${r} (${rev})</small></span>`}
 function isOfficialShop(p){return p&&p.shop==="Label via"}
 function effRating(p){return isOfficialShop(p)?(p.rating||0):0}
@@ -630,7 +663,7 @@ function renderBasket(){
 }
 function chgQty(id,d){const p=prod(id);basket[id]=Math.min((basket[id]||0)+d,p?(p.stock??100):9999);if(basket[id]<=0)delete basket[id];save("lv_basket",basket);renderHeader();renderBasket()}
 function openBasket(){renderBasket();$("#overlay").classList.add("open");const dr=$("#basketDrawer");dr.classList.add("open");dr.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";const b=dr.querySelector("button");if(b)b.focus()}
-function closeAll(){if(typeof otpTimer!=="undefined"&&otpTimer){clearInterval(otpTimer);otpTimer=null}$("#overlay").classList.remove("open");const _dr=$("#basketDrawer");_dr.classList.remove("open");_dr.setAttribute("aria-hidden","true");$("#modalRoot").innerHTML="";if(!document.querySelector(".dashview"))document.body.style.overflow=""}
+function closeAll(){if(typeof otpTimer!=="undefined"&&otpTimer){clearInterval(otpTimer);otpTimer=null}if(typeof waOtpTimer!=="undefined"&&waOtpTimer){clearInterval(waOtpTimer);waOtpTimer=null}$("#overlay").classList.remove("open");const _dr=$("#basketDrawer");_dr.classList.remove("open");_dr.setAttribute("aria-hidden","true");$("#modalRoot").innerHTML="";if(!document.querySelector(".dashview"))document.body.style.overflow=""}
 function modal(html,wide=false,cls=""){
  $("#modalRoot").innerHTML=`<div class="modal open" onclick="if(event.target===this)closeAll()"><div class="sheet ${wide?"wide":""} ${cls}" role="dialog" aria-modal="true"><button class="x" onclick="closeAll()" aria-label="Close">✕</button><div class="sheet-scroll">${html}</div></div></div>`;
  document.body.style.overflow="hidden";
@@ -675,6 +708,7 @@ function openProduct(id){
 }
 const G_ICON=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
 let otpEmail="",otpSent=false,otpResendUntil=0,otpTimer=null;
+let waOtpPhone="",waOtpSent=false,waOtpResendUntil=0,waOtpTimer=null;
 function otpConfigured(){return !!(SUPABASE.url&&SUPABASE.anonKey)}
 function otpStatus(msg,color){const el=$("#otpMsg");if(el){el.textContent=msg||"";el.style.color=color||""}}
 function otpSecondsLeft(){return Math.max(0,Math.ceil((otpResendUntil-Date.now())/1000))}
@@ -701,16 +735,26 @@ function openLogin(tab="login",method="password"){
   <div id="googleMsg"></div>
   <p class="muted">Use your Google account to log in or create your Label via account.</p>`;
  }else if(method==="otp"){
-  body=`<p class="muted">Enter your email to receive a 6-digit code. This works for both account creation and login — no password needed.</p>
-  <div class="field"><label>Email or mobile number</label><input id="otpIdentifier" type="text" autocomplete="username" placeholder="you@example.com or +92 3xx xxxxxxx" value="${esc(otpEmail)}"></div>
-  <p class="muted">Email OTP is available first. Mobile OTP needs an SMS gateway, so please use your email for the code for now.</p>
-  <div class="field"><label>6-digit code</label><input id="otpCode" class="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="------" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"></div>
-  <p class="muted otp-status" id="otpMsg" role="status">${otpConfigured()?(otpSent?"Code sent. Check your email and enter the 6-digit code.":""):"OTP activating soon - use Google or password for now"}</p>
+  body=`<p class="muted">Login with a 6-digit code by <b>Email OTP</b> or <b>WhatsApp OTP</b>. Both work for account creation and login — no password needed.</p>
+  <h3 style="margin:14px 0 6px">📧 Email OTP</h3>
+  <div class="field"><label>Email address</label><input id="otpIdentifier" type="email" autocomplete="username" placeholder="you@example.com" value="${esc(otpEmail)}"></div>
+  <div class="field"><label>6-digit email code</label><input id="otpCode" class="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="------" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"></div>
+  <p class="muted otp-status" id="otpMsg" role="status">${otpConfigured()?(otpSent?"Code sent. Check your email and enter the 6-digit code.":""):"Email OTP activating soon - use Google or password for now"}</p>
   <p class="muted" id="otpTimer" role="status"></p>
   <div class="otp-actions">
-   <button type="button" class="bigbtn gold" id="otpSendBtn" onclick="sendOtp()">Send Code</button>
-   <button type="button" class="bigbtn" id="otpVerifyBtn" onclick="verifyOtp()">Verify</button>
-   <button type="button" class="bigbtn ghost" id="otpResendBtn" onclick="sendOtp(true)" disabled>Resend Code</button>
+   <button type="button" class="bigbtn gold" id="otpSendBtn" onclick="sendOtp()">Send Email Code</button>
+   <button type="button" class="bigbtn" id="otpVerifyBtn" onclick="verifyOtp()">Verify Email Code</button>
+   <button type="button" class="bigbtn ghost" id="otpResendBtn" onclick="sendOtp(true)" disabled>Resend Email Code</button>
+  </div>
+  <h3 style="margin:22px 0 6px">💬 WhatsApp OTP</h3>
+  ${phoneField("waOtpPhone","WhatsApp number (with country code)")}
+  <div class="field"><label>6-digit WhatsApp code</label><input id="waOtpCode" class="otp-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="------" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"></div>
+  <p class="muted otp-status" id="waOtpMsg" role="status">${whatsAppOtpConfigured()?(waOtpSent?"Code sent on WhatsApp. Enter the 6-digit code.":""):"WhatsApp OTP activating soon - needs WhatsApp Business API provider. Please use Email OTP above for now."}</p>
+  <p class="muted" id="waOtpTimer" role="status"></p>
+  <div class="otp-actions">
+   <button type="button" class="bigbtn gold" id="waOtpSendBtn" onclick="sendWhatsAppOtp()">Send WhatsApp Code</button>
+   <button type="button" class="bigbtn" id="waOtpVerifyBtn" onclick="verifyWhatsAppOtp()">Verify WhatsApp Code</button>
+   <button type="button" class="bigbtn ghost" id="waOtpResendBtn" onclick="sendWhatsAppOtp(true)" disabled>Resend WhatsApp Code</button>
   </div>`;
  }else{
   body=`<div class="tabs"><button class="${tab==="login"?"active":""}" onclick="openLogin('login','password')">Log In</button>
@@ -730,7 +774,7 @@ function openLogin(tab="login",method="password"){
   <button class="${method==="google"?"active":""}" onclick="openLogin('${tab}','google')">Google</button>
  </div>
  ${body}`);
- if(method==="otp")updateOtpTimer();
+ if(method==="otp"){updateOtpTimer();updateWaOtpTimer();if(waOtpPhone)setPhoneField("waOtpPhone",waOtpPhone)}
 }
 async function supabaseAuth(path,payload){
  const base=SUPABASE.url.replace(/\/+$/,"");
@@ -747,7 +791,7 @@ async function sendOtp(isResend=false){
  const input=$("#otpIdentifier"),identifier=(input?input.value:"").trim();
  if(!otpConfigured()){otpStatus("OTP activating soon - use Google or password for now","#b3261e");toast("OTP activating soon - use Google or password for now");return false}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)){
-  otpStatus("Please enter a valid email address. Mobile OTP needs an SMS gateway, so email OTP is available first.","#b3261e");
+  otpStatus("Please enter a valid email address for Email OTP, or use WhatsApp OTP below.","#b3261e");
   if(input)input.focus();
   return false;
  }
@@ -791,6 +835,72 @@ async function verifyOtp(){
   otpStatus(err.message||"That code could not be verified. Please check it and try again.","#b3261e");
   if(btn)btn.disabled=false;
  }
+ return false;
+}
+
+function whatsAppOtpConfigured(){return !!(WHATSAPP_OTP.enabled&&WHATSAPP_OTP.endpoint)}
+function waOtpStatus(msg,color){const el=$("#waOtpMsg");if(el){el.textContent=msg||"";el.style.color=color||""}}
+function waOtpSecondsLeft(){return Math.max(0,Math.ceil((waOtpResendUntil-Date.now())/1000))}
+function updateWaOtpTimer(){
+ const left=waOtpSecondsLeft(),resend=$("#waOtpResendBtn"),send=$("#waOtpSendBtn"),timer=$("#waOtpTimer");
+ if(!resend&&!send&&!timer){if(waOtpTimer){clearInterval(waOtpTimer);waOtpTimer=null}return}
+ if(timer)timer.textContent=left>0?`You can resend the WhatsApp code in ${left} second${left===1?"":"s"}.`:(waOtpSent?"You can resend the WhatsApp code now.":"");
+ if(resend){resend.disabled=!waOtpSent||left>0;resend.textContent=left>0?`Resend WhatsApp Code (${left}s)`:"Resend WhatsApp Code"}
+ if(send)send.disabled=left>0;
+ if(left>0&&!waOtpTimer)waOtpTimer=setInterval(updateWaOtpTimer,500);
+ if(left<=0&&waOtpTimer){clearInterval(waOtpTimer);waOtpTimer=null}
+}
+function startWaOtpTimer(){waOtpResendUntil=Date.now()+60000;if(waOtpTimer)clearInterval(waOtpTimer);updateWaOtpTimer();waOtpTimer=setInterval(updateWaOtpTimer,500)}
+async function whatsAppOtpRequest(payload){
+ const res=await fetch(WHATSAPP_OTP.endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ let data={};try{data=await res.json()}catch(e){}
+ if(!res.ok||data.ok===false)throw new Error(data.message||data.error||"WhatsApp OTP request failed. Please try again.");
+ return data;
+}
+async function sendWhatsAppOtp(isResend=false){
+ const phone=phoneVal("waOtpPhone");
+ if(!validWhatsApp(phone)){waOtpStatus("Please enter a valid WhatsApp number with country code.","#b3261e");const el=$("#waOtpPhone");if(el)el.focus();return false}
+ if(!whatsAppOtpConfigured()){
+  const msg="WhatsApp OTP activating soon - needs WhatsApp Business API provider. Please use Email OTP above for now.";
+  waOtpStatus(msg,"#b3261e");toast(msg);return false;
+ }
+ if(waOtpSecondsLeft()>0){updateWaOtpTimer();return false}
+ const send=$("#waOtpSendBtn"),resend=$("#waOtpResendBtn");
+ if(send)send.disabled=true;if(resend)resend.disabled=true;
+ waOtpStatus(isResend?"Resending WhatsApp code…":"Sending WhatsApp code…");
+ try{
+  await whatsAppOtpRequest({action:"send",channel:"whatsapp",phone});
+  waOtpPhone=phone;waOtpSent=true;
+  waOtpStatus("Code sent on WhatsApp. Enter the 6-digit code.","#146c43");
+  const code=$("#waOtpCode");if(code)code.focus();
+  startWaOtpTimer();
+ }catch(err){waOtpStatus(err.message||"Could not send the WhatsApp code. Please try again.","#b3261e");updateWaOtpTimer()}
+ return false;
+}
+async function verifyWhatsAppOtp(){
+ const phone=phoneVal("waOtpPhone");
+ const token=(($("#waOtpCode")||{}).value||"").trim();
+ if(!whatsAppOtpConfigured()){
+  const msg="WhatsApp OTP activating soon - needs WhatsApp Business API provider. Please use Email OTP above for now.";
+  waOtpStatus(msg,"#b3261e");toast(msg);return false;
+ }
+ if(!waOtpSent||phone!==waOtpPhone){waOtpStatus("Please tap Send WhatsApp Code first, then enter the code sent to your WhatsApp.","#b3261e");return false}
+ if(!/^\d{6}$/.test(token)){waOtpStatus("Please enter the 6-digit code from WhatsApp.","#b3261e");const c=$("#waOtpCode");if(c)c.focus();return false}
+ const btn=$("#waOtpVerifyBtn");if(btn)btn.disabled=true;
+ waOtpStatus("Verifying WhatsApp code…");
+ try{
+  const data=await whatsAppOtpRequest({action:"verify",channel:"whatsapp",phone,code:token});
+  const u=data.user||{};
+  if(!u.email)throw new Error("WhatsApp verification succeeded but the backend did not return your account email. Please use Email OTP.");
+  const email=String(u.email).toLowerCase();
+  const accounts=load("lv_accounts",{});
+  if(!accounts[email]){accounts[email]={name:u.name||email.split("@")[0],phone:u.phone||phone,whatsappOtp:true};save("lv_accounts",accounts)}
+  user={name:u.name||accounts[email].name||email.split("@")[0],email,phone:u.phone||phone,whatsappOtp:true};
+  save("lv_user",user);
+  waOtpSent=false;waOtpResendUntil=0;if(waOtpTimer){clearInterval(waOtpTimer);waOtpTimer=null}
+  closeAll();renderHeader();renderCats();
+  toast(isOwner()?"Welcome, Owner! Owner Panel is in the top bar.":"Welcome, "+user.name+"! You are logged in.");
+ }catch(err){waOtpStatus(err.message||"That WhatsApp code could not be verified. Please check it and try again.","#b3261e");if(btn)btn.disabled=false}
  return false;
 }
 function doAuth(e,tab){e.preventDefault();
@@ -857,7 +967,8 @@ function openSeller(){
  <section class="wiz-pane" data-pane="2">
   <h3>Step 2: Provide your mobile number, email address, and other details.</h3>
   <p class="muted">We use these details to contact you about your shop and verification.</p>
-  ${phoneField("shopPhone","Mobile number * (any country)")}
+  ${phoneField("shopPhone","WhatsApp number * (with country code)")}
+  <p class="muted">Orders for your shop will be sent directly to this WhatsApp number. Please enter the number you use on WhatsApp.</p>
   <div class="form-grid">
    <div class="field"><label>Email address *</label><input id="shopEmail" type="email" required value="${esc(user.email)}" autocomplete="email"></div>
    <div class="field"><label>Your full name *</label><input id="shopOwnerName" required value="${esc(user.name||"")}" placeholder="Full name" autocomplete="name"></div>
@@ -905,7 +1016,7 @@ function validateSellerStep(step){
   if(!$("#shopCountry").value)return sellerFail("shopCountry","Please choose your country.");
   if(!$("#shopCity").value.trim())return sellerFail("shopCity","Please enter your city.");
  }else if(step===2){
-  if($("#shopPhone").value.replace(/\D/g,"").length<7)return sellerFail("shopPhone","Please enter a valid mobile number.");
+  if(!validWhatsApp(phoneVal("shopPhone")))return sellerFail("shopPhone","Please enter a valid WhatsApp number with country code.");
   const email=$("#shopEmail");
   if(!email.value.trim()||!email.checkValidity())return sellerFail("shopEmail","Please enter a valid email address.");
   if(!$("#shopOwnerName").value.trim())return sellerFail("shopOwnerName","Please enter your full name.");
@@ -926,7 +1037,7 @@ function renderSellerSummary(){
   ["Category",$("#shopCat").value],
   ["Country / City",$("#shopCountry").value+" / "+$("#shopCity").value.trim()],
   ["Full name",$("#shopOwnerName").value.trim()],
-  ["Mobile number",phoneVal("shopPhone")],
+  ["WhatsApp number",phoneVal("shopPhone")],
   ["Email address",$("#shopEmail").value.trim()],
   ["CNIC / Government ID",$("#shopId").value.trim()],
   ["Address",$("#shopAddress").value.trim()||"—"],
@@ -962,7 +1073,7 @@ function doSeller(e){e.preventDefault();
  if(sellers.some(x=>norm(x.name)===norm($("#shopName").value.trim()))){toast("This shop name is already taken. Please choose another.");goSellerStep(1);return false}
  const _spam=spamCheck($("#shopName").value);if(!_spam.ok){toast("Shop name cannot contain "+_spam.flags.join(", ")+".");goSellerStep(1);return false}
  const shop={name:$("#shopName").value.trim(),cat:$("#shopCat").value,country:$("#shopCountry").value,city:$("#shopCity").value.trim(),
-  phone:phoneVal("shopPhone"),email:$("#shopEmail").value.trim().toLowerCase(),accountEmail:user.email,
+  phone:phoneVal("shopPhone"),whatsapp:phoneVal("shopPhone"),email:$("#shopEmail").value.trim().toLowerCase(),accountEmail:user.email,
   ownerName:$("#shopOwnerName").value.trim(),address:$("#shopAddress").value.trim(),
   joined:new Date().toISOString().slice(0,10),idNumber:$("#shopId").value.trim(),
   doc:pendingDoc,docName:pendingDocName,docType:$("#shopDocType").value,verification:"Verification pending",
@@ -984,8 +1095,11 @@ function openCheckout(){
  if(!items.length){toast("Your basket is empty.");return}
  if(!user){toast("Please login to order.");closeAll();openLogin();return}
  const total=items.reduce((s,i)=>s+i.qty*i.price,0);
+ const groups=groupBasketBySeller(items);
  pendingShot="";
  modal(`<h2>Checkout</h2><p class="muted">${items.length} item(s) · Total <b>${money(total)}</b>. Pay by Card, QR Code, or Bank Transfer below. For QR / bank, upload your payment screenshot with your order.</p>
+ <div class="summary" aria-label="Order by seller">${groups.map(g=>`<div><span><b>${esc(g.shop)}</b><br>${g.items.map(i=>esc(i.name)+" x "+i.qty).join("<br>")}<br><small>${g.whatsapp?"Order WhatsApp will go directly to this seller.":"⚠ Seller WhatsApp number missing — this seller cannot receive the order yet."}</small></span><b>${money(g.subtotal)}</b></div>`).join("")}</div>
+ <p class="muted">${groups.length>1?"Your basket has items from "+groups.length+" sellers. After placing the order, send each seller their own WhatsApp order below.":"Your order WhatsApp will go directly to the seller."}</p>
  <p class="delivery">${deliveryEstimate()}</p><div class="paybox"><h3>Pay ${money(total)}</h3><p class="muted">Choose how to pay. Order is confirmed after payment verification.</p>
  ${paymentChoices("checkoutPay",total,"LV-ORDER-"+Date.now().toString().slice(-8))}
  </div>
@@ -994,21 +1108,24 @@ function openCheckout(){
  ${phoneField("coPhone","Phone number (any country)")}
  <div class="field"><label>Delivery address</label><textarea id="coAddr" required rows="3" placeholder="House, street, city, country">${esc(profile.address||"")}</textarea></div>
  <div class="field"><label>Payment screenshot (compulsory)</label><input id="payShot" type="file" accept="image/*" required onchange="handleShot(this)"><div class="thumbs" id="shotThumb"></div></div>
- <button type="submit" class="bigbtn gold">Place Order on WhatsApp</button></form>`);
+ <button type="submit" class="bigbtn gold">Place Order &amp; Send to Seller on WhatsApp</button></form>`);
  if(profile.phone)$("#coPhone").value=profile.phone.replace(/^\+\d+/,"");
 }
 function placeOrder(e){e.preventDefault();
  if(!pendingShot){toast("Please upload your payment screenshot.");return false}
  const items=basketItems(),total=items.reduce((s,i)=>s+i.qty*i.price,0);
- const _now=new Date(),_estA=new Date(_now.getTime()+2*864e5).toISOString().slice(0,10),_estB=new Date(_now.getTime()+5*864e5).toISOString().slice(0,10);const order={id:"LV"+Date.now().toString().slice(-8),date:_now.toISOString().slice(0,10),createdAt:_now.toISOString(),accountEmail:user.email,deliveryEstimate:{from:_estA,to:_estB},timeline:[{status:"New",at:_now.toISOString()}],customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop})),total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
+ const groups=groupBasketBySeller(items);
+ const missing=groups.filter(g=>!g.whatsapp);
+ if(missing.length){toast("Seller WhatsApp number missing for: "+missing.map(g=>g.shop).join(", ")+". This order cannot be sent to that seller yet.");return false}
+ const _now=new Date(),_estA=new Date(_now.getTime()+2*864e5).toISOString().slice(0,10),_estB=new Date(_now.getTime()+5*864e5).toISOString().slice(0,10);const order={id:"LV"+Date.now().toString().slice(-8),date:_now.toISOString().slice(0,10),createdAt:_now.toISOString(),accountEmail:user.email,deliveryEstimate:{from:_estA,to:_estB},timeline:[{status:"New",at:_now.toISOString()}],customer:$("#coName").value.trim(),phone:phoneVal("coPhone"),address:$("#coAddr").value.trim(),email:user.email,items:items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop})),sellerGroups:groups.map(g=>({shop:g.shop,whatsapp:g.whatsapp,subtotal:g.subtotal,items:g.items.map(i=>({name:i.name,qty:i.qty,price:i.price,shop:i.shop}))})),total,status:"New",paymentStatus:"Payment screenshot received - verification pending",paymentScreenshot:pendingShot};
  const _sp=spamCheck(order.address+" "+order.customer);if(!_sp.ok&&_sp.flags.includes("scam phrase")){toast("Please check your details and try again.");return false}
  orders.unshift(order);try{save("lv_orders",orders)}catch(err){orders.shift();toast("Screenshot too large to save. Please upload a smaller screenshot.");return false}
  profile={name:order.customer,phone:order.phone,address:order.address};save("lv_profile",profile);user.phone=order.phone;save("lv_user",user);
- const lines=items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
- const text=`Assalam o Alaikum! New Label via order ${order.id}\n${lines}\nTotal: ${money(total)}\nPayment screenshot attached/shared for verification.\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
- basket={};save("lv_basket",basket);renderHeader();closeAll();
- toast("Order placed! Opening WhatsApp to confirm.");
- window.open("https://wa.me/923396401020?text="+encodeURIComponent(text),"_blank");
+ basket={};save("lv_basket",basket);renderHeader();renderBasket();
+ toast("Order placed! Now send it to the seller on WhatsApp.");
+ modal(`<h2>Order placed ✓</h2><p class="muted">Order <b>${order.id}</b> · Total <b>${money(total)}</b>. Send your order directly to ${groups.length>1?"each seller":"the seller"} on WhatsApp, and attach your payment screenshot in the chat for verification.</p>
+ ${groups.map(g=>`<div class="paybox"><h3>${esc(g.shop)} — ${money(g.subtotal)}</h3><p class="muted">${g.items.map(i=>esc(i.name)+" x "+i.qty+" = "+money(i.price*i.qty)).join("<br>")}</p><a class="bigbtn gold" style="display:block;text-align:center;text-decoration:none" href="${sellerWhatsAppLink(order,g)}" target="_blank" rel="noopener">💬 Send Order to ${esc(g.shop)} on WhatsApp</a></div>`).join("")}
+ <button type="button" class="bigbtn ghost" onclick="closeAll()">Done</button>`);
  return false;
 }
 
@@ -1072,14 +1189,15 @@ function openSellerCenter(tab="dashboard"){
   <div class="field"><label>Shop name</label><input id="siName" value="${esc(shop.name)}" required></div>
   <div class="field"><label>Category</label><select id="siCat"><option>Everything / Multiple Categories</option>${DEPTS.map(([n])=>`<option ${shop.cat===n?"selected":""}>${n}</option>`).join("")}</select></div>
   <div class="field"><label>City</label><input id="siCity" value="${esc(shop.city)}" required></div>
-  ${phoneField("siPhone","Phone number (any country)")}
+  ${phoneField("siPhone","WhatsApp number * (with country code)")}
+  <p class="muted">Customer orders for your shop go directly to this WhatsApp number.</p>
   <button class="bigbtn gold">Save Shop Info</button></form>`;
  }
  document.getElementById("dashRoot").innerHTML=`<div class="dashview"><div class="dash-top"><div><b>Label <span class="gold">via</span></b> · Seller Dashboard<br><small>${esc(shop.name)} — Shop Manager</small></div>
  <div><button class="hbtn gold" onclick="closeDash()">← Back to Store</button></div></div>
  <div class="dash-wrap"><aside class="dash-side">${sellerTabs(tab)}</aside><main class="dash-main">${body}</main></div></div>`;
  document.body.style.overflow="hidden";window.scrollTo(0,0);
- if(tab==="info"&&shop.phone){const el=$("#siPhone");if(el&&!el.value)el.value=shop.phone.replace(/^\+\d{1,3}/,"")}
+ if(tab==="info")setPhoneField("siPhone",shop.whatsapp||shop.phone||"")
 }
 function savePayoutInfo(e){e.preventDefault();const shop=myShop();shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();save("lv_sellers",sellers);toast("Payment settings saved.");return false}
 
@@ -1093,7 +1211,8 @@ function addListing(e,shopName){e.preventDefault();
  renderCats();render();toast("Product added to your shop!");openSellerCenter("listings");return false;
 }
 function saveShopInfo(e){e.preventDefault();const shop=myShop();const old=shop.name;
- shop.name=$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.phone=phoneVal("siPhone");
+ if(!validWhatsApp(phoneVal("siPhone"))){toast("Please enter a valid WhatsApp number with country code.");$("#siPhone").focus();return false}
+ shop.name=$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.phone=phoneVal("siPhone");shop.whatsapp=phoneVal("siPhone");
  custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});orders.forEach(o=>o.items.forEach(i=>{if(i.shop===old)i.shop=shop.name}));save("lv_orders",orders);save("lv_products",custom);
  save("lv_sellers",sellers);renderCats();render();toast("Shop info saved.");openSellerCenter("info");return false;
 }
@@ -1139,9 +1258,9 @@ function openOwner(tab="stats"){
   ${["New","Confirmed","Dispatched","Delivered","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table>`
   :`<p class="muted">No orders yet. When a customer orders, it will appear here.</p>`;
  }else{
-  body=`<table><tr><th>Shop</th><th>Category</th><th>City / Country</th><th>Phone</th><th>Email</th><th>Verification</th><th>Joined</th></tr>
+  body=`<table><tr><th>Shop</th><th>Category</th><th>City / Country</th><th>WhatsApp</th><th>Email</th><th>Verification</th><th>Joined</th></tr>
   <tr><td><b>Label via</b> (owner shop)</td><td>Beauty &amp; Personal Care</td><td>Lahore, Pakistan</td><td>+923396401020</td><td>${OWNER_EMAIL}</td><td>Owner</td><td>—</td></tr>
-  ${sellers.map(s=>`<tr><td>${esc(s.name)}${s.ownerName?`<br><small>${esc(s.ownerName)}</small>`:""}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.phone)}</td><td>${esc(s.email)}</td><td>${esc(s.verification||"Verification pending")}${s.idNumber?`<br><small>ID: ${esc(s.idNumber)}</small>`:""}${s.doc?(/^data:application\/pdf/i.test(s.doc)||/\.pdf$/i.test(s.docName||"")?`<br><a href="${s.doc}" target="_blank" rel="noopener">📄 ${esc(s.docName||"Document PDF")}</a>`:`<br><img src="${s.doc}" alt="Seller verification document" style="width:80px;height:80px;object-fit:cover;border-radius:10px">${s.docName?`<br><small>${esc(s.docName)}</small>`:""}`):""}${s.registrationPaymentStatus?`<br><small>${esc(s.registrationPaymentStatus)}</small>`:""}${s.registrationPaymentScreenshot?`<br><img src="${s.registrationPaymentScreenshot}" alt="Seller registration payment screenshot" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
+  ${sellers.map(s=>`<tr><td>${esc(s.name)}${s.ownerName?`<br><small>${esc(s.ownerName)}</small>`:""}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.whatsapp||s.phone||"")}</td><td>${esc(s.email)}</td><td>${esc(s.verification||"Verification pending")}${s.idNumber?`<br><small>ID: ${esc(s.idNumber)}</small>`:""}${s.doc?(/^data:application\/pdf/i.test(s.doc)||/\.pdf$/i.test(s.docName||"")?`<br><a href="${s.doc}" target="_blank" rel="noopener">📄 ${esc(s.docName||"Document PDF")}</a>`:`<br><img src="${s.doc}" alt="Seller verification document" style="width:80px;height:80px;object-fit:cover;border-radius:10px">${s.docName?`<br><small>${esc(s.docName)}</small>`:""}`):""}${s.registrationPaymentStatus?`<br><small>${esc(s.registrationPaymentStatus)}</small>`:""}${s.registrationPaymentScreenshot?`<br><img src="${s.registrationPaymentScreenshot}" alt="Seller registration payment screenshot" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
   ${sellers.length?"":`<p class="muted" style="margin-top:12px">No other sellers have registered on this device yet.</p>`}`;
  }
  modal(`<h2>Owner Panel</h2><p class="muted">Manage your whole marketplace — only you can see this.</p>${ownerTabs(tab)}${body}`,true);
