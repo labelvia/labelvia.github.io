@@ -223,12 +223,64 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
 .confirmrow input{width:20px;height:20px;flex:none;margin-top:1px}
 @media(max-width:640px){.wiz-step{font-size:10px}.wiz-step .dot{width:32px;height:32px}.wiz-step:before{top:15px}.summary div{flex-direction:column;gap:2px}.summary b{text-align:left}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Etsy-style layout, Label via branding (original code) */
+body{background:#fff;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.topbar{background:#eaf5ec;color:#04402f;border-bottom:1px solid #d8e8dc;font-weight:600}
+header{background:#fff;border-bottom:1px solid #e1e3df}
+.hwrap{max-width:1400px;padding:14px 24px 8px;gap:18px}
+.logo .mark{display:none}.logo b{font-size:34px;color:#065f46;letter-spacing:-.5px}.logo small{display:none}
+.searchbox input{border:2px solid #222;border-radius:999px;padding:12px 54px 12px 20px;background:#fff;font-size:16px}
+.searchbox input:focus{border-color:#065f46;box-shadow:none}
+.searchbox:after{content:"⌕";position:absolute;right:5px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#065f46;color:#fff;display:grid;place-items:center;font-size:22px;pointer-events:none}
+.hbtn{color:#222;font-size:14px}.hbtn:hover{background:#f0f0f0}.hbtn.gold{background:#fff;border:2px solid #222;color:#222}
+.iconbtn{color:#222;width:44px;height:44px;border-radius:50%}.iconbtn:hover{background:#f0f0f0}
+.catnav{max-width:1400px;justify-content:space-between;padding:2px 24px 0}
+.catnav button{color:#222;font-weight:500;font-size:14px;border-radius:0;padding:10px 6px;border-bottom:3px solid transparent}
+.catnav button.active,.catnav button:hover{background:none;border-bottom-color:#065f46;color:#065f46}
+.hero{max-width:1400px;margin:0 auto;padding:0}
+.hero-in{background:linear-gradient(90deg,#eaf5ec 55%,#fdf6d8);border:0;border-radius:0;padding:36px 24px 28px;grid-template-columns:1fr;text-align:center}
+.hero h1{font-size:clamp(28px,4vw,42px);font-weight:500;color:#222}.hero h1 em{border:0;color:#065f46}
+.hero p{margin:10px auto 16px;color:#444}
+.hero-chips{grid-template-columns:repeat(4,1fr);max-width:900px;margin:auto;width:100%}
+.chip{box-shadow:none;border:1px solid #e1e3df}
+.section,.layout{max-width:1400px;padding-left:24px;padding-right:24px}
+.section h2,.shophead h2{font-family:inherit;font-weight:600;color:#222}
+.circles{justify-content:flex-start;gap:26px}
+.circle{width:110px}.circle .ring{width:100px;height:100px;background:#f7f7f5;border:1px solid #e1e3df;font-size:36px}
+.circle:hover .ring,.circle.active .ring{border-color:#065f46;transform:scale(1.04)}
+.circle span{font-weight:500;color:#222}
+.layout{grid-template-columns:240px 1fr;gap:32px}
+.filters{border:0;border-radius:0;padding:4px 0;top:150px}
+.filters h3{font-size:18px}.filters h4{text-transform:none;letter-spacing:0;color:#222;font-size:15px}
+.sortsel{border:1px solid #222;border-radius:999px;font-weight:600}
+.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 16px}
+.card{border:0;border-radius:8px;overflow:visible;animation:none}
+.card:hover{transform:none}.card img.main{height:210px;border-radius:8px}
+.card .body{padding:8px 2px}.shopname{text-transform:none;letter-spacing:0;color:#595959;font-weight:500;font-size:13px}
+.card h3{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stars{color:#222}.price{color:#222;font-size:18px}
+.add{background:#fff;color:#222;border:2px solid #222}.add:hover{background:#222;color:#fff;opacity:1}.add.added{background:#065f46;border-color:#065f46;color:#fff}
+.heart{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.shopcard{border:1px solid #e1e3df;border-radius:12px}
+footer{background:#2f466c;color:#fff}footer h4{color:#fff;font-size:17px}footer button{color:#fff;text-decoration:underline}
+.fwrap{max-width:1400px}.fbot{background:#232347;border:0}
+.cta,.bigbtn{background:#222}.cta:hover{background:#065f46}
+.bigbtn.gold{background:#065f46;color:#fff}
+.tabs button.active{background:#222}
+.dashview{background:#f7f7f5}.dash-top{background:#fff;color:#222;border-bottom:1px solid #e1e3df}
+.dash-top .gold{color:#065f46}.dash-side,.dash-main{border:1px solid #e1e3df;border-radius:12px}
+.dash-side button.active,.dash-side button:hover{background:#eaf5ec;color:#065f46}
+.detail img.big{border-radius:12px}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;max-width:1400px;margin:10px auto;padding:24px}
+.trust div{background:#eaf5ec;border-radius:12px;padding:20px}.trust b{display:block;margin-bottom:6px}
+@media(max-width:640px){.hwrap{padding:10px 12px 6px}.logo b{font-size:26px}.catnav{padding:0 12px;justify-content:flex-start}.hero-in{padding:24px 14px}.hero-chips{grid-template-columns:repeat(2,1fr)}.section,.layout{padding-left:12px;padding-right:12px}.grid{gap:16px 10px}.card img.main{height:140px}.circle{width:88px}.circle .ring{width:80px;height:80px}}
 </style></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything, sellers from anywhere.</div>
 <header>
  <div class="hwrap">
   <a class="logo" href="#" onclick="goHome(event)"><span class="mark">L</span><span><b>Label via</b><small>EVERYTHING MARKETPLACE</small></span></a>
-  <div class="searchbox"><input id="searchInput" type="search" placeholder="Search products, shops and categories..." autocomplete="off" aria-label="Search">
+  <div class="searchbox"><input id="searchInput" type="search" placeholder="Search for anything" autocomplete="off" aria-label="Search">
    <div class="suggest" id="suggest"></div></div>
   <span id="headerActions" style="display:flex;align-items:center;gap:2px"></span>
   <button class="iconbtn" onclick="showFavourites()" title="Favourites" aria-label="Favourites">♡<span class="badge" id="favBadge" style="display:none">0</span></button>
@@ -266,6 +318,7 @@ html,body{overflow-x:hidden;max-width:100%}body{position:relative;width:100%}img
 </div>
 <section class="section"><h2>Shops on Label via</h2><p class="sub">Friendly sellers from anywhere can open a shop and sell anything.</p>
 <div class="shops" id="shops"></div></section>
+<section class="trust"><div><b>✓ Verified sellers</b>Cheque or bank statement required to open a shop.</div><div><b>🔒 First Pay, Then Order</b>Pay by card, QR or bank — then your order is confirmed.</div><div><b>🌍 Sellers from anywhere</b>Anyone, anywhere can open a shop and sell anything.</div></section>
 <footer><div class="fwrap">
  <div><h4>Label via</h4><p style="font-size:14px;line-height:1.6">One simple, friendly marketplace for everything. Sellers from anywhere, products for everyone.</p></div>
  <div><h4>Departments</h4><div id="footCats"></div></div>
