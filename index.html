@@ -139,6 +139,128 @@ html[data-view="checkout"] .hero,html[data-view="checkout"] #catCircles,html[dat
 @media(max-width:640px){.searchbox:focus-within{flex-grow:1}.searchbox input{padding-right:88px!important}.search-go{padding:8px 13px}.trend-grid{grid-template-columns:repeat(2,1fr)}.viewtabs{padding:2px 10px 10px}.viewtabs button{padding:7px 14px;font-size:13px}.sheet{transform-origin:50% 100%}}
 @media(prefers-reduced-motion:reduce){.hero-chips .chip,.logo .mark,.badge-hot,.hero-in::before,.searchbox:focus-within input{animation:none!important}.sheet,.toast.show,.suggest.open,.suggest>button,.trend-chips button,.trend-card,.profile-menu,.dashview,.view-enter,.drawer.open .bitem,.sheet .detail>*,.sheet .detail img.big{animation:none!important}.drawer,.searchbox,.card,.cta,.bigbtn,.add{transition:none!important}::view-transition-old(root),::view-transition-new(root){animation:none!important}}
 
+
+/* ===== lv-round-mobile: rounded whole page + entry round categories + mobile-first ===== */
+html,body{overflow-x:clip;max-width:100%}
+img,video{max-width:100%}
+.hero{padding:14px 16px 4px}
+.hero-in{border-radius:32px;border:1px solid var(--line);overflow:hidden}
+.chip{border-radius:22px;overflow:hidden}.chip img{border-radius:16px}
+.card{border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+.card .imgwrap{border-radius:0}.card img.main{border-radius:0}
+.filters{border:1px solid var(--line);border-radius:26px;padding:18px;background:#fff}
+.shop-card,.shop-banner,.trend-card,.cardnote{border-radius:24px}
+.suggest{border-radius:24px}
+.sheet{border-radius:30px}
+.drawer{border-radius:30px 0 0 30px}
+.profile-menu{border-radius:22px}
+input,select,textarea{border-radius:16px}
+.cta,.bigbtn,.add,.smallbtn,.googlebtn,.orbit-shop{border-radius:999px}
+.orbit-sec{margin:14px 16px 6px;border-radius:34px}
+.orbit-card{border-radius:26px}
+footer{margin:44px 12px 12px;border-radius:34px;overflow:hidden}
+.flogo-box{border-radius:28px}
+.facc-head{border-radius:16px}
+.section h2{letter-spacing:-.3px}
+/* Entry: round categories first and prominent (all 10 visible, no hunting) */
+#catCircles{padding-top:22px;text-align:center}
+#catCircles .sub{font-size:15px}
+#catCircles .circles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 12px;overflow:visible;padding:22px 6px 12px;max-width:980px;margin:auto}
+#catCircles .circle{width:auto;min-width:0;padding:6px 2px;border-radius:26px}
+#catCircles .circle .ring{width:104px;height:104px;max-width:100%;aspect-ratio:1;font-size:42px;background:linear-gradient(145deg,#e9f5ec,#fdf3cf);border:3px solid #fff;box-shadow:0 14px 30px rgba(6,95,70,.14)}
+#catCircles .circle span{font-size:13.5px;line-height:1.25;overflow-wrap:anywhere}
+#catCircles .circle:active .ring{transform:scale(.94)}
+/* Category full page */
+.cat-banner{max-width:1400px;margin:14px 16px 2px;padding:28px;border-radius:34px;color:#fff;background:linear-gradient(120deg,#04402f,#065f46 55%,#0a7a57);box-shadow:0 22px 45px rgba(4,64,47,.25);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cat-banner[hidden]{display:none!important}
+.cat-banner .cb-ico{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:46px;background:rgba(255,255,255,.16);border:3px solid rgba(245,197,66,.8)}
+.cat-banner h2{font-size:clamp(28px,4vw,42px);line-height:1.1}
+.cat-banner p{opacity:.92;margin-top:6px}
+.cat-banner .cb-main{flex:1;min-width:min(320px,100%)}
+.cat-banner .cb-back{background:#fff;color:#04402f;font-weight:850;padding:11px 20px;border-radius:999px}
+.cb-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cb-chips button{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);padding:8px 15px;border-radius:999px;font-weight:700}
+.cb-chips button.on{background:var(--gold);color:#3a2c00;border-color:var(--gold)}
+/* On a category page the circles become a compact switcher strip */
+html[data-view="category"] #catCircles{padding:12px 12px 0;text-align:left}
+html[data-view="category"] #catCircles h2,html[data-view="category"] #catCircles .sub{display:none}
+html[data-view="category"] #catCircles .circles{display:flex;overflow-x:auto;gap:10px;padding:12px 2px 8px;max-width:none;scrollbar-width:none}
+html[data-view="category"] #catCircles .circles::-webkit-scrollbar{display:none}
+html[data-view="category"] #catCircles .circle{flex:none;width:76px}
+html[data-view="category"] #catCircles .circle .ring{width:58px;height:58px;font-size:26px}
+html[data-view="category"] #catCircles .circle span{font-size:11px}
+/* Tablet + phone (screenshot viewport included): compact, nothing squeezed */
+@media(max-width:1024px){
+  header{border-radius:0 0 26px 26px;box-shadow:0 10px 28px rgba(4,64,47,.10)}
+  .topbar{font-size:12px;padding:7px 10px}
+  .hwrap{flex-wrap:wrap;padding:10px 12px 6px;gap:8px}
+  .logo{gap:7px}.logo .mark{display:grid;width:38px;height:38px;font-size:21px}
+  .logo b{font-size:25px}.logo small{display:none}
+  #headerActions{margin-left:auto}
+  .hbtn{padding:8px 9px;font-size:13.5px}
+  .iconbtn{width:42px;height:42px;padding:6px;font-size:20px}
+  .searchbox{order:10;flex:1 1 100%;width:100%;min-width:0}
+  .searchbox input{padding:13px 96px 13px 44px!important;font-size:16px;border-radius:999px}
+  .search-go{padding:9px 16px}
+  .catnav{justify-content:flex-start;overflow-x:auto;padding:2px 10px 4px;gap:2px;-webkit-overflow-scrolling:touch}
+  .catnav button{flex:none;padding:8px 11px;font-size:13.5px;border-radius:999px;border-bottom:0}
+  .catnav button.active,.catnav button:hover{background:#e7f2e9}
+  /* app-style bottom tab bar */
+  .viewtabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:65;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px;background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:999px;box-shadow:0 18px 42px rgba(4,64,47,.24);overflow:visible}
+  .viewtabs button{padding:9px 4px;font-size:12.5px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body{padding-bottom:86px}
+  .hero{padding:10px 12px 2px}
+  .hero-in{padding:24px 18px;border-radius:30px;grid-template-columns:minmax(0,1fr);gap:18px;text-align:center}
+  .hero h1{font-size:clamp(30px,7vw,42px)}
+  .hero p{font-size:15px;margin:10px auto 14px}
+  .hero-chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px}
+  .chip img{height:104px}
+  #catCircles{padding:18px 12px 2px}
+  #catCircles h2{font-size:25px}
+  .section,.layout{padding-left:12px;padding-right:12px}
+  .layout{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:12px}
+  .filters{position:static;padding:16px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .card img.main{height:150px}
+  .orbit-sec{margin:12px;border-radius:30px;padding:22px 8px 24px}
+  .cat-banner{margin:12px;padding:22px 18px;border-radius:30px}
+  footer{margin:36px 10px 10px;border-radius:30px}
+  .fwrap{display:block!important;padding:26px 18px 8px}
+  .flogo-box{width:104px;height:104px;font-size:27px}
+  .facc{border-top:1px solid #ddd3bd}
+  .facc-head{cursor:pointer;font-size:18px;padding:17px 6px!important}
+  .facc-head .chev{display:block}
+  .facc-panel{display:none!important;padding:2px 6px 16px}
+  .facc.open .facc-panel{display:block!important}
+  .facc.open .facc-head{background:#ece5d3;border-radius:16px;padding-left:16px!important;padding-right:16px!important}
+  .facc-panel button,.facc-panel a.flink{font-size:16px;padding:10px 4px!important}
+  .fsocial{border-top:1px solid #ddd3bd;padding-top:18px}
+  .sheet{border-radius:28px}
+  .drawer{width:min(410px,100vw)}
+}
+@media(max-width:640px){
+  .logo b{font-size:23px}
+  #catCircles .circles{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 4px;padding:18px 0 8px}
+  #catCircles .circle{padding:4px 0}
+  #catCircles .circle .ring{width:min(62px,100%);height:auto;font-size:27px;box-shadow:0 10px 22px rgba(6,95,70,.14)}
+  #catCircles .circle span{font-size:10.5px;margin-top:6px}
+  .hero-chips .chip b{font-size:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{border-radius:20px}.card img.main{height:132px}.card .body{padding:10px}
+  .orbit-stage{height:286px}
+  .orbit-controls{gap:10px}.orbit-name{min-width:130px;font-size:16px}
+  .orbit-shop{padding:12px 20px}
+  .cat-banner .cb-ico{width:72px;height:72px;font-size:36px}
+  .cat-banner h2{font-size:28px}
+  .viewtabs button{font-size:11.5px;padding:9px 2px}
+  .trend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){
+  #catCircles .circle span{font-size:9.5px}
+  .hbtn{font-size:12.5px;padding:7px 6px}
+  .iconbtn{width:38px;height:38px}
+}
+
 </style><script>(function(){var h=location.hash||'',v='home';if(/^#\/shop\/?$/.test(h))v='shop';else if(/^#\/shop\//.test(h))v='shop';else if(/^#\/categories/.test(h))v='categories';else if(/^#\/category\//.test(h))v='category';else if(/^#\/product\//.test(h))v='product';else if(/^#\/basket/.test(h))v='basket';else if(/^#\/checkout/.test(h))v='checkout';else if(/^#\/search\//.test(h))v='search';else if(/^#\/favourites/.test(h))v='favourites';document.documentElement.dataset.view=v;})();</script></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything.</div>
 <header>
@@ -153,14 +275,14 @@ html[data-view="checkout"] .hero,html[data-view="checkout"] #catCircles,html[dat
 <nav class="catnav" id="catNav"></nav>
 <nav class="viewtabs" aria-label="Main views"><button type="button" data-viewtab="home" onclick="location.hash='#/home'">🏠 Home</button><button type="button" data-viewtab="shop" onclick="location.hash='#/shop'">🛍️ Shop</button><button type="button" data-viewtab="categories" onclick="location.hash='#/categories'">🧭 Categories</button><button type="button" data-viewtab="basket" onclick="openBasket()">🧺 Basket</button></nav>
 </header>
+<section class="section reveal" id="catCircles"><h2>What are you looking for?</h2><p class="sub">Tap a round category — its full page will open.</p>
+<div class="circles" id="circles"></div></section>
 <section class="hero reveal"><div class="hero-in">
 <div><h1>Everything you love, <em>one simple shop.</em></h1>
 <p>Discover products from friendly sellers — beauty, fashion, electronics, home and much more, all in one place.</p>
 <button class="cta" onclick="location.hash='#/shop'">Shop Now ↓</button></div>
 <div class="hero-chips" id="heroChips"></div>
 </div></section>
-<section class="section reveal" id="catCircles"><h2>Shop by category</h2><p class="sub">Tap a circle to explore. Drag or swipe to see more.</p>
-<div class="circles" id="circles"></div></section>
 
 <section class="orbit-sec reveal" id="catShowcase" aria-label="Rotating categories">
 <div class="orbit-bg" id="orbitBgA"></div><div class="orbit-bg" id="orbitBgB"></div><div class="orbit-shade" id="orbitShade"></div>
@@ -169,6 +291,7 @@ html[data-view="checkout"] .hero,html[data-view="checkout"] #catCircles,html[dat
 <div class="orbit-controls"><button class="orbit-arrow" id="orbitPrev" aria-label="Previous category">‹</button><div class="orbit-name" id="orbitName"></div><button class="orbit-arrow" id="orbitNext" aria-label="Next category">›</button><button class="orbit-shop" id="orbitShop">Shop this category</button></div>
 <div class="orbit-dots" id="orbitDots"></div>
 </section>
+<section id="catBanner" class="cat-banner" aria-label="Category page" hidden></section>
 <div class="layout reveal" id="shopSection">
 <aside class="filters">
 <h3>Filters</h3>
@@ -697,6 +820,38 @@ function applyRoute(initial){var v=viewOf(location.hash);if(!initial&&!reduced&&
 window.addEventListener("hashchange",function(){applyRoute(false)});
 if(!location.hash)history.replaceState(null,"","#/home");
 applyRoute(true);
+})();
+</script>
+
+<script>
+/* lv-round-mobile: category full-page banner + niche chips */
+(function(){
+  var banner=document.getElementById("catBanner");if(!banner)return;
+  var lastCat=null,activeSub="";
+  function countFor(c){try{return products().filter(function(p){return p.cat===c}).length}catch(e){return 0}}
+  function update(){
+    var view=document.documentElement.getAttribute("data-view");
+    if(view!=="category"||!activeCat){banner.hidden=true;return}
+    if(lastCat!==activeCat){lastCat=activeCat;activeSub="";if(searchTerm){searchTerm="";var si=document.getElementById("searchInput");if(si)si.value="";render()}}
+    var dept=DEPTS.find(function(d){return d[0]===activeCat})||[activeCat,"🛍️"];
+    var subs=(typeof CATS!=="undefined"&&CATS[activeCat])||[];
+    var n=countFor(activeCat);
+    banner.innerHTML='<div class="cb-ico" aria-hidden="true">'+dept[1]+'</div>'
+      +'<div class="cb-main"><h2>'+esc(activeCat)+'</h2>'
+      +'<p>'+(n?n+" product"+(n===1?"":"s")+" ready to order":"New products coming soon — sellers can list here")+'</p>'
+      +'<div class="cb-chips"><button type="button" data-sub="" class="'+(!activeSub?"on":"")+'">All</button>'
+      +subs.map(function(x){return '<button type="button" data-sub="'+esc(x)+'" class="'+(activeSub===x?"on":"")+'">'+esc(x)+'</button>'}).join("")
+      +'</div></div>'
+      +'<button type="button" class="cb-back" onclick="location.hash=\'#/categories\'">← All categories</button>';
+    banner.hidden=false;
+    banner.querySelectorAll("[data-sub]").forEach(function(b){b.addEventListener("click",function(){
+      activeSub=b.getAttribute("data-sub");searchTerm=activeSub;render();update();
+      var g=document.getElementById("shopSection");if(g)g.scrollIntoView({behavior:"smooth",block:"start"});
+    })});
+  }
+  var _rc=renderCats;renderCats=function(){_rc();update()};
+  new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:["data-view"]});
+  update();
 })();
 </script>
 </body></html>
