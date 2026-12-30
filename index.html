@@ -700,7 +700,7 @@ function groupBasketBySeller(items){
 function sellerOrderText(order,group){
  const lines=group.items.map(i=>`• ${i.name} x ${i.qty} = ${money(i.price*i.qty)}`).join("\n");
  const fee=group.customerFee??CUSTOMER_SERVICE_FEE,comm=group.sellerCommission??sellerCommissionFor(group.shop);
- const del=group.delivery?`\nTCS delivery (${group.delivery.serviceLabel||group.delivery.service}, ${group.delivery.originCity} → ${order.deliveryCity||""}, ${group.delivery.kg} kg): ${money(group.delivery.amount)}\nLabel via service fee (customer): ${money(fee)}\nTotal incl. delivery & service fee: ${money(group.subtotal+group.delivery.amount+fee)}`:`\nLabel via service fee (customer): ${money(fee)}\nTotal: ${money(group.subtotal+fee)}`;
+ const del=group.delivery?`\nDelivery charges (${group.delivery.serviceLabel||group.delivery.service}, ${group.delivery.originCity} → ${order.deliveryCity||""}, ${group.delivery.kg} kg): ${money(group.delivery.amount)}\nService fee: ${money(fee)}\nTotal incl. delivery & service fee: ${money(group.subtotal+group.delivery.amount+fee)}`:`\nService fee: ${money(fee)}\nTotal: ${money(group.subtotal+fee)}`;
  const commLine=comm?`\nLabel via commission Rs 5 will be deducted from seller payout.`:"";
  return `Assalam o Alaikum! New Label via order ${order.id} for ${group.shop}\n${lines}\nItems total: ${money(group.subtotal)}${del}${commLine}\nPayment screenshot: customer has uploaded it on Label via and will attach/share it in this WhatsApp chat for verification.\nName: ${order.customer}\nPhone: ${order.phone}\nAddress: ${order.address}`;
 }
@@ -870,14 +870,6 @@ function modal(html,wide=false,cls=""){
  const sc=sheet.querySelector(".sheet-scroll");if(sc)sc.scrollTop=0;
  const foc=sheet.querySelector("input:not([type=file]):not([hidden]),select,textarea,button:not(.x)");if(foc&&window.innerWidth>640)setTimeout(()=>{try{foc.focus({preventScroll:true})}catch(e){}},60);
 }
-function updateProductTcs(id){
- const p=prod(id),out=document.getElementById("tcsRateOut");if(!p||!out)return;
- const city=document.getElementById("tcsCity").value,service=document.getElementById("tcsService").value;
- const qty=Number((document.getElementById("pq")||{}).textContent)||1;
- const pc=productParcel(p),kg=chargeableKg(pc.weightKg,pc.dimL,pc.dimW,pc.dimH)*qty;
- const r=tcsRate(pc.originCity,city,service,kg);
- out.textContent=`TCS delivery to ${city}: ${money(r.amount)} (${r.zoneLabel}, ${r.kg} kg chargeable)`;
-}
 function openProduct(id){
  const p=prod(id);if(!p)return;
  chargeAdClick(p);
@@ -891,13 +883,7 @@ function openProduct(id){
  <p class="stock">${(p.stock??100)>0?`In stock (${p.stock??100} available)`:"Out of stock"} ${stockBadge(p)}</p>
  ${p.variations?`<p class="muted">Variations: ${esc(p.variations)}</p>`:""}${p.materials?`<p class="muted">Materials: ${esc(p.materials)}</p>`:""}${p.sku?`<p class="muted">SKU: ${esc(p.sku)}</p>`:""}${p.tags?`<p class="muted">Tags: ${esc(p.tags)}</p>`:""}${p.personalisation?`<p class="muted">✏️ Personalisation available: ${esc(p.personalisationPrompt||"Tell the seller your details on WhatsApp after ordering.")}</p>`:""}${p.shipMethod||p.shipDays?`<p class="muted">Delivery: ${esc(p.shipMethod||"Standard delivery")}${p.shipCost?` · ${money(Number(p.shipCost))}`:""}${p.shipDays?` · ${esc(p.shipDays)}`:""}</p>`:""}
  <p class="delivery">${deliveryEstimate()}</p>
- <div class="paybox"><h3>🚚 TCS Delivery</h3>
- <p class="muted">Parcel: ${productParcel(p).weightKg} kg · ${productParcel(p).dimL}×${productParcel(p).dimW}×${productParcel(p).dimH} cm · chargeable ${chargeableKg(productParcel(p).weightKg,productParcel(p).dimL,productParcel(p).dimW,productParcel(p).dimH)} kg · ships from ${esc(productParcel(p).originCity)}</p>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
- <div class="field"><label>Delivery city</label><select id="tcsCity" onchange="updateProductTcs('${p.id}')">${cityOptions("Lahore")}</select></div>
- <div class="field"><label>TCS service</label><select id="tcsService" onchange="updateProductTcs('${p.id}')">${TCS_SERVICES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div></div>
- <p id="tcsRateOut" style="font-weight:700"></p><p class="muted">${tcsNote()}</p></div>
- <p class="muted">🔒 Payment is verified before dispatch.</p><p class="muted">Label via service fee: <b>Rs 5</b> per seller order, added at checkout.</p>
+ <p class="muted">🔒 Payment is verified before dispatch.</p>
  <div class="field" style="margin-top:16px"><label>Quantity</label>
  <span class="qty"><button onclick="let e=document.getElementById('pq');e.textContent=Math.max(1,+e.textContent-1)">−</button><span id="pq">1</span><button onclick="let e=document.getElementById('pq');e.textContent=Math.min(${p.stock??100},+e.textContent+1)">+</button></span></div>
  <button class="bigbtn gold" onclick="addBasket('${p.id}',null,+document.getElementById('pq').textContent);closeAll();openBasket()">Add to Basket</button>
@@ -908,7 +894,6 @@ function openProduct(id){
   <div class="body"><div class="shopname">${esc(r.shop)}</div><h3 onclick="openProduct('${r.id}')">${esc(r.name)}</h3>
   <div class="price"><small>PKR</small> ${Number(r.price).toLocaleString()}</div>
   <button class="add" onclick="addBasket('${r.id}',this)">Add to Basket</button></div></article>`).join("")}</div>`:""}`,true);
- updateProductTcs(id);
 }
 const G_ICON=`<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>`;
 let otpEmail="",otpSent=false,otpResendUntil=0,otpTimer=null;
@@ -1240,7 +1225,7 @@ function doSeller(e){e.preventDefault();
  toast("Shop opened! Welcome to Label via, "+shop.name+". Verification is pending.");
  openSellerCenter("listings");return false;
 }
-let checkoutCity="Lahore",checkoutService="cod";
+let checkoutCity=(profile&&profile.city)||"Lahore",checkoutService="cod";
 function checkoutTotals(){
  const items=basketItems(),groups=groupBasketBySeller(items);
  groups.forEach(g=>{g.delivery=deliveryForGroup(g,checkoutCity,checkoutService);g.customerFee=CUSTOMER_SERVICE_FEE;g.sellerCommission=sellerCommissionFor(g.shop);g.total=g.subtotal+g.delivery.amount+g.customerFee});
@@ -1251,7 +1236,7 @@ function updateCheckoutTotals(){
  const c=document.getElementById("coCity"),sv=document.getElementById("coService");
  if(c)checkoutCity=c.value;if(sv)checkoutService=sv.value;
  const t=checkoutTotals(),sum=document.getElementById("coSummary");
- if(sum)sum.innerHTML=t.groups.map(g=>`<div><span><b>${esc(g.shop)}</b><br>${g.items.map(i=>esc(i.name)+" x "+i.qty).join("<br>")}<br><small>TCS ${esc(g.delivery.serviceLabel)} ${esc(g.delivery.originCity)} \u2192 ${esc(checkoutCity)} (${esc(g.delivery.zoneLabel)}, ${g.delivery.kg} kg): ${money(g.delivery.amount)}</small><br><small>Label via service fee: ${money(g.customerFee)}</small><br><small>${g.whatsapp?"Order WhatsApp will go directly to this seller.":"\u26a0 Seller WhatsApp number missing \u2014 this seller cannot receive the order yet."}</small></span><b>${money(g.total)}</b></div>`).join("")+`<div><span>Items subtotal<br>TCS delivery total<br>Label via service fee (Rs 5 per seller order)</span><b>${money(t.subtotal)}<br>${money(t.deliveryTotal)}<br>${money(t.serviceFeeTotal)}</b></div><div><span><b>Grand total (incl. delivery &amp; service fee)</b></span><b>${money(t.total)}</b></div>`;
+ if(sum)sum.innerHTML=t.groups.map(g=>`<div><span><b>${esc(g.shop)}</b><br>${g.items.map(i=>esc(i.name)+" x "+i.qty).join("<br>")}<br><small>${g.whatsapp?"Order WhatsApp will go directly to this seller.":"⚠ Seller WhatsApp number missing — this seller cannot receive the order yet."}</small></span><b>${money(g.total)}</b></div>`).join("")+`<div><span>Items subtotal<br>Delivery charges<br>Service fee</span><b>${money(t.subtotal)}<br>${money(t.deliveryTotal)}<br>${money(t.serviceFeeTotal)}</b></div><div><span><b>Grand total</b></span><b>${money(t.total)}</b></div>`;
  const pay=document.getElementById("coPayHead");if(pay)pay.textContent="Pay "+money(t.total);
  const intro=document.getElementById("coIntro");if(intro)intro.innerHTML=`${t.items.length} item(s) \u00b7 Items ${money(t.subtotal)} + TCS delivery ${money(t.deliveryTotal)} + service fee ${money(t.serviceFeeTotal)} = Total <b>${money(t.total)}</b>. Pay by Card, QR Code, or Bank Transfer below. For QR / bank, upload your payment screenshot with your order.`;
 }
@@ -1262,14 +1247,10 @@ function openCheckout(){
  const t=checkoutTotals();
  pendingShot="";
  modal(`<h2>Checkout</h2><p class="muted" id="coIntro"></p>
- <div class="paybox"><h3>\U0001f69a TCS Delivery</h3>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
  <div class="field"><label>Delivery city *</label><select id="coCity" onchange="updateCheckoutTotals()">${cityOptions(checkoutCity)}</select></div>
- <div class="field"><label>TCS service *</label><select id="coService" onchange="updateCheckoutTotals()">${TCS_SERVICES.map(([v,l])=>`<option value="${v}" ${v===checkoutService?"selected":""}>${l}</option>`).join("")}</select></div></div>
- <p class="muted">${tcsNote()} Delivery is charged per seller parcel and added to your order total.</p></div>
  <div class="summary" id="coSummary" aria-label="Order by seller"></div>
  <p class="muted">${t.groups.length>1?"Your basket has items from "+t.groups.length+" sellers. After placing the order, send each seller their own WhatsApp order below.":"Your order WhatsApp will go directly to the seller."}</p>
- <p class="delivery">${deliveryEstimate()}</p><div class="paybox"><h3 id="coPayHead">Pay ${money(t.total)}</h3><p class="muted">Choose how to pay the grand total incl. TCS delivery and Rs 5 service fee per seller order. Order is confirmed after payment verification.</p>
+ <p class="delivery">${deliveryEstimate()}</p><div class="paybox"><h3 id="coPayHead">Pay ${money(t.total)}</h3><p class="muted">Choose how to pay the grand total incl. delivery charges and service fee. Order is confirmed after payment verification.</p>
  ${paymentChoices("checkoutPay",t.total,"LV-ORDER-"+Date.now().toString().slice(-8))}
  </div>
  <form onsubmit="return placeOrder(event)">
@@ -1291,11 +1272,11 @@ function placeOrder(e){e.preventDefault();
  const _sp=spamCheck(order.address+" "+order.customer);if(!_sp.ok&&_sp.flags.includes("scam phrase")){toast("Please check your details and try again.");return false}
  orders.unshift(order);try{save("lv_orders",orders)}catch(err){orders.shift();toast("Screenshot too large to save. Please upload a smaller screenshot.");return false}
  renewListingsOnSale(order); /* listing renews free on sale */
- profile={name:order.customer,phone:order.phone,address:order.address};save("lv_profile",profile);/* verified account phone stays unchanged */
+ profile={name:order.customer,phone:order.phone,address:order.address,city:checkoutCity};save("lv_profile",profile);/* verified account phone stays unchanged */
  basket={};save("lv_basket",basket);renderHeader();renderBasket();
  toast("Order placed! Now send it to the seller on WhatsApp.");
  modal(`<h2>Order placed ✓</h2><p class="muted">Order <b>${order.id}</b> · Total <b>${money(total)}</b>. Send your order directly to ${groups.length>1?"each seller":"the seller"} on WhatsApp, and attach your payment screenshot in the chat for verification.</p>
- ${groups.map(g=>`<div class="paybox"><h3>${esc(g.shop)} — ${money(g.total)}</h3><p class="muted">${g.items.map(i=>esc(i.name)+" x "+i.qty+" = "+money(i.price*i.qty)).join("<br>")}<br>TCS delivery to ${esc(checkoutCity)}: ${money(g.delivery.amount)}<br>Label via service fee: ${money(g.customerFee)}</p><a class="bigbtn gold" style="display:block;text-align:center;text-decoration:none" href="${sellerWhatsAppLink(order,g)}" target="_blank" rel="noopener">💬 Send Order to ${esc(g.shop)} on WhatsApp</a></div>`).join("")}
+ ${groups.map(g=>`<div class="paybox"><h3>${esc(g.shop)} — ${money(g.total)}</h3><p class="muted">${g.items.map(i=>esc(i.name)+" x "+i.qty+" = "+money(i.price*i.qty)).join("<br>")}<br>Delivery charges: ${money(g.delivery.amount)}<br>Service fee: ${money(g.customerFee)}</p><a class="bigbtn gold" style="display:block;text-align:center;text-decoration:none" href="${sellerWhatsAppLink(order,g)}" target="_blank" rel="noopener">💬 Send Order to ${esc(g.shop)} on WhatsApp</a></div>`).join("")}
  <button type="button" class="bigbtn ghost" onclick="closeAll()">Done</button>`);
  return false;
 }
