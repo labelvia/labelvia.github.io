@@ -285,6 +285,35 @@ html[data-view="category"] #catCircles .circle span{font-size:11px}
 .support-status.ok{color:var(--deep);font-weight:700}
 .support-status.err{color:#b42318;font-weight:700}
 .lv-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important}
+/* lv-mobile-balance: 11 round categories balanced (no lone left item) + larger full-bleed Explore Categories on mobile */
+#catCircles .circles{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 12px}
+#catCircles .circle{flex:0 0 calc((100% - 48px)/5)}
+@media(max-width:640px){
+  /* 4 + 4 + 3, last row centred; bigger tap targets than 5-across */
+  #catCircles .circles{gap:16px 8px;padding:18px 0 10px}
+  #catCircles .circle{flex:0 0 calc((100% - 24px)/4);min-height:48px;padding:6px 2px}
+  #catCircles .circle .ring{width:min(72px,100%);height:auto;aspect-ratio:1;font-size:31px}
+  #catCircles .circle span{font-size:11px;line-height:1.25}
+  /* Explore Categories: edge-to-edge, big front card, controls/dots in normal flow below the stage */
+  .orbit-sec{margin:14px 0 4px;border-radius:28px;padding:26px 0 26px;overflow:hidden}
+  .orbit-sec h2{font-size:27px;padding:0 16px}
+  .orbit-sec .sub{font-size:14.5px;line-height:1.4;padding:0 20px}
+  .orbit-stage{height:min(94vw,404px);perspective:900px;margin-top:6px}
+  .orbit-card{width:min(45vw,196px);height:min(64vw,278px);left:calc(min(45vw,196px)/-2);top:calc(min(64vw,278px)/-2);border-radius:24px}
+  .orbit-card .oc-emoji{font-size:64px}
+  .orbit-card .oc-label{font-size:16px;padding:34px 12px 15px}
+  .orbit-controls{position:relative;z-index:2;gap:7px;padding:2px 10px 0;flex-wrap:wrap}
+  .orbit-arrow{width:44px;height:44px;flex:none}
+  .orbit-name{min-width:0;flex:0 1 auto;font-size:15px;line-height:1.2}
+  .orbit-shop{flex:none;padding:12px 16px;font-size:14.5px;white-space:nowrap}
+  .orbit-dots{position:relative;z-index:2;gap:8px;margin-top:16px;padding:0 14px;flex-wrap:wrap}
+  .orbit-dots button{width:10px;height:10px;flex:none}
+}
+@media(max-width:380px){
+  #catCircles .circle span{font-size:10px}
+  .orbit-name{font-size:14.5px}
+  .orbit-shop{padding:11px 14px;font-size:14px}
+}
 </style><script>(function(){var h=location.hash||'',v='home';if(/^#\/shop\/?$/.test(h))v='shop';else if(/^#\/shop\//.test(h))v='shop';else if(/^#\/categories/.test(h))v='categories';else if(/^#\/category\//.test(h))v='category';else if(/^#\/product\//.test(h))v='product';else if(/^#\/basket/.test(h))v='basket';else if(/^#\/checkout/.test(h))v='checkout';else if(/^#\/search\//.test(h))v='search';else if(/^#\/favourites/.test(h))v='favourites';document.documentElement.dataset.view=v;})();</script></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything.</div>
 <header>
@@ -798,7 +827,7 @@ ring.innerHTML=DEPTS.map(([n,i])=>{const v=VIS[n]||{};return `<button type="butt
 const cards=[...ring.children];
 const dots=document.getElementById("orbitDots");
 dots.innerHTML=DEPTS.map(([n],i)=>`<button type="button" aria-label="Show ${esc(n)}" data-i="${i}"></button>`).join("");
-function radius(){const w=stage.clientWidth||360;return Math.max(185,Math.min(400,w*(w<640?.52:.34)))}
+function radius(){const w=stage.clientWidth||360;return w<640?Math.max(150,Math.min(210,w*.5)):Math.max(185,Math.min(400,w*.34))}
 function normFront(){return ((Math.round(-angle/STEP)%N)+N)%N}
 function paint(){
  const r=radius();
