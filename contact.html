@@ -9,16 +9,43 @@ button,.btn{display:inline-block;background:#064e3b;color:#fff;border:0;border-r
 footer{background:#064e3b;color:#fff;text-align:center;padding:18px}footer a{color:#f5c542}.muted{color:#5d6b62}.timeline{list-style:none;padding:0}.timeline li{padding:8px 0 8px 28px;position:relative}.timeline li:before{content:'○';position:absolute;left:2px}.timeline li.done:before{content:'●';color:#0a6b50}.timeline li.current{font-weight:bold;color:#064e3b}
 @media(max-width:640px){h1{font-size:28px}main{padding:22px 14px 44px}}</style></head><body>
 <header><a href="index.html">Label via</a></header><main><h1>Contact Us</h1><p class="updated">Last updated: 29 December 2026</p>
-<p>Email us directly at <a href="mailto:labelviaofficial@gmail.com"><b>labelviaofficial@gmail.com</b></a>, or complete this form. Submitting opens your email app with the message addressed to Label via; press Send in your email app to deliver it.</p>
+<p>Complete this form and press Send — your message goes straight to our support team and we will reply to your email address.</p>
 <form id="contactForm">
-<label for="cName">Your name</label><input id="cName" required autocomplete="name">
-<label for="cEmail">Your email</label><input id="cEmail" type="email" required autocomplete="email">
-<label for="cSubject">Subject</label><input id="cSubject" required placeholder="Order, shop, payment or other question">
-<label for="cMsg">Message</label><textarea id="cMsg" rows="7" required></textarea>
-<button type="submit">Send Email to Label via</button><p class="muted" id="cStatus" role="status"></p></form>
-<p><a class="btn" href="index.html">Back to Home</a></p></main><footer>Label via — Everything Marketplace<br><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="customer-policy.html" target="_blank" rel="noopener">Customer Policy</a> · <a href="seller-policy.html" target="_blank" rel="noopener">Seller Policy</a> · <a href="ai-generated-content-policy.html" target="_blank" rel="noopener">AI Content Policy</a> · <a href="account-restriction-policy.html" target="_blank" rel="noopener">Account Restrictions</a> · <a href="contact.html" target="_blank" rel="noopener">Contact</a></footer><script>document.getElementById('contactForm').addEventListener('submit',function(e){e.preventDefault();
-var name=cName.value.trim(),email=cEmail.value.trim(),subject=cSubject.value.trim(),msg=cMsg.value.trim();
-try{var all=JSON.parse(localStorage.getItem('lv_contact_messages')||'[]');all.unshift({name:name,email:email,subject:subject,message:msg,at:new Date().toISOString()});localStorage.setItem('lv_contact_messages',JSON.stringify(all));}catch(err){}
-var body='Name: '+name+'\nEmail: '+email+'\n\n'+msg;
-cStatus.textContent='Opening your email app. Please press Send there to deliver your message.';
-window.location.href='mailto:labelviaofficial@gmail.com?subject='+encodeURIComponent('[Label via] '+subject)+'&body='+encodeURIComponent(body);});</script></body></html>
+<label for="cName">Your name</label><input id="cName" required maxlength="120" autocomplete="name">
+<label for="cEmail">Your email</label><input id="cEmail" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+<label for="cSubject">Subject</label><input id="cSubject" maxlength="180" placeholder="Order, shop, payment or other question">
+<label for="cMsg">Message</label><textarea id="cMsg" rows="7" required minlength="5" maxlength="5000"></textarea><input id="cWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+<button type="submit" id="cSend">Send Message</button><p class="muted" id="cStatus" role="status"></p></form>
+<p><a class="btn" href="index.html">Back to Home</a></p></main><footer>Label via — Everything Marketplace<br><a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="customer-policy.html" target="_blank" rel="noopener">Customer Policy</a> · <a href="seller-policy.html" target="_blank" rel="noopener">Seller Policy</a> · <a href="ai-generated-content-policy.html" target="_blank" rel="noopener">AI Content Policy</a> · <a href="account-restriction-policy.html" target="_blank" rel="noopener">Account Restrictions</a> · <a href="contact.html" target="_blank" rel="noopener">Contact</a></footer><script>
+var SUPABASE={url:'https://uuharcqarxzelncmhbah.supabase.co',anonKey:'sb_publishable_hWq7lFVdaDPaQY6dvVxvLA_sPJedyFc'};
+document.getElementById('contactForm').addEventListener('submit',async function(e){e.preventDefault();
+var name=cName.value.trim(),email=cEmail.value.trim(),subject=cSubject.value.trim()||'Support request',msg=cMsg.value.trim();
+if(cWebsite.value.trim()){cStatus.textContent='Message received. We will reply to your email.';return;}
+if(name.length<2||msg.length<5||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){cStatus.textContent='Please write your name, a correct email and your message.';return;}
+var last=Number(localStorage.getItem('lv_support_last')||0);
+if(Date.now()-last<60000){cStatus.textContent='Please wait a minute before sending another message.';return;}
+cSend.disabled=true;cSend.textContent='Sending\u2026';cStatus.textContent='';
+var payload={name:name,email:email,subject:subject,message:msg,source:'contact-page'};
+var headers={apikey:SUPABASE.anonKey,Authorization:'Bearer '+SUPABASE.anonKey,'Content-Type':'application/json'};
+try{
+  var r=await fetch(SUPABASE.url+'/functions/v1/contact-support',{method:'POST',headers:headers,body:JSON.stringify(payload)});
+  if(!r.ok)throw new Error('edge '+r.status);
+}catch(e1){
+  try{
+    var r2=await fetch(SUPABASE.url+'/rest/v1/contact_messages',{method:'POST',
+      headers:Object.assign({},headers,{Prefer:'return=minimal'}),body:JSON.stringify(payload)});
+    if(!r2.ok)throw new Error('rest '+r2.status);
+  }catch(e2){
+    try{var q=JSON.parse(localStorage.getItem('lv_contact_messages')||'[]');
+      q.unshift(Object.assign({},payload,{at:new Date().toISOString(),status:'queued'}));
+      localStorage.setItem('lv_contact_messages',JSON.stringify(q));}catch(e3){}
+    cSend.disabled=false;cSend.textContent='Send Message';
+    cStatus.textContent='Sorry, sending failed right now. Your message is saved on this device \u2014 please try again in a little while.';
+    return;
+  }
+}
+localStorage.setItem('lv_support_last',String(Date.now()));
+document.getElementById('contactForm').reset();
+cSend.disabled=false;cSend.textContent='Send Message';
+cStatus.textContent='\u2713 Message received. We will reply to '+email+'.';});
+</script></body></html>
