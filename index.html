@@ -314,6 +314,25 @@ html[data-view="category"] #catCircles .circle span{font-size:11px}
   .orbit-name{font-size:14.5px}
   .orbit-shop{padding:11px 14px;font-size:14px}
 }
+/* lv-home-panel-only (Syed 30 Dec): home/main page = ONLY the Explore Categories panel.
+   No topbar/header/search/hero/round-categories/products/footer/bottom-nav/install-bar on home.
+   Category/shop/search/etc routes keep the normal header+search (data-view scoped). */
+html[data-view="home"] body{padding:0!important}
+html[data-view="home"] .topbar,html[data-view="home"] header,html[data-view="home"] #catCircles,html[data-view="home"] .hero,html[data-view="home"] #catBanner,html[data-view="home"] #shopSection,html[data-view="home"] footer,html[data-view="home"] .installbar{display:none!important}
+html[data-view="home"] #catShowcase{margin:0;max-width:none;width:100%;min-height:100vh;min-height:100dvh;border-radius:0;display:flex;flex-direction:column;padding:28px 16px calc(28px + env(safe-area-inset-bottom))}
+html[data-view="home"] #catShowcase>h2{margin-top:auto}
+html[data-view="home"] #catShowcase .orbit-dots{margin-bottom:auto;padding-bottom:4px}
+html[data-view="home"] .orbit-stage{height:min(54vh,470px);min-height:360px}
+@media(min-width:861px){
+  html[data-view="home"] #catShowcase>h2{font-size:40px}
+  html[data-view="home"] #catShowcase .sub{font-size:17px}
+  html[data-view="home"] .orbit-card{width:232px;height:288px;left:-116px;top:-144px}
+  html[data-view="home"] .orbit-card .oc-label{font-size:19px}
+}
+@media(max-width:640px){
+  html[data-view="home"] #catShowcase{margin:0;border-radius:0;padding:22px 0 calc(22px + env(safe-area-inset-bottom))}
+  html[data-view="home"] .orbit-stage{height:min(104vw,56dvh,440px);min-height:320px}
+}
 </style><script>(function(){var h=location.hash||'',v='home';if(/^#\/shop\/?$/.test(h))v='shop';else if(/^#\/shop\//.test(h))v='shop';else if(/^#\/categories/.test(h))v='categories';else if(/^#\/category\//.test(h))v='category';else if(/^#\/product\//.test(h))v='product';else if(/^#\/basket/.test(h))v='basket';else if(/^#\/checkout/.test(h))v='checkout';else if(/^#\/search\//.test(h))v='search';else if(/^#\/favourites/.test(h))v='favourites';document.documentElement.dataset.view=v;})();</script></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything.</div>
 <header>
@@ -855,7 +874,7 @@ document.getElementById("orbitPrev").onclick=()=>{lastInteract=Date.now();animat
 document.getElementById("orbitNext").onclick=()=>{lastInteract=Date.now();animateTo(Math.round(angle/STEP)*STEP-STEP)};
 document.getElementById("orbitShop").onclick=()=>setCat(DEPTS[front][0]);
 dots.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){lastInteract=Date.now();goTo(+b.dataset.i)}});
-cards.forEach((card,i)=>card.addEventListener("click",()=>{if(moved>7)return;lastInteract=Date.now();if(i===front)setCat(DEPTS[i][0]);else goTo(i)}));
+cards.forEach((card,i)=>card.addEventListener("click",()=>{if(moved>7)return;lastInteract=Date.now();setCat(DEPTS[i][0])}));
 stage.addEventListener("pointerdown",e=>{dragging=true;moved=0;startX=e.clientX;startAngle=angle;vel=0;cancelAnimationFrame(raf);});
 stage.addEventListener("pointermove",e=>{bubble(stage,e);if(!dragging)return;const dx=e.clientX-startX;moved=Math.max(moved,Math.abs(dx));const next=startAngle+dx*.38;vel=next-angle;angle=next;paint()});
 function endDrag(){if(!dragging)return;dragging=false;lastInteract=Date.now();
