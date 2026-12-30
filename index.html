@@ -447,9 +447,8 @@ const PAYMENT_METHODS=[
 const SAFEPAY={enabled:false,publicKey:'',checkoutUrl:''};
 /* OTP login via Supabase Auth email OTP (free project).
    Owner: create a free Supabase project, enable Email OTP in Authentication, then paste the Project URL and anon public key below.
-   Never put the service_role key in this file. Email OTP works first; mobile/SMS OTP also needs an SMS provider/gateway configured in Supabase. */
+   Never put the service_role key in this file. */
 const SUPABASE={url:'https://uuharcqarxzelncmhbah.supabase.co',anonKey:'sb_publishable_hWq7lFVdaDPaQY6dvVxvLA_sPJedyFc'};
-/* Phone verification by SMS OTP is coming soon; it needs an SMS provider/gateway. No code is sent until that is connected. */
 const GOOGLE_CLIENT_ID="528302067978-b9uffmepbh89nl3hpg2s1ngk93k1ak8t.apps.googleusercontent.com";
 const COUNTRIES=[["Pakistan","+92"],["United Kingdom","+44"],["United States","+1"],["Canada","+1"],["United Arab Emirates","+971"],["Saudi Arabia","+966"],["India","+91"],["Bangladesh","+880"],["China","+86"],["Turkey","+90"],["Qatar","+974"],["Kuwait","+965"],["Oman","+968"],["Bahrain","+973"],["Malaysia","+60"],["Indonesia","+62"],["Singapore","+65"],["Thailand","+66"],["Philippines","+63"],["Vietnam","+84"],["Japan","+81"],["South Korea","+82"],["Australia","+61"],["New Zealand","+64"],["Germany","+49"],["France","+33"],["Italy","+39"],["Spain","+34"],["Netherlands","+31"],["Belgium","+32"],["Switzerland","+41"],["Austria","+43"],["Sweden","+46"],["Norway","+47"],["Denmark","+45"],["Finland","+358"],["Ireland","+353"],["Portugal","+351"],["Poland","+48"],["Greece","+30"],["Russia","+7"],["Ukraine","+380"],["Egypt","+20"],["Nigeria","+234"],["Kenya","+254"],["South Africa","+27"],["Morocco","+212"],["Algeria","+213"],["Tunisia","+216"],["Iraq","+964"],["Iran","+98"],["Afghanistan","+93"],["Nepal","+977"],["Sri Lanka","+94"],["Myanmar","+95"],["Cambodia","+855"],["Brazil","+55"],["Mexico","+52"],["Argentina","+54"],["Chile","+56"],["Colombia","+57"],["Peru","+51"],["Venezuela","+58"]];
 const DEPTS=[["Electronics","📱"],["Fashion","👗"],["Home & Kitchen","🏠"],["Beauty & Personal Care","💄"],["Sports","⚽"],["Toys","🧸"],["Grocery","🛒"],["Automotive","🚗"],["Baby","👶"],["Pet Supplies","🐾"]];
@@ -719,7 +718,6 @@ function ratingHtml(p){return isOfficialShop(p)&&p.rating&&p.reviews?stars(p.rat
 function isOwner(){return user&&user.email&&user.email.toLowerCase()===OWNER_EMAIL}
 function accountRecord(email){const a=load("lv_accounts",{});return a[String(email||"").toLowerCase()]||null}
 function isEmailVerified(u=user){if(!u||!u.email)return false;const a=accountRecord(u.email);return u.emailVerified===true||!!(a&&a.emailVerified===true)}
-function isPhoneVerified(u=user){if(!u||!u.email)return false;const a=accountRecord(u.email);return u.phoneVerified===true||!!(a&&a.phoneVerified===true&&a.phone&&a.phone===u.phone)}
 function persistUser(){if(user)save("lv_user",user)}
 function markAccount(email,patch){const accounts=load("lv_accounts",{});const key=String(email).toLowerCase();const prev=accounts[key]||{};const isNew=!accounts[key];accounts[key]={...prev,...patch,createdAt:prev.createdAt||patch.createdAt||new Date().toISOString()};save("lv_accounts",accounts);if(isNew&&patch.emailVerified===true)creditReferrer(key);return accounts[key]}
 function fmtDateTime(v){if(!v)return "—";const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleString()}
@@ -728,27 +726,17 @@ function recordFailedLogin(email,method){const key=String(email||"").trim().toLo
 function verificationGate(action){
  if(!user){toast("Please login first.");openLogin();return false}
  if(!isEmailVerified()){toast("Please verify your email with the 6-digit Email OTP first. You can browse freely, but "+action+" needs a verified email.");openLogin("login","otp");const i=$("#otpIdentifier");if(i)i.value=user.email;return false}
- if(!isPhoneVerified()){openPhoneVerification(action);return false}
  return true;
-}
-let phoneVerifyAction="";
-function openPhoneVerification(action="continue"){
- phoneVerifyAction=action;
- modal(`<h2>Verify your phone number</h2>
- <p class="muted">Your email is verified. Before you can ${esc(action)}, your phone number must also be verified.</p>
- <p class="muted" style="color:#b3261e"><b>SMS OTP coming soon.</b> Phone verification needs an SMS provider to be connected first. Until then, ordering and becoming a seller stay blocked for unverified phone numbers — no code can be sent from this website yet.</p>
- <button type="button" class="bigbtn ghost" onclick="closeAll()">Continue Browsing</button>`);
 }
 function afterLogin(method){
  if(user&&user.email&&isEmailVerified())recordLogin(user.email,method||"Login");
  closeAll();renderHeader();renderCats();
  toast(isOwner()?"Welcome, Owner! Owner Panel is in the top bar.":"Welcome, "+user.name+"! You are logged in.");
- if(!isPhoneVerified())setTimeout(()=>openPhoneVerification("order or become a seller"),350);
 }
 function myShop(){return user?sellers.find(s=>s.email===user.email||s.accountEmail===user.email):null}
 function profilePhone(){const shop=myShop();return (user&&user.phone)||profile.phone||(shop&&shop.phone)||""}
 function toggleProfileMenu(e){if(e)e.stopPropagation();const m=$("#profileMenu");if(m)m.hidden=!m.hidden}
-function saveProfilePhone(){const v=$("#profilePhoneInput").value.trim();if(!v){toast("Enter your phone number.");return}const changed=v!==user.phone;user.phone=v;if(changed)user.phoneVerified=false;save("lv_user",user);if(changed)markAccount(user.email,{phone:v,phoneVerified:false});profile={...profile,phone:v};save("lv_profile",profile);renderHeader();toast(changed?"Phone number saved — verification required before ordering or selling.":"Phone number saved.")}
+function saveProfilePhone(){const v=$("#profilePhoneInput").value.trim();if(!v){toast("Enter your phone number.");return}user.phone=v;save("lv_user",user);markAccount(user.email,{phone:v});profile={...profile,phone:v};save("lv_profile",profile);renderHeader();toast("Phone number saved.")}
 document.addEventListener("click",e=>{const m=document.getElementById("profileMenu");if(m&&!m.hidden&&!e.target.closest(".profile-wrap"))m.hidden=true});
 function renderHeader(){
  const a=$("#headerActions");
@@ -760,7 +748,7 @@ function renderHeader(){
   <span class="profile-menu" id="profileMenu" hidden>
    <h3>${esc(user.name||"My Profile")}</h3>
    <p>${esc(user.email||"")}</p>
-   <p>${phone?esc(phone):"Phone number not added yet"}</p><p class="muted">Email: ${isEmailVerified()?"✅ Verified":"❌ Not verified"} · Phone: ${isPhoneVerified()?"✅ Verified":"❌ Not verified"}</p>${isPhoneVerified()?"":`<button class="pm-btn" onclick="openPhoneVerification('order or become a seller')">Verify phone number</button>`}
+   <p>${phone?esc(phone):"Phone number not added yet"}</p><p class="muted">Email: ${isEmailVerified()?"✅ Verified":"❌ Not verified"}</p>
    ${shop?`<p>Shop: <b>${esc(shop.name)}</b></p>`:""}
    <button class="pm-btn" onclick="openSellerCenter()">🏪 Shop Manager</button>
    <button class="pm-btn" onclick="copyText(inviteLink());toast('Invite link copied — earn Rs 1,000 ad credit per joined user')">🔗 Copy Invite Link (Rs 1,000 ad credit)</button>
@@ -1005,8 +993,8 @@ async function verifyOtp(){
   save("lv_supabase_session",session);
   const existing=accountRecord(email)||{};
   const phone=existing.phone||meta.phone||sbUser.phone||"";
-  const acc=markAccount(email,{name:existing.name||meta.full_name||meta.name||email.split("@")[0],phone,otp:true,emailVerified:true,phoneVerified:existing.phoneVerified===true&&existing.phone===phone});
-  user={name:acc.name,email,phone,picture:meta.avatar_url||meta.picture||"",otp:true,supabase:true,emailVerified:true,phoneVerified:acc.phoneVerified===true};
+  const acc=markAccount(email,{name:existing.name||meta.full_name||meta.name||email.split("@")[0],phone,otp:true,emailVerified:true});
+  user={name:acc.name,email,phone,picture:meta.avatar_url||meta.picture||"",otp:true,supabase:true,emailVerified:true};
   save("lv_user",user);
   otpSent=false;otpResendUntil=0;if(otpTimer){clearInterval(otpTimer);otpTimer=null}
   afterLogin("Email OTP");
@@ -1026,7 +1014,7 @@ function doAuth(e,tab){e.preventDefault();
   if($("#authPhone").value.replace(/\D/g,"").length<7){toast("Please enter a valid phone number.");return false}
   if(!$("#authName").value.trim()){toast("Please enter your name.");return false}
   /* Registration alone never creates a session: email must be verified by OTP first. */
-  accounts[email]={...(accounts[email]||{}),createdAt:(accounts[email]||{}).createdAt||new Date().toISOString(),name:$("#authName").value.trim(),phone:phoneVal("authPhone"),pass:$("#authPass").value,emailVerified:false,phoneVerified:false};
+  accounts[email]={...(accounts[email]||{}),createdAt:(accounts[email]||{}).createdAt||new Date().toISOString(),name:$("#authName").value.trim(),phone:phoneVal("authPhone"),pass:$("#authPass").value,emailVerified:false};
   save("lv_accounts",accounts);
   toast("Account created. Now verify your email with the 6-digit code to log in.");
   openLogin("login","otp");
@@ -1040,7 +1028,7 @@ function doAuth(e,tab){e.preventDefault();
   toast("Your email is not verified yet. Please verify it with the 6-digit Email OTP code.");
   openLogin("login","otp");const i=$("#otpIdentifier");if(i)i.value=email;return false;
  }
- user={name:acc.name||email.split("@")[0],email,phone:acc.phone||"",emailVerified:true,phoneVerified:acc.phoneVerified===true};
+ user={name:acc.name||email.split("@")[0],email,phone:acc.phone||"",emailVerified:true};
  save("lv_user",user);afterLogin("Password");
  return false;
 }
@@ -1065,8 +1053,8 @@ function onGoogleCredential(resp){
   if(!email||payload.email_verified!==true||payload.aud!==GOOGLE_CLIENT_ID||!(payload.exp*1000>Date.now())||!["accounts.google.com","https://accounts.google.com"].includes(payload.iss))throw new Error("unverified google");
   const existing=accountRecord(email)||{};
   const phone=existing.phone||"";
-  const acc=markAccount(email,{name:existing.name||payload.name||email.split("@")[0],phone,google:true,emailVerified:true,phoneVerified:existing.phoneVerified===true&&!!phone});
-  user={name:acc.name,email,phone,picture:payload.picture||"",google:true,emailVerified:true,phoneVerified:acc.phoneVerified===true};
+  const acc=markAccount(email,{name:existing.name||payload.name||email.split("@")[0],phone,google:true,emailVerified:true});
+  user={name:acc.name,email,phone,picture:payload.picture||"",google:true,emailVerified:true};
   save("lv_user",user);afterLogin("Google");
  }catch(e){toast("Google login failed. Please log in with email.")}
 }
@@ -1200,7 +1188,6 @@ function sellerNext(){if(validateSellerStep(sellerStep))goSellerStep(sellerStep+
 function sellerBack(){goSellerStep(sellerStep-1)}
 function doSeller(e){e.preventDefault();
  if(!verificationGate("become a seller"))return false;
- if(phoneVal("shopPhone")!==user.phone){toast("Your shop WhatsApp number must be your verified phone number ("+user.phone+").");goSellerStep(2);return false}
  if(sellerStep<4){sellerNext();return false}
  for(let step=1;step<=4;step++){
   if(!validateSellerStep(step)){goSellerStep(step);validateSellerStep(step);return false}
@@ -1272,7 +1259,7 @@ function placeOrder(e){e.preventDefault();
  const _sp=spamCheck(order.address+" "+order.customer);if(!_sp.ok&&_sp.flags.includes("scam phrase")){toast("Please check your details and try again.");return false}
  orders.unshift(order);try{save("lv_orders",orders)}catch(err){orders.shift();toast("Screenshot too large to save. Please upload a smaller screenshot.");return false}
  renewListingsOnSale(order); /* listing renews free on sale */
- profile={name:order.customer,phone:order.phone,address:order.address,city:checkoutCity};save("lv_profile",profile);/* verified account phone stays unchanged */
+ profile={name:order.customer,phone:order.phone,address:order.address,city:checkoutCity};save("lv_profile",profile);
  basket={};save("lv_basket",basket);renderHeader();renderBasket();
  toast("Order placed! Now send it to the seller on WhatsApp.");
  modal(`<h2>Order placed ✓</h2><p class="muted">Order <b>${order.id}</b> · Total <b>${money(total)}</b>. Send your order directly to ${groups.length>1?"each seller":"the seller"} on WhatsApp, and attach your payment screenshot in the chat for verification.</p>
@@ -1607,10 +1594,9 @@ function openOwner(tab="stats"){
   body=`<p class="muted" style="margin-bottom:12px"><b>Note:</b> This list shows accounts saved on <b>this device only</b> until the shared backend is connected — logins on other phones/computers will not appear here yet. Email OTP users can also be seen in the Supabase Auth dashboard (Authentication → Users).</p>
   <div class="statgrid"><div class="stat"><b>${rows.length}</b><span>Accounts on this device</span></div>
   <div class="stat"><b>${rows.filter(a=>a.emailVerified===true).length}</b><span>Email verified</span></div>
-  <div class="stat"><b>${rows.filter(a=>a.phoneVerified===true).length}</b><span>Phone verified</span></div>
   <div class="stat"><b>${rows.reduce((sum,a)=>sum+(a.loginCount||0),0)}</b><span>Total logins</span></div></div>
-  ${rows.length?`<div style="overflow-x:auto;margin-top:16px"><table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email Verified</th><th>Phone Verified</th><th>Created</th><th>Last Login</th><th>Logins</th><th>Failed Attempts</th><th>Login History</th></tr>
-  ${rows.map(a=>{const f=failedMap[a.email]||{};const failed=(a.failedAttempts||0)+(f.failedAttempts||0);const hist=Array.isArray(a.loginHistory)?a.loginHistory:[];return `<tr><td>${esc(a.name||"—")}</td><td>${esc(a.email)}</td><td>${esc(a.phone||"—")}</td><td>${a.emailVerified===true?"✅ Yes":"❌ No"}</td><td>${a.phoneVerified===true?"✅ Yes":"❌ No"}</td><td>${fmtDateTime(a.createdAt)}</td><td>${fmtDateTime(a.lastLoginAt)}</td><td>${a.loginCount||0}</td><td>${failed}${a.lastFailedAt||f.lastFailedAt?`<br><small>Last: ${fmtDateTime(a.lastFailedAt||f.lastFailedAt)}</small>`:""}</td><td>${hist.length?`<details><summary>${hist.length} login${hist.length===1?"":"s"}</summary>${hist.map(h=>`<div><small>${fmtDateTime(h.at)} — ${esc(h.method||"Login")}</small></div>`).join("")}</details>`:"<small>Never logged in</small>"}</td></tr>`}).join("")}</table></div>`:`<p class="muted" style="margin-top:12px">No accounts have been created on this device yet.</p>`}
+  ${rows.length?`<div style="overflow-x:auto;margin-top:16px"><table><tr><th>Name</th><th>Email</th><th>Phone</th><th>Email Verified</th><th>Created</th><th>Last Login</th><th>Logins</th><th>Failed Attempts</th><th>Login History</th></tr>
+  ${rows.map(a=>{const f=failedMap[a.email]||{};const failed=(a.failedAttempts||0)+(f.failedAttempts||0);const hist=Array.isArray(a.loginHistory)?a.loginHistory:[];return `<tr><td>${esc(a.name||"—")}</td><td>${esc(a.email)}</td><td>${esc(a.phone||"—")}</td><td>${a.emailVerified===true?"✅ Yes":"❌ No"}</td><td>${fmtDateTime(a.createdAt)}</td><td>${fmtDateTime(a.lastLoginAt)}</td><td>${a.loginCount||0}</td><td>${failed}${a.lastFailedAt||f.lastFailedAt?`<br><small>Last: ${fmtDateTime(a.lastFailedAt||f.lastFailedAt)}</small>`:""}</td><td>${hist.length?`<details><summary>${hist.length} login${hist.length===1?"":"s"}</summary>${hist.map(h=>`<div><small>${fmtDateTime(h.at)} — ${esc(h.method||"Login")}</small></div>`).join("")}</details>`:"<small>Never logged in</small>"}</td></tr>`}).join("")}</table></div>`:`<p class="muted" style="margin-top:12px">No accounts have been created on this device yet.</p>`}
   ${orphanFailed.length?`<h3 style="margin:20px 0 8px">Failed attempts (no account on this device)</h3><table><tr><th>Email</th><th>Failed Attempts</th><th>Last Failed</th><th>Method</th></tr>${orphanFailed.map(([email,f])=>`<tr><td>${esc(email)}</td><td>${f.failedAttempts||0}</td><td>${fmtDateTime(f.lastFailedAt)}</td><td>${esc(f.lastFailedMethod||"")}</td></tr>`).join("")}</table>`:""}`;
  }else if(tab==="products"){
   body=`<form onsubmit="return ownerAdd(event)"><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px">
