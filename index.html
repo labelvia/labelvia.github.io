@@ -347,6 +347,20 @@ footer{background:#f7f3ea;color:#222;margin-top:44px;border-top:1px solid #e8e0c
  .fcountry{grid-column:1/-1;margin-top:0}
 }
 @media(max-width:640px){.fwrap{padding:26px 16px 6px}.flogo-box{width:104px;height:104px;font-size:27px}}
+/* Shop pages + shop search */
+.shop-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:0 0 22px}
+.shop-results h3{grid-column:1/-1;font-family:Georgia,serif;margin:0}
+.shop-card{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line,#e3ddd0);border-radius:16px;padding:14px;cursor:pointer;font:inherit;width:100%}
+.shop-card:hover{border-color:#065f46;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+.shop-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:#065f46;color:#f5c542;display:grid;place-items:center;font-family:Georgia,serif;font-size:22px;font-weight:700}
+.shop-card b{display:block;font-size:16px}.shop-card small{color:var(--muted,#666)}
+.shop-banner{background:linear-gradient(135deg,#065f46,#0a7a55);color:#fff;border-radius:20px;padding:24px;margin:0 0 22px}
+.shop-banner h2{font-family:Georgia,serif;margin:0 0 6px;font-size:32px}
+.shop-banner p{margin:4px 0;opacity:.92;word-break:break-all}
+.shop-banner .shop-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.shop-banner .smallbtn{background:#fff;color:#065f46;border:0;padding:9px 14px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none}
+.shoplink{color:inherit;text-decoration:none}.shoplink:hover{color:#065f46;text-decoration:underline}
+.suggest .shop-suggest{background:#f3efe0}
 </style></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything.</div>
 <header>
@@ -372,7 +386,7 @@ footer{background:#f7f3ea;color:#222;margin-top:44px;border-top:1px solid #e8e0c
  <aside class="filters">
   <h3>Filters</h3>
   <h4>Category</h4><div id="filterCats"></div>
-  <h4>Shop</h4><select id="filterShop" onchange="render()"><option value="">All shops</option></select>
+  <h4>Shop</h4><select id="filterShop" onchange="if(this.value)visitShop(this.value);else exitShopPage()"><option value="">All shops</option></select>
   <h4>Max price (PKR)</h4><input type="number" id="filterPrice" placeholder="Any price" min="0" oninput="render()">
   <h4>Availability</h4><label><input type="checkbox" id="filterStock" onchange="render()"> In stock only</label>
   <label><input type="checkbox" id="filterFav" onchange="render()"> My favourites</label>
@@ -384,7 +398,7 @@ footer{background:#f7f3ea;color:#222;margin-top:44px;border-top:1px solid #e8e0c
    <option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option>
    <option value="high">Price: High to Low</option><option value="name">Name A–Z</option><option value="rating">Top Rated</option><option value="trending">Trending / Popular</option><option value="value">Best Value</option>
   </select></div>
-  <div class="grid" id="grid"></div>
+  <div id="shopResults"></div><div class="grid" id="grid"></div>
   <div id="recentWrap" style="display:none"><h2 style="font-family:Georgia,serif;font-size:24px;margin-top:30px">Recently viewed</h2><div class="recent" id="recent"></div></div>
  </main>
 </div>
@@ -516,29 +530,45 @@ function sellerCommissionFor(shopName){return shopName==="Label via"?0:SELLER_SA
 function sellerRegInfo(){const count=sellers.filter(x=>String(x.accountEmail||x.email||"").toLowerCase()!==OWNER_EMAIL&&x.name!=="Label via").length;const free=count<SELLER_REG.freeFirst;return{count,free,remaining:Math.max(0,SELLER_REG.freeFirst-count),fee:free?0:SELLER_REG.feeAfter}}
 function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=0;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return dp[a.length][b.length]}
+function listingDate(p){const v=p.createdAt||p.listedAt||p.date||p.lastRenewedAt;if(v&&!isNaN(new Date(v)))return new Date(v);if(p.expiresAt&&!isNaN(new Date(p.expiresAt)))return new Date(new Date(p.expiresAt).getTime()-60*864e5);return null}
+function recencyScore(p){const d=listingDate(p);if(!d)return 4;const age=Math.max(0,(Date.now()-d.getTime())/864e5);return Math.max(0,18-age*0.3)} /* fresh listings boost, fades over ~60 days */
+function salesCount(p){try{return orders.reduce((s,o)=>s+(o.items||[]).filter(i=>i.id===p.id).reduce((a,i)=>a+(i.qty||0),0),0)}catch(e){return 0}}
+function qualityScore(p){ /* rating (Bayesian-smoothed) + reviews + sales + stock + recency + personal signals */
+ const r=effRating(p),rev=effReviews(p),bayes=(r*rev+3.8*10)/(rev+10);
+ let sc=bayes*6+Math.log2(rev+1)*4+Math.min(salesCount(p),50)*0.6+recencyScore(p);
+ const st=p.stock??100; sc+=st>20?8:st>5?5:st>0?2:-40; /* in-stock first, out-of-stock sinks */
+ if(recent.includes(p.id))sc+=10; if(favs.includes(p.id))sc+=14;
+ return sc;
+}
 function searchScore(p,q){
  const name=norm(p.name),cat=norm(p.cat+" "+(p.sub||"")),shop=norm(p.shop),desc=norm((p.desc||"")+" "+(p.tags||"")+" "+(p.materials||"")+" "+(p.sku||"")+" "+(p.alt||""));
- let score=0;const words=q.split(/\s+/).filter(Boolean);
- if(name===q)score+=100; if(name.startsWith(q))score+=60; if(name.includes(q))score+=40;
+ let score=0;const words=q.split(/\s+/).filter(Boolean);let matched=0;
+ if(name===q)score+=120; if(name.startsWith(q))score+=70; if(name.includes(q))score+=45;
+ if(shop===q)score+=90; else if(shop.startsWith(q))score+=55; else if(shop.includes(q))score+=35;
  words.forEach(w=>{
-  if(name.split(/\s+/).some(x=>x===w))score+=25;
-  else if(name.includes(w))score+=18;
-  else if(name.split(/\s+/).some(x=>lev(x,w)<=1&&w.length>3))score+=8; /* typo tolerance */
-  if(cat.includes(w))score+=10; if(shop.includes(w))score+=8; if(desc.includes(w))score+=4;
+  let hit=false;
+  if(name.split(/\s+/).some(x=>x===w)){score+=28;hit=true}
+  else if(name.includes(w)){score+=20;hit=true}
+  else if(w.length>3&&name.split(/\s+/).some(x=>lev(x,w)<=1)){score+=9;hit=true} /* typo tolerance */
+  if(shop.split(/\s+/).some(x=>x===w)){score+=24;hit=true}else if(shop.includes(w)){score+=16;hit=true}
+  if(cat.includes(w)){score+=11;hit=true}
+  if(desc.includes(w)){score+=5;hit=true}
+  if(hit)matched++;
  });
- if(score>0){score+=effRating(p)*2+Math.min(effReviews(p),200)/20;if((p.stock??1)>0)score+=5} /* quality boost only on real match */
+ if(words.length>1&&matched===words.length)score+=25; /* all-words match bonus */
+ if(score>0)score+=qualityScore(p)*0.55; /* relevance first, then rating/recency/stock quality */
  return score;
 }
-function trendingScore(p){return effReviews(p)*Math.max(0,effRating(p)-3.5)+((p.stock??100)<20?15:0)+(recent.includes(p.id)?20:0)+(favs.includes(p.id)?25:0)}
+function trendingScore(p){return qualityScore(p)+Math.min(salesCount(p),50)*1.2}
 function similarProducts(p,limit=4){
  const words=new Set(norm(p.name).split(/\s+/).filter(w=>w.length>2));
  return products().filter(x=>x.id!==p.id).map(x=>{
   let sc=0; if(x.cat===p.cat)sc+=40; if(x.sub&&x.sub===p.sub)sc+=25; if(x.shop===p.shop)sc+=15;
   norm(x.name).split(/\s+/).forEach(w=>{if(words.has(w))sc+=6});
   const ratio=Math.min(x.price,p.price)/Math.max(x.price,p.price); sc+=ratio*15; /* close price */
-  sc+=effRating(x)*2+Math.min(effReviews(x),200)/25;
+  sc+=qualityScore(x)*0.5;
   return{x,sc};
- }).sort((a,b)=>b.sc-a.sc).slice(0,limit).map(o=>o.x);
+ }).sort((a,b)=>((isPromoted(b.x)?1:0)-(isPromoted(a.x)?1:0))||b.sc-a.sc).slice(0,limit).map(o=>o.x);
 }
 function deliveryEstimate(){
  const d=new Date(),fmt=x=>x.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
@@ -767,6 +797,37 @@ function renderHeader(){
  $("#basketBadge").textContent=count;$("#basketBadge").style.display=count?"grid":"none";
  $("#favBadge").textContent=favs.length;$("#favBadge").style.display=favs.length?"grid":"none";
 }
+/* ===== Etsy-style shop URLs: #/shop/<slug> ===== */
+function shopSlug(name){return norm(name).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"shop"}
+function allShops(){
+ const map=new Map();
+ const add=(rec)=>{if(!rec||!rec.name)return;const slug=shopSlug(rec.name);const prev=map.get(slug)||{};map.set(slug,{...prev,...rec,slug})};
+ add(officialShop());
+ sellers.forEach(add);
+ products().forEach(p=>{if(!map.has(shopSlug(p.shop)))add({name:p.shop})});
+ return [...map.values()].map(sh=>({...sh,listings:products().filter(p=>p.shop===sh.name).length}));
+}
+function shopBySlug(slug){return allShops().find(sh=>sh.slug===String(slug||"").toLowerCase())||null}
+function shopUrl(name){return location.origin+location.pathname+"#/shop/"+shopSlug(name)}
+function copyShopLink(slug){const sh=shopBySlug(slug);copyText(sh?shopUrl(sh.name):location.href);toast("Shop link copied — share it anywhere")}
+function shopSearchScore(sh,q){
+ const name=norm(sh.name);let sc=0;
+ if(name===q)sc+=120;else if(name.startsWith(q))sc+=80;else if(name.includes(q))sc+=55;
+ q.split(/\s+/).filter(Boolean).forEach(w=>{if(name.split(/\s+/).some(x=>x===w))sc+=30;else if(name.includes(w))sc+=18;else if(w.length>3&&name.split(/\s+/).some(x=>lev(x,w)<=1))sc+=10;if(norm(sh.cat||"").includes(w))sc+=6;if(norm(sh.city||"").includes(w))sc+=6});
+ if(sc>0)sc+=Math.min(sh.listings||0,50)*0.4;
+ return sc;
+}
+function matchingShops(q){return allShops().map(sh=>({sh,sc:shopSearchScore(sh,norm(q))})).filter(o=>o.sc>20).sort((a,b)=>b.sc-a.sc).map(o=>o.sh)}
+function shopCardHtml(sh){return `<button type="button" class="shop-card" onclick="visitShopSlug('${sh.slug}')"><span class="shop-avatar">${esc((sh.name||"S").trim().charAt(0).toUpperCase())}</span><span><b>${esc(sh.name)}</b><small>🏪 Shop${sh.city?" · "+esc(sh.city):""} · ${sh.listings} listing${sh.listings===1?"":"s"}<br>#/shop/${sh.slug}</small></span></button>`}
+function visitShopSlug(slug){const sh=shopBySlug(slug);if(sh)visitShop(sh.name)}
+function handleHashRoute(){
+ const m=location.hash.match(/^#\/shop\/([a-z0-9-]+)\/?$/i);
+ if(!m)return false;
+ const sh=shopBySlug(decodeURIComponent(m[1]));
+ if(!sh){toast("Shop not found.");return true}
+ visitShop(sh.name,true);return true;
+}
+window.addEventListener("hashchange",()=>{if(!handleHashRoute()&&!location.hash){const fs=$("#filterShop");if(fs&&fs.value){fs.value="";render()}}});
 function renderCats(){
  $("#catNav").innerHTML=`<button class="${!activeCat?"active":""}" onclick="setCat('')">All Products</button>`+DEPTS.map(([n])=>`<button class="${activeCat===n?"active":""}" onclick="setCat('${n}')">${n}</button>`).join("");
  $("#circles").innerHTML=DEPTS.map(([n,i])=>`<button class="circle ${activeCat===n?"active":""}" onclick="setCat('${n}')"><span class="ring">${i}</span><span>${n}</span></button>`).join("");
@@ -776,9 +837,10 @@ function renderCats(){
  const fs=$("#filterShop"),cur=fs.value;
  fs.innerHTML=`<option value="">All shops</option>`+shops.map(s=>`<option ${s===cur?"selected":""}>${esc(s)}</option>`).join("");
 }
-function setCat(c,scroll=true){activeCat=c;renderCats();render();if(scroll)$("#shopSection").scrollIntoView({behavior:"smooth"})}
-function visitShop(s){activeCat="";renderCats();const fs=$("#filterShop");if(![...fs.options].some(o=>o.value===s)){const o=document.createElement("option");o.value=s;o.textContent=s;fs.appendChild(o)}fs.value=s;render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
-function clearFilters(){activeCat="";searchTerm="";$("#searchInput").value="";$("#filterShop").value="";$("#filterPrice").value="";$("#filterStock").checked=false;$("#filterFav").checked=false;renderCats();render()}
+function setCat(c,scroll=true){activeCat=c;const fs=$("#filterShop");if(fs)fs.value="";if(location.hash.startsWith("#/shop/"))history.replaceState(null,"",location.pathname+location.search);renderCats();render();if(scroll)$("#shopSection").scrollIntoView({behavior:"smooth"})}
+function visitShop(s,fromRoute){activeCat="";searchTerm="";const si=$("#searchInput");if(si)si.value="";renderCats();const fs=$("#filterShop");if(![...fs.options].some(o=>o.value===s)){const o=document.createElement("option");o.value=s;o.textContent=s;fs.appendChild(o)}fs.value=s;const target="#/shop/"+shopSlug(s);if(location.hash!==target){if(fromRoute)history.replaceState(null,"",target);else location.hash=target}render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
+function exitShopPage(){const fs=$("#filterShop");if(fs)fs.value="";if(location.hash.startsWith("#/shop/"))history.replaceState(null,"",location.pathname+location.search);render()}
+function clearFilters(){activeCat="";searchTerm="";$("#searchInput").value="";$("#filterShop").value="";if(location.hash.startsWith("#/shop/"))history.replaceState(null,"",location.pathname+location.search);$("#filterPrice").value="";$("#filterStock").checked=false;$("#filterFav").checked=false;renderCats();render()}
 function showFavourites(){$("#filterFav").checked=true;render();$("#shopSection").scrollIntoView({behavior:"smooth"})}
 function goHome(e){e.preventDefault();clearFilters();window.scrollTo({top:0,behavior:"smooth"})}
 function toggleFooterSection(btn){
@@ -801,15 +863,24 @@ function render(){
  if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
  if(sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));if(sort==="rating")list.sort((a,b)=>effRating(b)-effRating(a));
  if(sort==="trending"&&!searchTerm)list.sort((a,b)=>trendingScore(b)-trendingScore(a));
+ if(sort==="featured"&&!searchTerm)list.sort((a,b)=>qualityScore(b)-qualityScore(a)); /* relevance quality: rating+recency+stock+sales */
  if(sort==="value")list.sort((a,b)=>(effRating(b)*Math.log2(effReviews(b)+2)/b.price)-(effRating(a)*Math.log2(effReviews(a)+2)/a.price));
  list.sort((a,b)=>(isPromoted(b)?1:0)-(isPromoted(a)?1:0)); /* promoted listings first */
+ const sr=$("#shopResults");
+ if(sr){
+  if(shop){const sh=allShops().find(x=>x.name===shop)||{name:shop,slug:shopSlug(shop),listings:list.length};
+   sr.innerHTML=`<div class="shop-banner"><h2>🏪 ${esc(sh.name)}</h2><p>${sh.cat?esc(sh.cat)+" · ":""}${sh.city?esc(sh.city)+" · ":""}${sh.listings} listing${sh.listings===1?"":"s"}</p><p>${esc(shopUrl(sh.name))}</p><div class="shop-actions"><button type="button" class="smallbtn" onclick="copyShopLink('${sh.slug}')">🔗 Copy Shop Link</button><a class="smallbtn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Visit "+sh.name+" on Label via: "+shopUrl(sh.name))}">💬 Share on WhatsApp</a><button type="button" class="smallbtn" onclick="exitShopPage()">← All Shops / Products</button></div></div>`;
+  }else if(searchTerm){const shopsHit=matchingShops(searchTerm);
+   sr.innerHTML=shopsHit.length?`<div class="shop-results"><h3>Shops matching “${esc(searchTerm)}”</h3>${shopsHit.slice(0,6).map(shopCardHtml).join("")}</div>`:"";
+  }else sr.innerHTML="";
+ }
  $("#shopTitle").textContent=activeCat||(shop?shop:"All Products");
  $("#shopSub").textContent=list.length?`${list.length} product${list.length>1?"s":""} ready to order.`:"No products here yet — sellers can add them.";
  $("#grid").innerHTML=list.length?list.map((p,i)=>`
   <article class="card" style="animation-delay:${Math.min(i,8)*30}ms">
    <div class="imgwrap" onclick="openProduct('${p.id}')"><img class="main" loading="lazy" onerror="this.onerror=null;this.src='https://img.drz.lazcdn.com/static/pk/p/003a8d37ca3278c9d46a52701d1d7e14.jpg'" decoding="async" fetchpriority="low" width="430" height="380" src="${p.img}" alt="${esc(p.alt||p.name)}">
    <button class="heart ${favs.includes(p.id)?"on":""}" onclick="event.stopPropagation();toggleFav('${p.id}')" aria-label="Favourite ${esc(p.name)}" aria-pressed="${favs.includes(p.id)}">${favs.includes(p.id)?"♥":"♡"}</button></div>
-   <div class="body"><div class="shopname">${esc(p.shop)}${isPromoted(p)?' · <b style="color:#b8860b">Sponsored</b>':""}</div>${ratingHtml(p)}
+   <div class="body"><div class="shopname"><a class="shoplink" href="#/shop/${shopSlug(p.shop)}" onclick="event.preventDefault();visitShopSlug('${shopSlug(p.shop)}')">${esc(p.shop)}</a>${isPromoted(p)?' · <b style="color:#b8860b">Sponsored</b>':""}</div>${ratingHtml(p)}
    <h3 onclick="openProduct('${p.id}')">${esc(p.name)}</h3>
    <div class="price"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
    <div class="stock">${(p.stock??100)>0?`In stock (${p.stock??100})`:"Out of stock"} ${stockBadge(p)}</div>
@@ -867,7 +938,7 @@ function openProduct(id){
  recent=[id,...recent.filter(r=>r!==id)].slice(0,10);save("lv_recent",recent);renderRecent();
  const rel=similarProducts(p,4);
  modal(`<div class="detail"><div><img class="big" id="detailImg" decoding="async" src="${p.img}" alt="${esc(p.alt||(p.imgAlts&&p.imgAlts[0])||p.name)}">${(p.imgs&&p.imgs.length>1)?`<div class="thumbs">${p.imgs.map((x,i)=>`<img src="${x}" onclick="const d=document.getElementById('detailImg');d.src=this.src;d.alt=this.alt" alt="${esc((p.imgAlts&&p.imgAlts[i])||p.alt||p.name)}">`).join("")}</div>`:""}</div>
- <div><div class="shopname">${esc(p.shop)} · ${esc(p.sub||p.cat)}</div><h2 style="margin:8px 0">${esc(p.name)}</h2>
+ <div><div class="shopname"><a class="shoplink" href="#/shop/${shopSlug(p.shop)}" onclick="event.preventDefault();closeAll();visitShopSlug('${shopSlug(p.shop)}')">${esc(p.shop)}</a> · ${esc(p.sub||p.cat)} · <button type="button" class="smallbtn" onclick="copyShopLink('${shopSlug(p.shop)}')">🔗 Copy Shop Link</button></div><h2 style="margin:8px 0">${esc(p.name)}</h2>
  ${ratingHtml(p)}
  <div class="price" style="font-size:30px;margin:14px 0"><small>PKR</small> ${Number(p.price).toLocaleString()}</div>
  <p class="muted" style="font-size:15px;line-height:1.6">${esc(p.desc||"")}</p>
@@ -1292,6 +1363,7 @@ function openSellerCenter(tab="dashboard"){
   <div class="stat"><b>${money(commTotal)}</b><span>Sale commission deducted${sellerCommissionFor(shop.name)?" (Rs 5 per order)":" (official shop)"}</span></div>
   <div class="stat"><b>${money(adBalanceForShop(shop))}</b><span>Ad credit balance</span></div></div>
   <p class="muted" style="margin-top:14px"><b>No listing fee.</b> Listings and renewals are free.${sellerCommissionFor(shop.name)?" On each sale, Rs 5 commission is deducted from your payout and the customer pays a Rs 5 service fee.":" This is the official Label via shop — no seller commission is deducted."}</p>
+  <div class="paybox" style="margin-top:16px"><h3>🔗 Your shop link</h3><p style="word-break:break-all"><b>${esc(shopUrl(shop.name))}</b></p><p><button class="smallbtn" onclick="copyShopLink('${shopSlug(shop.name)}')">Copy Shop Link</button> <a class="smallbtn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Visit my shop "+shop.name+" on Label via: "+shopUrl(shop.name))}">Share on WhatsApp</a> <button class="smallbtn" onclick="closeDash();visitShopSlug('${shopSlug(shop.name)}')">Open My Shop</button></p></div>
   <p style="margin-top:18px"><button class="cta" onclick="openSellerCenter('listings')">+ Add Listing</button></p>
   ${mine.some(p=>(p.stock??100)<5)?`<p class="muted" style="margin-top:14px;color:#b3261e">⚠ Some listings are low on stock.</p>`:""}`;
  }else if(tab==="listings"){
@@ -1355,7 +1427,7 @@ function openSellerCenter(tab="dashboard"){
   <button class="bigbtn gold">Save Shop Info</button></form>`;
  }
  document.getElementById("dashRoot").innerHTML=`<div class="dashview"><div class="dash-top"><div><b>Label <span class="gold">via</span></b> · Seller Dashboard<br><small>${esc(shop.name)} — Shop Manager</small></div>
- <div><button class="hbtn gold" onclick="closeDash()">← Back to Store</button></div></div>
+ <div><button class="hbtn" onclick="copyShopLink('${shopSlug(shop.name)}')">🔗 Copy Shop Link</button> <button class="hbtn gold" onclick="closeDash()">← Back to Store</button></div></div>
  <div class="dash-wrap"><aside class="dash-side">${sellerTabs(tab)}</aside><main class="dash-main">${body}</main></div></div>`;
  document.body.style.overflow="hidden";window.scrollTo(0,0);
  if(tab==="info")setPhoneField("siPhone",shop.whatsapp||shop.phone||"");
@@ -1663,8 +1735,10 @@ $("#searchInput").addEventListener("input",e=>{
   const box=$("#suggest");
   if(!searchTerm){box.classList.remove("open");return}
   const q=searchTerm.toLowerCase();
-  const hits=products().map(p=>({p,sc:searchScore(p,norm(q))})).filter(o=>o.sc>12).sort((a,b)=>b.sc-a.sc).slice(0,6).map(o=>o.p);
-  box.innerHTML=hits.length?hits.map(p=>`<button onclick="document.getElementById('suggest').classList.remove('open');openProduct('${p.id}')"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"><span><b>${esc(p.name)}</b><br><small>${esc(p.shop)} · ${money(p.price)}</small></span></button>`).join("")
+  const shopHits=matchingShops(searchTerm).slice(0,3);
+  const hits=products().map(p=>({p,sc:searchScore(p,norm(q))})).filter(o=>o.sc>12).sort((a,b)=>((isPromoted(b.p)?1:0)-(isPromoted(a.p)?1:0))||b.sc-a.sc).slice(0,6).map(o=>o.p);
+  const shopHtml=shopHits.map(sh=>`<button class="shop-suggest" onclick="document.getElementById('suggest').classList.remove('open');visitShopSlug('${sh.slug}')"><span class="shop-avatar" style="width:38px;height:38px;flex-basis:38px;font-size:17px">${esc(sh.name.trim().charAt(0).toUpperCase())}</span><span><b>${esc(sh.name)}</b><br><small>🏪 Shop · ${sh.listings} listings · #/shop/${sh.slug}</small></span></button>`).join("");
+  box.innerHTML=(shopHtml||hits.length)?shopHtml+hits.map(p=>`<button onclick="document.getElementById('suggest').classList.remove('open');openProduct('${p.id}')"><img loading="lazy" src="${p.img}" alt="${esc(p.name)}"><span><b>${esc(p.name)}</b>${isPromoted(p)?' <small style="color:#b8860b"><b>Sponsored</b></small>':""}<br><small>${esc(p.shop)} · ${money(p.price)}</small></span></button>`).join("")
    :`<button onclick="document.getElementById('suggest').classList.remove('open')">No matches for “${esc(searchTerm)}”</button>`;
   box.classList.add("open");
  },160);
@@ -1673,5 +1747,5 @@ document.addEventListener("click",e=>{if(!e.target.closest(".searchbox"))$("#sug
 $("#searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#suggest").classList.remove("open");$("#shopSection").scrollIntoView({behavior:"smooth"})}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(document.querySelector(".dashview")&&!$("#modalRoot").innerHTML)closeDash();else closeAll()}});
 $("#heroChips").innerHTML=BASE.slice(0,4).map(p=>`<div class="chip" role="button" tabindex="0" aria-label="${esc(p.name)}" onclick="openProduct('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct('${p.id}')}"><img loading="eager" decoding="async" width="300" height="220" src="${p.img}" alt="${esc(p.name)}"><b>${esc(p.name.split(" ").slice(0,4).join(" "))}</b><span>${money(p.price)}</span></div>`).join("");
-renderHeader();renderCats();render();renderBasket();
+renderHeader();renderCats();render();renderBasket();handleHashRoute();
 </script></body></html>
