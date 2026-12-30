@@ -513,7 +513,7 @@ const SELLER_SALE_COMMISSION=5,CUSTOMER_SERVICE_FEE=5; /* Per seller order/parce
 const SELLER_REG={freeFirst:2000,feeAfter:2000}; /* First 2000 sellers: no account creation fee. After that the fee can return (feeAfter). */
 const AD_CREDIT_REFERRAL=1000,AD_CLICK_COST=5; /* Referral reward Rs 1000 ad credit; promoted listing charge Rs 5 per click (editable). */
 function sellerCommissionFor(shopName){return shopName==="Label via"?0:SELLER_SALE_COMMISSION}
-function sellerRegInfo(){const count=sellers.length;const free=count<SELLER_REG.freeFirst;return{count,free,remaining:Math.max(0,SELLER_REG.freeFirst-count),fee:free?0:SELLER_REG.feeAfter}}
+function sellerRegInfo(){const count=sellers.filter(x=>String(x.accountEmail||x.email||"").toLowerCase()!==OWNER_EMAIL&&x.name!=="Label via").length;const free=count<SELLER_REG.freeFirst;return{count,free,remaining:Math.max(0,SELLER_REG.freeFirst-count),fee:free?0:SELLER_REG.feeAfter}}
 function norm(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const dp=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=0;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return dp[a.length][b.length]}
 function searchScore(p,q){
@@ -677,7 +677,8 @@ function phoneVal(id){const n=$("#"+id).value.trim().replace(/[^0-9]/g,"").repla
 function normalizeWhatsApp(v){const d=String(v||"").replace(/\D/g,"");return d?("+"+d):""}
 function validWhatsApp(v){const d=String(v||"").replace(/\D/g,"");return d.length>=8&&d.length<=15&&!d.startsWith("0")}
 function setPhoneField(id,full){const v=normalizeWhatsApp(full);if(!v)return;const codes=[...new Set(COUNTRIES.map(c=>c[1]))].sort((a,b)=>b.length-a.length);const code=codes.find(c=>v.startsWith(c));const sel=$("#"+id+"Code"),inp=$("#"+id);if(code&&sel)sel.value=code;if(inp)inp.value=code?v.slice(code.length):v.replace(/^\+/,"")}
-function sellerRecordForShop(shopName){return sellers.find(x=>x.name===shopName)||null}
+function officialShop(){return{name:"Label via",cat:"Beauty & Personal Care",country:"Pakistan",city:"Lahore",phone:OWNER_WHATSAPP,whatsapp:OWNER_WHATSAPP,email:OWNER_EMAIL,accountEmail:OWNER_EMAIL,ownerName:(user&&user.name)||"Label via Owner",verification:"Owner shop — verified",official:true,...load("lv_official_shop",{}),name:"Label via",email:OWNER_EMAIL,accountEmail:OWNER_EMAIL,official:true}}
+function sellerRecordForShop(shopName){if(shopName==="Label via")return officialShop();return sellers.find(x=>x.name===shopName)||null}
 function sellerWhatsAppForShop(shopName,product){
  if(shopName==="Label via")return OWNER_WHATSAPP;
  const fromProduct=product&&(product.sellerWhatsApp||product.whatsapp||product.shopWhatsApp||product.sellerPhone||product.shopPhone);
@@ -725,15 +726,16 @@ function recordLogin(email,method){if(!email)return;const now=new Date().toISOSt
 function recordFailedLogin(email,method){const key=String(email||"").trim().toLowerCase();if(!key||!key.includes("@"))return;const now=new Date().toISOString();const acc=accountRecord(key);if(acc){markAccount(key,{failedAttempts:(acc.failedAttempts||0)+1,lastFailedAt:now,lastFailedMethod:method||"Login"})}else{const f=load("lv_failed_logins",{});const prev=f[key]||{};f[key]={failedAttempts:(prev.failedAttempts||0)+1,lastFailedAt:now,lastFailedMethod:method||"Login"};save("lv_failed_logins",f)}}
 function verificationGate(action){
  if(!user){toast("Please login first.");openLogin();return false}
+ if(isOwner())return true; /* Owner's official shop needs no seller registration/verification flow. */
  if(!isEmailVerified()){toast("Please verify your email with the 6-digit Email OTP first. You can browse freely, but "+action+" needs a verified email.");openLogin("login","otp");const i=$("#otpIdentifier");if(i)i.value=user.email;return false}
  return true;
 }
 function afterLogin(method){
  if(user&&user.email&&isEmailVerified())recordLogin(user.email,method||"Login");
  closeAll();renderHeader();renderCats();
- toast(isOwner()?"Welcome, Owner! Owner Panel is in the top bar.":"Welcome, "+user.name+"! You are logged in.");
+ toast(isOwner()?"Welcome, Owner! Owner Panel and Shop Manager are in your profile menu.":"Welcome, "+user.name+"! You are logged in.");
 }
-function myShop(){return user?sellers.find(s=>s.email===user.email||s.accountEmail===user.email):null}
+function myShop(){if(!user)return null;if(isOwner())return officialShop();const em=String(user.email||"").toLowerCase();return sellers.find(s=>String(s.email||"").toLowerCase()===em||String(s.accountEmail||"").toLowerCase()===em)||null}
 function profilePhone(){const shop=myShop();return (user&&user.phone)||profile.phone||(shop&&shop.phone)||""}
 function toggleProfileMenu(e){if(e)e.stopPropagation();const m=$("#profileMenu");if(m)m.hidden=!m.hidden}
 function saveProfilePhone(){const v=$("#profilePhoneInput").value.trim();if(!v){toast("Enter your phone number.");return}user.phone=v;save("lv_user",user);markAccount(user.email,{phone:v});profile={...profile,phone:v};save("lv_profile",profile);renderHeader();toast("Phone number saved.")}
@@ -750,7 +752,8 @@ function renderHeader(){
    <p>${esc(user.email||"")}</p>
    <p>${phone?esc(phone):"Phone number not added yet"}</p><p class="muted">Email: ${isEmailVerified()?"✅ Verified":"❌ Not verified"}</p>
    ${shop?`<p>Shop: <b>${esc(shop.name)}</b></p>`:""}
-   <button class="pm-btn" onclick="openSellerCenter()">🏪 Shop Manager</button>
+   ${isOwner()?`<button class="pm-btn" onclick="document.getElementById('profileMenu').hidden=true;openOwner()">👑 Owner Panel</button>`:""}
+   <button class="pm-btn" onclick="document.getElementById('profileMenu').hidden=true;openSellerCenter()">🏪 Shop Manager</button>
    <button class="pm-btn" onclick="copyText(inviteLink());toast('Invite link copied — earn Rs 1,000 ad credit per joined user')">🔗 Copy Invite Link (Rs 1,000 ad credit)</button>
    <a class="pm-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("Join Label via with my invite link: "+inviteLink())}">💬 Share Invite on WhatsApp</a>
    <a class="pm-btn" style="text-decoration:none" href="orders.html" target="_blank" rel="noopener">📦 My Orders &amp; Tracking</a>
@@ -1060,6 +1063,7 @@ function onGoogleCredential(resp){
 }
 function logout(){user=null;localStorage.removeItem("lv_user");localStorage.removeItem("lv_supabase_session");renderHeader();toast("Logged out. See you soon!")}
 function openSeller(){
+ if(isOwner()){openSellerCenter();return} /* Official Label via shop already belongs to owner. */
  if(!verificationGate("become a seller"))return
  if(myShop()){openSellerCenter();return}
  pendingDoc="";pendingDocName="";pendingRegShot="";sellerStep=1;
@@ -1192,7 +1196,7 @@ function doSeller(e){e.preventDefault();
  for(let step=1;step<=4;step++){
   if(!validateSellerStep(step)){goSellerStep(step);validateSellerStep(step);return false}
  }
- if(sellers.some(x=>norm(x.name)===norm($("#shopName").value.trim()))){toast("This shop name is already taken. Please choose another.");goSellerStep(1);return false}
+ if(norm($("#shopName").value.trim())==="label via"||sellers.some(x=>norm(x.name)===norm($("#shopName").value.trim()))){toast("This shop name is already taken. Please choose another.");goSellerStep(1);return false}
  const _spam=spamCheck($("#shopName").value);if(!_spam.ok){toast("Shop name cannot contain "+_spam.flags.join(", ")+".");goSellerStep(1);return false}
  const shop={name:$("#shopName").value.trim(),cat:$("#shopCat").value,country:$("#shopCountry").value,city:$("#shopCity").value.trim(),
   phone:phoneVal("shopPhone"),whatsapp:phoneVal("shopPhone"),email:$("#shopEmail").value.trim().toLowerCase(),accountEmail:user.email,
@@ -1284,17 +1288,17 @@ function openSellerCenter(tab="dashboard"){
   body=`<h2>Dashboard</h2><p class="muted">${esc(shop.name)} · ${esc(shop.verification||"")}</p><div class="statgrid"><div class="stat"><b>${mine.length}</b><span>Listings</span></div>
   <div class="stat"><b>${myOrders.length}</b><span>Orders</span></div><div class="stat"><b>${units}</b><span>Units sold</span></div>
   <div class="stat"><b>${money(shopSales(shop))}</b><span>Total sales</span></div>
-  <div class="stat"><b>${money(shopSales(shop)-commTotal)}</b><span>Net earnings (after Rs 5/order commission)</span></div>
-  <div class="stat"><b>${money(commTotal)}</b><span>Sale commission deducted (Rs 5 per order)</span></div>
+  <div class="stat"><b>${money(shopSales(shop)-commTotal)}</b><span>Net earnings${commTotal?" (after Rs 5/order commission)":" (no commission on official shop)"}</span></div>
+  <div class="stat"><b>${money(commTotal)}</b><span>Sale commission deducted${sellerCommissionFor(shop.name)?" (Rs 5 per order)":" (official shop)"}</span></div>
   <div class="stat"><b>${money(adBalanceForShop(shop))}</b><span>Ad credit balance</span></div></div>
-  <p class="muted" style="margin-top:14px"><b>No listing fee.</b> Listings and renewals are free. On each sale, Rs 5 commission is deducted from your payout and the customer pays a Rs 5 service fee.</p>
+  <p class="muted" style="margin-top:14px"><b>No listing fee.</b> Listings and renewals are free.${sellerCommissionFor(shop.name)?" On each sale, Rs 5 commission is deducted from your payout and the customer pays a Rs 5 service fee.":" This is the official Label via shop — no seller commission is deducted."}</p>
   <p style="margin-top:18px"><button class="cta" onclick="openSellerCenter('listings')">+ Add Listing</button></p>
   ${mine.some(p=>(p.stock??100)<5)?`<p class="muted" style="margin-top:14px;color:#b3261e">⚠ Some listings are low on stock.</p>`:""}`;
  }else if(tab==="listings"){
   body=`<h2>Listings</h2><p class="muted">Add a listing the Etsy way: pictures &amp; alt text first, then title, description, category and price. <b>No listing fee.</b> Your listing stays live for 2 months, renews free automatically when it sells, and you can renew manually anytime — all free. On each sale, Rs 5 commission is deducted from your payout and the customer pays a Rs 5 service fee.</p>
   ${listingFormHtml(shop.name)}
   <h3 style="margin:22px 0 8px">Your listings (${mine.length})</h3>
-  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Expiry / Renew Date</th><th>Listing Fee</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.alt||p.name)}"></td><td>${esc(p.name)}${p.sku?`<br><small>SKU: ${esc(p.sku)}</small>`:""}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td>${p.expiresAt?fmtDay(p.expiresAt)+(listingExpired(p)?' <b style="color:#b3261e">Expired</b>':""):"—"}${p.renewals?`<br><small>Renewed ${p.renewals} time(s)</small>`:""}</td><td>No listing fee</td><td><button class="smallbtn" onclick="renewListing('${p.id}')">Renew (free)</button> <button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
+  ${mine.length?`<table><tr><th></th><th>Product</th><th>Price</th><th>Stock</th><th>Expiry / Renew Date</th><th>Listing Fee</th><th></th></tr>${mine.map(p=>`<tr><td><img loading="lazy" src="${p.img}" alt="${esc(p.alt||p.name)}"></td><td>${esc(p.name)}${p.sku?`<br><small>SKU: ${esc(p.sku)}</small>`:""}</td><td>${money(p.price)}</td><td>${p.stock??100}</td><td>${p.expiresAt?fmtDay(p.expiresAt)+(listingExpired(p)?' <b style="color:#b3261e">Expired</b>':""):"—"}${p.renewals?`<br><small>Renewed ${p.renewals} time(s)</small>`:""}</td><td>No listing fee</td><td>${p.expiresAt?`<button class="smallbtn" onclick="renewListing('${p.id}')">Renew (free)</button>`:`<small>Official listing</small>`} <button class="smallbtn danger" onclick="deleteProduct('${p.id}');openSellerCenter('listings')">Delete</button></td></tr>`).join("")}</table>`:`<p class="muted">No listings yet — add your first product above.</p>`}`;
  }else if(tab==="orders"){
   body=`<h2>Orders</h2>`+(myOrders.length?`<table><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr>${myOrders.map(o=>`<tr><td>${o.id}<br><small>${o.date}</small></td><td>${esc(o.customer)}<br><small>${esc(o.phone)}</small><br><small>${esc(o.address)}</small></td><td>${o.items.filter(i=>i.shop===shop.name).map(i=>esc(i.name)+" x "+i.qty).join("<br>")}</td><td>${money(o.total)}</td><td>${esc(o.paymentStatus||"")}${o.paymentScreenshot?`<br><img src="${o.paymentScreenshot}" alt="Payment screenshot" style="width:70px;height:70px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(o.status)}</td></tr>`).join("")}</table>`:`<p class="muted">No orders yet. Share your shop link to get your first order.</p>`);
  }else if(tab==="payouts"){
@@ -1343,7 +1347,7 @@ function openSellerCenter(tab="dashboard"){
   <button class="bigbtn gold">Save Payment Settings</button></form>`;
  }else{
   body=`<h2>Shop Info</h2><form onsubmit="return saveShopInfo(event)">
-  <div class="field"><label>Shop name</label><input id="siName" value="${esc(shop.name)}" required></div>
+  <div class="field"><label>Shop name</label><input id="siName" value="${esc(shop.name)}" required ${shop.official?"readonly":""}>${shop.official?`<p class="muted">Official shop name is fixed so your 12 listings stay connected.</p>`:""}</div>
   <div class="field"><label>Category</label><select id="siCat"><option>Everything / Multiple Categories</option>${DEPTS.map(([n])=>`<option ${shop.cat===n?"selected":""}>${n}</option>`).join("")}</select></div>
   <div class="field"><label>City</label><input id="siCity" value="${esc(shop.city)}" required></div>
   ${phoneField("siPhone","WhatsApp number * (with country code)")}
@@ -1357,7 +1361,7 @@ function openSellerCenter(tab="dashboard"){
  if(tab==="info")setPhoneField("siPhone",shop.whatsapp||shop.phone||"");
  if(tab==="listings")initListingForm(shop.name)
 }
-function savePayoutInfo(e){e.preventDefault();const shop=myShop();shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();save("lv_sellers",sellers);toast("Payment settings saved.");return false}
+function savePayoutInfo(e){e.preventDefault();const shop=myShop();if(!shop)return false;shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();if(shop.official)save("lv_official_shop",shop);else save("lv_sellers",sellers);toast("Payment settings saved.");return false}
 
 /* ===== Etsy-style listing flow — NO listing fee ===== */
 const LISTING_DAYS=60; /* Listing live 2 months (60 days), renews FREE on sale, after 2 months, or manually anytime. Commission per sale: Rs 5 seller + Rs 5 customer. */
@@ -1563,11 +1567,12 @@ function addListing(e,shopName){e.preventDefault();
  localStorage.removeItem(listingDraftKey(shopName));listingPhotos=[];
  renderCats();render();toast("Listing published free! No listing fee. Expires "+fmtDay(p.expiresAt)+".");openSellerCenter("listings");return false;
 }
-function saveShopInfo(e){e.preventDefault();const shop=myShop();const old=shop.name;
+function saveShopInfo(e){e.preventDefault();const shop=myShop();if(!shop)return false;const old=shop.name;
  if(!validWhatsApp(phoneVal("siPhone"))){toast("Please enter a valid WhatsApp number with country code.");$("#siPhone").focus();return false}
- shop.name=$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.phone=phoneVal("siPhone");shop.whatsapp=phoneVal("siPhone");
- custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});orders.forEach(o=>o.items.forEach(i=>{if(i.shop===old)i.shop=shop.name}));save("lv_orders",orders);save("lv_products",custom);
- save("lv_sellers",sellers);renderCats();render();toast("Shop info saved.");openSellerCenter("info");return false;
+ shop.name=shop.official?"Label via":$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.phone=phoneVal("siPhone");shop.whatsapp=phoneVal("siPhone");
+ if(!shop.official){custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});orders.forEach(o=>o.items.forEach(i=>{if(i.shop===old)i.shop=shop.name}));save("lv_orders",orders);save("lv_products",custom);save("lv_sellers",sellers)}
+ else save("lv_official_shop",shop);
+ renderCats();render();toast("Shop info saved.");openSellerCenter("info");return false;
 }
 function deleteProduct(id){if(!confirm("Delete this product?"))return;delete basket[id];save("lv_basket",basket);favs=favs.filter(f=>f!==id);save("lv_favs",favs);
  if(custom.some(p=>p.id===id)){custom=custom.filter(p=>p.id!==id);save("lv_products",custom)}
@@ -1584,7 +1589,7 @@ function openOwner(tab="stats"){
   body=`<div class="statgrid"><div class="stat"><b>${all.length}</b><span>Products live</span></div>
   <div class="stat"><b>${orders.length}</b><span>Orders</span></div>
   <div class="stat"><b>${money(revenue)}</b><span>Total order value</span></div>
-  <div class="stat"><b>${sellers.length+1}</b><span>Shops (incl. Label via)</span></div>
+  <div class="stat"><b>${sellers.filter(x=>String(x.accountEmail||x.email||"").toLowerCase()!==OWNER_EMAIL&&x.name!=="Label via").length+1}</b><span>Shops (incl. Label via)</span></div>
   <div class="stat"><b>${favs.length}</b><span>Favourites on this device</span></div></div>
   <p class="muted" style="margin-top:16px">Orders placed on this website appear in the Orders tab. New sellers appear in the Sellers tab.</p>`;
 }else if(tab==="users"){
@@ -1628,8 +1633,8 @@ function openOwner(tab="stats"){
  }else{
   body=`<table><tr><th>Shop</th><th>Category</th><th>City / Country</th><th>WhatsApp</th><th>Email</th><th>Verification</th><th>Joined</th></tr>
   <tr><td><b>Label via</b> (owner shop)</td><td>Beauty &amp; Personal Care</td><td>Lahore, Pakistan</td><td>+923396401020</td><td>${OWNER_EMAIL}</td><td>Owner</td><td>—</td></tr>
-  ${sellers.map(s=>`<tr><td>${esc(s.name)}${s.ownerName?`<br><small>${esc(s.ownerName)}</small>`:""}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.whatsapp||s.phone||"")}</td><td>${esc(s.email)}</td><td>${esc(s.verification||"Verification pending")}${s.idNumber?`<br><small>ID: ${esc(s.idNumber)}</small>`:""}${s.doc?(/^data:application\/pdf/i.test(s.doc)||/\.pdf$/i.test(s.docName||"")?`<br><a href="${s.doc}" target="_blank" rel="noopener">📄 ${esc(s.docName||"Document PDF")}</a>`:`<br><img src="${s.doc}" alt="Seller verification document" style="width:80px;height:80px;object-fit:cover;border-radius:10px">${s.docName?`<br><small>${esc(s.docName)}</small>`:""}`):""}${s.registrationPaymentStatus?`<br><small>${esc(s.registrationPaymentStatus)}</small>`:""}${s.registrationPaymentScreenshot?`<br><img src="${s.registrationPaymentScreenshot}" alt="Seller registration payment screenshot" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
-  ${sellers.length?"":`<p class="muted" style="margin-top:12px">No other sellers have registered on this device yet.</p>`}`;
+  ${sellers.filter(s=>String(s.accountEmail||s.email||"").toLowerCase()!==OWNER_EMAIL&&s.name!=="Label via").map(s=>`<tr><td>${esc(s.name)}${s.ownerName?`<br><small>${esc(s.ownerName)}</small>`:""}</td><td>${esc(s.cat)}</td><td>${esc(s.city)}, ${esc(s.country||"")}</td><td>${esc(s.whatsapp||s.phone||"")}</td><td>${esc(s.email)}</td><td>${esc(s.verification||"Verification pending")}${s.idNumber?`<br><small>ID: ${esc(s.idNumber)}</small>`:""}${s.doc?(/^data:application\/pdf/i.test(s.doc)||/\.pdf$/i.test(s.docName||"")?`<br><a href="${s.doc}" target="_blank" rel="noopener">📄 ${esc(s.docName||"Document PDF")}</a>`:`<br><img src="${s.doc}" alt="Seller verification document" style="width:80px;height:80px;object-fit:cover;border-radius:10px">${s.docName?`<br><small>${esc(s.docName)}</small>`:""}`):""}${s.registrationPaymentStatus?`<br><small>${esc(s.registrationPaymentStatus)}</small>`:""}${s.registrationPaymentScreenshot?`<br><img src="${s.registrationPaymentScreenshot}" alt="Seller registration payment screenshot" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:""}</td><td>${esc(s.joined||"")}</td></tr>`).join("")}</table>
+  ${sellers.some(s=>String(s.accountEmail||s.email||"").toLowerCase()!==OWNER_EMAIL&&s.name!=="Label via")?"":`<p class="muted" style="margin-top:12px">No other sellers have registered on this device yet.</p>`}`;
  }
  modal(`<h2>Owner Panel</h2><p class="muted">Manage your whole marketplace — only you can see this.</p>${ownerTabs(tab)}${body}`,true);
 }
