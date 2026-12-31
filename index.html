@@ -708,6 +708,56 @@ return `<div class="paychoices" role="group" aria-label="Choose how to pay">
 /* ===== SAMPLE listings: one per subcategory so no section looks empty.
    Clearly labelled SAMPLE, shop "Sample Shop", no rating, cannot be ordered.
    Remove this block (and .concat(SAMPLES) in products()) when real sellers fill the sections. ===== */
+
+/* Correct picture per label — keyword map, specific first. Used by samples + journey. */
+const LV_IMG_MAP=[
+["coffee & cake","photo-1509042239860-f550ce710b93"],["car care","photo-1607860108855-64acf2078ed9"],["baby care kit","photo-1519689680058-324335c77eba"],["baby clothing set","photo-1522771930-78848d9293e8"],["pet food pack","photo-1450778869180-41d0601e046e"],["pet toy","photo-1548199973-03cce0bbc87b"],
+["frozen snacks","photo-1563805042-7684c019e1cb"],["snack hamper","photo-1599490659213-e2b9527bd087"],["wall decor","photo-1513519245088-0e12902e5a38"],["cleaning essentials","photo-1581578731548-c64695cc6952"],["home storage","photo-1584589167171-541ce45f1eea"],["car seat","photo-1503376780353-7e6692767b70"],["bike helmet","photo-1557803175-2358fb1a4c5f"],["baby clothing","photo-1522771930-78848d9293e8"],["soft baby toy","photo-1606092195730-5d7b9af1efc5"],["pet leash","photo-1601758228041-f3b2795255f1"],["pet bed","photo-1548199973-03cce0bbc87b"],["pet toy","photo-1450778869180-41d0601e046e"],["pet shampoo","photo-1516734212186-a967f81ad0d7"],["clothing","photo-1445205170230-053b83016050"],
+["burger","photo-1568901346375-23c9450c58cd"],["biryani","photo-1563379091339-03b21ab4a4f8"],["salad","photo-1512621776951-a57141f2eefd"],
+["milk","photo-1550583724-b2692b85b150"],["dairy","photo-1550583724-b2692b85b150"],["egg","photo-1582722872445-44dc5f7e3c8f"],["yogurt","photo-1488477181946-6428a0291777"],["cheese","photo-1486297678162-eb2a19b0a32d"],["butter","photo-1589985270826-4b7bb135bc9d"],
+["chicken pack","photo-1587593810167-a84920ea0781"],["meat","photo-1607623814075-e51df1bdc82f"],["beef","photo-1607623814075-e51df1bdc82f"],["mutton","photo-1607623814075-e51df1bdc82f"],["fish","photo-1519708227418-c8fd9a32b7a2"],["poultry","photo-1587593810167-a84920ea0781"],
+["cooking oil","photo-1474979266404-7eaacbcd87c5"],["olive oil","photo-1474979266404-7eaacbcd87c5"],["ghee","photo-1631452180519-c014fe946bc7"],["banaspati","photo-1474979266404-7eaacbcd87c5"],
+["basmati","photo-1586201375761-83865001e31c"],["rice","photo-1586201375761-83865001e31c"],["atta","photo-1627485937980-221c88ac04f2"],["flour","photo-1627485937980-221c88ac04f2"],["daal","photo-1515543904379-3d757afe72e4"],["pulses","photo-1515543904379-3d757afe72e4"],["sugar","photo-1581441363689-1790c9d1a0c7"],
+["spice","photo-1596040033229-a9821ebd058d"],["masala","photo-1596040033229-a9821ebd058d"],["salt","photo-1626200419199-391ae4be7a41"],
+["fruit","photo-1490474418585-ba9bad8fd0ea"],["vegetable","photo-1540420773420-3366772f4999"],["herb","photo-1466692476868-aef1dfb1e735"],["dry fruit","photo-1596591606975-97ee5cef3a1e"],
+["juice","photo-1600271886742-f049cd451bba"],["soft drink","photo-1554866585-cd94860890b7"],["tea","photo-1544787219-7f47ccb76574"],["coffee","photo-1509042239860-f550ce710b93"],["drink","photo-1544145945-f90425340c7e"],
+["biscuit","photo-1499636136210-6f4ee915583e"],["chips","photo-1566478989037-eec170784d0b"],["chocolate","photo-1511381939415-e44015466834"],["namkeen","photo-1599490659213-e2b9527bd087"],["snack","photo-1566478989037-eec170784d0b"],
+["frozen paratha","photo-1565557623262-b51c2513a641"],["nugget","photo-1562967914-608f82629710"],["ice cream","photo-1563805042-7684c019e1cb"],["frozen","photo-1563805042-7684c019e1cb"],
+["detergent","photo-1610557892470-55d9e80c0bce"],["dish wash","photo-1583947215259-38e31be8751f"],["tissue","photo-1584556812952-905ffd0c611a"],["cleaner","photo-1583947215259-38e31be8751f"],["household","photo-1583947215259-38e31be8751f"],
+["honey","photo-1587049352846-4a222e784d38"],["jam","photo-1474979266404-7eaacbcd87c5"],["sauce","photo-1472476443507-c7a5948772fc"],["canned","photo-1542838132-92c53300491e"],["grocery basket","photo-1542838132-92c53300491e"],
+["pizza","photo-1513104890138-7c749659a591"],["pasta","photo-1473093295043-cdd812d0e601"],["lasagna","photo-1574894709920-11b28e7367e3"],["sandwich","photo-1528735602780-2552fd46c7af"],["fries","photo-1573080496219-bb080dd4f877"],["shake","photo-1572490122747-3968b75cc699"],["fried chicken","photo-1562967914-608f82629710"],["wrap","photo-1565299585323-38d6b0865b47"],["soup","photo-1547592166-23ac45744acd"],["noodle","photo-1585032226651-759b368d7246"],["chowmein","photo-1585032226651-759b368d7246"],["dumpling","photo-1496116218417-1a781b1c416c"],["cake","photo-1578985545062-69928b1d9587"],["dessert","photo-1551024506-0bccd828d307"],["karahi","photo-1565557623262-b51c2513a641"],["nihari","photo-1547592180-85f173990554"],["haleem","photo-1547592180-85f173990554"],["roti","photo-1509440159596-0249088772ff"],["naan","photo-1509440159596-0249088772ff"],["croissant","photo-1555507036-ab1f4038808a"],["steak","photo-1600891964092-4316c288032e"],["kebab","photo-1555939594-58d7cb561ad1"],["tikka","photo-1599487488170-d11ec9c172f0"],["family meal","photo-1563379091339-03b21ab4a4f8"],["takeaway","photo-1525755662778-989d0524087e"],["chef special","photo-1473093295043-cdd812d0e601"],["dinner for two","photo-1414235077428-338989a2e8c0"],
+["smartphone","photo-1511707171634-5f897ff02aa9"],["mobile","photo-1511707171634-5f897ff02aa9"],["laptop","photo-1496181133206-80ce9b88a853"],["computer","photo-1496181133206-80ce9b88a853"],["desktop","photo-1587831990711-23ca6441447b"],["monitor","photo-1527443224154-c4a3942d3acf"],["keyboard","photo-1587829741301-dc798b83add3"],
+["earbud","photo-1590658268037-6bf12165a8df"],["headphone","photo-1583394838336-acd977736f90"],["speaker","photo-1608043152269-423dbba4e7e1"],["soundbar","photo-1545454675-3531b543be5d"],["audio","photo-1590658268037-6bf12165a8df"],
+["camera","photo-1516035069371-29a1b244cc32"],["lens","photo-1617005082133-548c4dd27f35"],["power bank","photo-1609091839311-d5365f9ff1c5"],["memory card","photo-1597872200969-2b65d56bd16b"],["adapter","photo-1583863788434-e58a36330cf0"],["cable","photo-1583863788434-e58a36330cf0"],["phone cover","photo-1601593346740-925612772716"],["charger","photo-1583863788434-e58a36330cf0"],
+["smart watch","photo-1546868871-7041f2a55e12"],["tablet","photo-1544244015-0df4b3ffc6b0"],["gaming","photo-1493711662062-fa541adb3fc8"],["smart home","photo-1558002038-1055907df827"],
+["jacket","photo-1551028719-00167b16eac5"],["dress","photo-1529139574466-a303027c1d8b"],["shirt","photo-1596755094514-f87e34085b2c"],["t-shirt","photo-1521572163474-6864f9cf17ab"],["jeans","photo-1542272604-787c3835535d"],["kurta","photo-1622122201714-77da0ca8e5d2"],["abaya","photo-1583391733956-6c78276477e2"],["saree","photo-1610189844806-e37a7f2c3a6b"],["kids clothing","photo-1519238263530-99bdd11df2ea"],["shoe","photo-1542291026-7eec264c27ff"],["sneaker","photo-1542291026-7eec264c27ff"],["sandal","photo-1603487742131-4160ec999306"],["heel","photo-1543163521-1bf539c55dd2"],["handbag","photo-1584917865442-de89df76afd3"],["backpack","photo-1553062407-98eeb64c6a62"],["wallet","photo-1627123424574-724758594e93"],["travel bag","photo-1553062407-98eeb64c6a62"],["bag","photo-1584917865442-de89df76afd3"],["watch","photo-1523170335258-f5ed11844a49"],["necklace","photo-1599643478518-a784e5dc4c8f"],["ring","photo-1515562141207-7a88fb7ce338"],["bracelet","photo-1611591437281-460bfbe1220a"],["jewellery","photo-1515562141207-7a88fb7ce338"],["men","photo-1551028719-00167b16eac5"],["women","photo-1529139574466-a303027c1d8b"],
+["sofa","photo-1555041469-a586c61ea9bc"],["bed","photo-1522771739844-6a9f6d5f14af"],["table","photo-1519710164239-da123dc03ef4"],["chair","photo-1592078615290-033ee584e267"],["furniture","photo-1555041469-a586c61ea9bc"],["cookware","photo-1585515320310-259814833e62"],["kitchen appliance","photo-1556911220-bff31c812dba"],["crockery","photo-1603199506016-b9a594b593c0"],["kitchen appliance","photo-1556911220-bff31c812dba"],["wall art","photo-1513519245088-0e12902e5a38"],["lamp","photo-1507473885765-e6ed057f782c"],["curtain","photo-1519710164239-da123dc03ef4"],["rug","photo-1600166898405-da9535204843"],["decor","photo-1493663284031-b7e3aefcae8e"],["bed sheet","photo-1522771739844-6a9f6d5f14af"],["pillow","photo-1584100936595-c0654b55a2e2"],["blanket","photo-1580301762395-83604735c1d9"],["mattress","photo-1505693416388-ac5ce068fe85"],["bedding","photo-1522771739844-6a9f6d5f14af"],["vacuum","photo-1558317374-067fb5f30001"],["mop","photo-1581578731548-c64695cc6952"],["organizer","photo-1584589167171-541ce45f1eea"],["storage","photo-1584589167171-541ce45f1eea"],["tool","photo-1504148455328-c376907d081c"],["lighting","photo-1507473885765-e6ed057f782c"],["garden","photo-1416879595882-3373a0480b5b"],
+["face cream","photo-1620916566398-39f1143ab7be"],["serum","photo-1620916566398-39f1143ab7be"],["sunscreen","photo-1556228720-195a672e8a03"],["cleanser","photo-1556228453-efd6c1ff04f6"],["skin care","photo-1620916566398-39f1143ab7be"],["hair colour","photo-1560066984-138dadb4c035"],["hair oil","photo-1526947425960-945c6e72858f"],["shampoo","photo-1556228720-195a672e8a03"],["conditioner","photo-1526947425960-945c6e72858f"],["hair care","photo-1560066984-138dadb4c035"],["heel balm","photo-1519415943484-9fa1873496d4"],["foot cream","photo-1519415943484-9fa1873496d4"],["foot","photo-1519415943484-9fa1873496d4"],["lipstick","photo-1512496015851-a90fb38ba796"],["foundation","photo-1596462502278-27bfdc403348"],["mascara","photo-1631730486572-226d1f595b68"],["blush","photo-1596462502278-27bfdc403348"],["makeup","photo-1596462502278-27bfdc403348"],["perfume","photo-1541643600914-78b084683601"],["attar","photo-1541643600914-78b084683601"],["body spray","photo-1541643600914-78b084683601"],["deodorant","photo-1541643600914-78b084683601"],["fragrance","photo-1541643600914-78b084683601"],["body lotion","photo-1571781926291-c477ebfd024b"],["soap","photo-1600857544200-b2f666a9a2ec"],["shaving","photo-1503951914875-452162b0f3f1"],["oral","photo-1559591937-abc3a5d51b63"],["personal care","photo-1571781926291-c477ebfd024b"],
+["dumbbell","photo-1517836357463-d25dfeac3438"],["yoga","photo-1571019613454-1cb2f99b2d8b"],["fitness","photo-1517836357463-d25dfeac3438"],["bicycle","photo-1485965120184-e220f721d03e"],["cycling","photo-1485965120184-e220f721d03e"],["helmet","photo-1557803175-2358fb1a4c5f"],["camping","photo-1504280390367-361c6d9f38f4"],["tent","photo-1504280390367-361c6d9f38f4"],["hiking","photo-1551632811-561732d1e306"],["water bottle","photo-1602143407151-7111542de6e8"],["cricket","photo-1531415074968-036ba1b575da"],["football","photo-1579952363873-27f3bade9f55"],["basketball","photo-1546519638-68e109498ffc"],["badminton","photo-1626224583764-f87db24ac4ea"],["skateboard","photo-1547447134-cd3f5c716030"],["swimming","photo-1530549387789-4c1017266635"],["gym bag","photo-1553062407-98eeb64c6a62"],["outdoor","photo-1504280390367-361c6d9f38f4"],["team sports","photo-1531415074968-036ba1b575da"],
+["toy car","photo-1594787318286-3d835c1d207f"],["doll","photo-1566576912321-d58ddd7a6088"],["action figure","photo-1608889825103-eb5a706fc64a"],["plush","photo-1606092195730-5d7b9af1efc5"],["board game","photo-1610890716171-6b1bb98ffd09"],["puzzle","photo-1606092195730-5d7b9af1efc5"],["card game","photo-1511193311914-0346f16efe90"],["video game","photo-1493711662062-fa541adb3fc8"],["learning block","photo-1558060370-d644479cb6f7"],["kids book","photo-1512820790803-83ca734da794"],["art kit","photo-1596461404969-9ae70f2830c1"],["science kit","photo-1532094349884-543bc11b234d"],["remote control","photo-1594787318286-3d835c1d207f"],["party","photo-1530103862676-de8c9debad1d"],["toy","photo-1558060370-d644479cb6f7"],["game","photo-1610890716171-6b1bb98ffd09"],["educational","photo-1558060370-d644479cb6f7"],
+["seat cover","photo-1503376780353-7e6692767b70"],["floor mat","photo-1503376780353-7e6692767b70"],["car charger","photo-1605559424843-9e4c228bf1c2"],["dashboard","photo-1449965408869-eaa3f722e40d"],["car accessories","photo-1503376780353-7e6692767b70"],["bike","photo-1558981403-c5f9899a28bc"],["glove","photo-1583394838336-acd977736f90"],["mirror","photo-1449965408869-eaa3f722e40d"],["car shampoo","photo-1607860108855-64acf2078ed9"],["polish","photo-1607860108855-64acf2078ed9"],["tyre","photo-1578844251758-2f71da64c96f"],["interior cleaner","photo-1607860108855-64acf2078ed9"],["car vacuum","photo-1558317374-067fb5f30001"],["jump starter","photo-1486262715619-67b85e0b08d3"],["tool kit","photo-1504148455328-c376907d081c"],["air compressor","photo-1486262715619-67b85e0b08d3"],["automotive","photo-1503376780353-7e6692767b70"],
+["diaper","photo-1519689680058-324335c77eba"],["baby wipe","photo-1519689680058-324335c77eba"],["baby lotion","photo-1519689680058-324335c77eba"],["baby shampoo","photo-1519689680058-324335c77eba"],["baby care","photo-1519689680058-324335c77eba"],["baby suit","photo-1522771930-78848d9293e8"],["baby shoe","photo-1519238263530-99bdd11df2ea"],["baby cap","photo-1519238263530-99bdd11df2ea"],["baby blanket","photo-1519689680058-324335c77eba"],["feeding bottle","photo-1515488042361-ee00e0ddd4e4"],["baby food","photo-1515488042361-ee00e0ddd4e4"],["sipper","photo-1515488042361-ee00e0ddd4e4"],["high chair","photo-1515488042361-ee00e0ddd4e4"],["feeding","photo-1515488042361-ee00e0ddd4e4"],["soft toy","photo-1606092195730-5d7b9af1efc5"],["rattle","photo-1515488042361-ee00e0ddd4e4"],["play mat","photo-1515488042361-ee00e0ddd4e4"],["baby walker","photo-1519238263530-99bdd11df2ea"],["baby bed","photo-1519689680058-324335c77eba"],["stroller","photo-1591088398332-8a7791972843"],["baby bag","photo-1553062407-98eeb64c6a62"],["safety gate","photo-1519689680058-324335c77eba"],["baby","photo-1519689680058-324335c77eba"],["kids","photo-1519238263530-99bdd11df2ea"],
+["cat food","photo-1514888286974-6c03e2ca1dba"],["dog food","photo-1450778869180-41d0601e046e"],["bird food","photo-1552728089-57bdde30beb3"],["fish food","photo-1522069169874-c58ec4b76be5"],["pet food","photo-1450778869180-41d0601e046e"],["pet shampoo","photo-1516734212186-a967f81ad0d7"],["litter","photo-1514888286974-6c03e2ca1dba"],["grooming","photo-1516734212186-a967f81ad0d7"],["cat toy","photo-1514888286974-6c03e2ca1dba"],["dog toy","photo-1450778869180-41d0601e046e"],["scratcher","photo-1514888286974-6c03e2ca1dba"],["leash","photo-1601758228041-f3b2795255f1"],["collar","photo-1601758228041-f3b2795255f1"],["pet bowl","photo-1601758228041-f3b2795255f1"],["carrier","photo-1601758228041-f3b2795255f1"],["pet bed","photo-1548199973-03cce0bbc87b"],["aquarium","photo-1522069169874-c58ec4b76be5"],["cage","photo-1425082661705-1834bfd09dca"],["pet house","photo-1548199973-03cce0bbc87b"],["pet","photo-1450778869180-41d0601e046e"],
+["solar","photo-1509391366360-2e959784a276"],["inverter","photo-1509391366360-2e959784a276"],["ups service","photo-1509391366360-2e959784a276"],["electrician","photo-1621905251189-08b45d6a269e"],["plumber","photo-1585704032915-c3400ca199e7"],["ac service","photo-1631545806609-24040d63f3c5"],["carpenter","photo-1504148455328-c376907d081c"],["painter","photo-1562259949-e8e7689d7828"],["home repair","photo-1504148455328-c376907d081c"],
+["home cleaning","photo-1581578731548-c64695cc6952"],["sofa cleaning","photo-1555041469-a586c61ea9bc"],["water tank","photo-1585704032915-c3400ca199e7"],["pest","photo-1581578731548-c64695cc6952"],["cleaning","photo-1581578731548-c64695cc6952"],
+["beautician","photo-1560066984-138dadb4c035"],["salon","photo-1560066984-138dadb4c035"],["mehndi","photo-1583939003579-730e3918a45a"],["makeup artist","photo-1487412947147-5cebf100ffc2"],["beauty at home","photo-1560066984-138dadb4c035"],
+["cctv","photo-1557862921-37829c790f19"],["alarm","photo-1558002038-1055907df827"],["gate automation","photo-1558002038-1055907df827"],["security","photo-1557862921-37829c790f19"],
+["car mechanic","photo-1486262715619-67b85e0b08d3"],["bike mechanic","photo-1558981403-c5f9899a28bc"],["car ac","photo-1486262715619-67b85e0b08d3"],["denting","photo-1486262715619-67b85e0b08d3"],["mechanic","photo-1486262715619-67b85e0b08d3"],
+["catering","photo-1511795409834-ef04bbd61622"],["decoration","photo-1511795409834-ef04bbd61622"],["photography","photo-1516035069371-29a1b244cc32"],["dj","photo-1470225620780-dba8ba36b745"],["event","photo-1511795409834-ef04bbd61622"],
+["house shifting","photo-1600518464441-9306b8f1a3c5"],["packers","photo-1600518464441-9306b8f1a3c5"],["loader","photo-1600518464441-9306b8f1a3c5"],["car rental","photo-1503376780353-7e6692767b70"],["moving","photo-1600518464441-9306b8f1a3c5"],["transport","photo-1600518464441-9306b8f1a3c5"],
+["home tutor","photo-1503676260728-1c00da094a0b"],["quran","photo-1585036156171-384164a8c675"],["computer course","photo-1496181133206-80ce9b88a853"],["driving school","photo-1449965408869-eaa3f722e40d"],["education","photo-1503676260728-1c00da094a0b"],
+["nurse","photo-1576091160399-112ba8d25d1d"],["physiotherapy","photo-1576091160399-112ba8d25d1d"],["lab test","photo-1579154204601-01588f351e67"],["doctor","photo-1576091160399-112ba8d25d1d"],["health","photo-1576091160399-112ba8d25d1d"]
+];
+function lvImgId(label,cat){var t=" "+String(label||"").toLowerCase().replace(/[^a-z0-9]+/g," ")+" ";
+ var best=null,bestLen=-1;
+ for(var i=0;i<LV_IMG_MAP.length;i++){var k=LV_IMG_MAP[i][0];
+  if((t.indexOf(" "+k+" ")>=0||t.indexOf(" "+k+"s ")>=0)&&k.length>bestLen){best=LV_IMG_MAP[i][1];bestLen=k.length}}
+ if(best)return best;
+ var c=" "+String(cat||"").toLowerCase()+" ";
+ for(var j=0;j<LV_IMG_MAP.length;j++){if(c.indexOf(LV_IMG_MAP[j][0])>=0)return LV_IMG_MAP[j][1]}
+ return (typeof SAMPLE_IMG!=="undefined"&&SAMPLE_IMG[cat])||"photo-1441986300917-64674bd600d8"}
+function lvImgUrl(label,cat,extra){return "https://images.unsplash.com/"+lvImgId(label,cat)+"?w=900&h=900&q=80&auto=format&fit=crop"+(extra||"")}
+window.lvImgId=lvImgId;window.lvImgUrl=lvImgUrl;
 const SAMPLE_IMG={"Electronics":"photo-1498049794561-7780e7231661","Fashion":"photo-1445205170230-053b83016050","Home & Kitchen":"photo-1556911220-bff31c812dba","Beauty & Personal Care":"photo-1596462502278-27bfdc403348","Sports":"photo-1461896836934-ffe607ba8211","Toys":"photo-1558060370-d644479cb6f7","Grocery":"photo-1542838132-92c53300491e","Food & Restaurants":"photo-1517248135467-4c7edcad34c4","Automotive":"photo-1503376780353-7e6692767b70","Baby":"photo-1519689680058-324335c77eba","Pet Supplies":"photo-1450778869180-41d0601e046e","Services":"photo-1509391366360-2e959784a276"};
 const SAMPLE_ROWS=[
 ["Electronics","Mobiles","Smartphone — Sample Listing",45999],["Electronics","Computers","Laptop — Sample Listing",89999],["Electronics","Audio","Wireless Earbuds — Sample Listing",3499],["Electronics","Cameras","Digital Camera — Sample Listing",54999],["Electronics","Accessories","Phone Cover & Charger — Sample Listing",999],["Electronics","Other","Smart Watch — Sample Listing",5999],
@@ -721,7 +771,7 @@ const SAMPLE_ROWS=[
 ["Automotive","Car Accessories","Car Seat Covers — Sample Listing",4999],["Automotive","Bike Accessories","Bike Helmet — Sample Listing",2499],["Automotive","Care","Car Care Kit — Sample Listing",1799],["Automotive","Other","Car Vacuum — Sample Listing",2999],
 ["Baby","Baby Care","Baby Care Kit — Sample Listing",1299],["Baby","Clothing","Baby Clothing Set — Sample Listing",1499],["Baby","Feeding","Feeding Bottle Set — Sample Listing",899],["Baby","Toys","Soft Baby Toy — Sample Listing",799],["Baby","Other","Baby Blanket — Sample Listing",1199],
 ["Pet Supplies","Food","Pet Food Pack — Sample Listing",1899],["Pet Supplies","Care","Pet Shampoo — Sample Listing",699],["Pet Supplies","Toys","Pet Toy — Sample Listing",549],["Pet Supplies","Accessories","Pet Leash & Collar — Sample Listing",899],["Pet Supplies","Other","Pet Bed — Sample Listing",2499]];
-const SAMPLES=SAMPLE_ROWS.map((r,i)=>({id:"sample-"+(i+1),sample:true,name:r[2],price:r[3],stock:0,cat:r[0],sub:r[1],shop:"Sample Shop",rating:0,reviews:0,img:"https://images.unsplash.com/"+SAMPLE_IMG[r[0]]+"?w=900&h=900&q=80&auto=format&fit=crop&fp-x="+(0.3+(i%5)*0.1).toFixed(1)+"&fp-y="+(0.3+(i%4)*0.12).toFixed(2),desc:"This is a sample listing shown so sellers can see how listings look in this section. It is not for sale and cannot be ordered.",tags:"sample"}));
+const SAMPLES=SAMPLE_ROWS.map((r,i)=>({id:"sample-"+(i+1),sample:true,name:r[2],price:r[3],stock:0,cat:r[0],sub:r[1],shop:"Sample Shop",rating:0,reviews:0,img:lvImgUrl(r[2]+" "+r[1],r[0]),desc:"This is a sample listing shown so sellers can see how listings look in this section. It is not for sale and cannot be ordered.",tags:"sample"}));
 function products(){return BASE.filter(p=>!deleted.includes(p.id)).map(p=>({...p,...(overrides[p.id]||{})})).concat(custom.filter(p=>!p.expiresAt||new Date(p.expiresAt)>new Date())).concat(SAMPLES)}function prod(id){return products().find(p=>p.id===id)}let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3200)}function countryOptions(sel="+92"){return COUNTRIES.map(([n,c])=>`<option value="${c}" ${c===sel?"selected":""}>${n} ${c}</option>`).join("")}function phoneField(id,label,req=true){return `<div class="field"><label for="${id}">${label}</label><div class="phone-row"><select id="${id}Code" aria-label="Country code">${countryOptions()}</select><input id="${id}" type="tel" placeholder="Phone number" ${req?"required":""}></div></div>`}function phoneVal(id){const n=$("#"+id).value.trim().replace(/[^0-9]/g,"").replace(/^0+/,"");return $("#"+id+"Code").value+n}function normalizeWhatsApp(v){const d=String(v||"").replace(/\D/g,"");return d?("+"+d):""}function validWhatsApp(v){const d=String(v||"").replace(/\D/g,"");return d.length>=8&&d.length<=15&&!d.startsWith("0")}function setPhoneField(id,full){const v=normalizeWhatsApp(full);if(!v)return;const codes=[...new Set(COUNTRIES.map(c=>c[1]))].sort((a,b)=>b.length-a.length);const code=codes.find(c=>v.startsWith(c));const sel=$("#"+id+"Code"),inp=$("#"+id);if(code&&sel)sel.value=code;if(inp)inp.value=code?v.slice(code.length):v.replace(/^\+/,"")}function officialShop(){return{name:"Label via",cat:"Beauty & Personal Care",country:"Pakistan",city:"Lahore",phone:OWNER_WHATSAPP,whatsapp:OWNER_WHATSAPP,email:OWNER_EMAIL,accountEmail:OWNER_EMAIL,ownerName:(user&&user.name)||"Label via Owner",verification:"Owner shop — verified",official:true,...load("lv_official_shop",{}),name:"Label via",email:OWNER_EMAIL,accountEmail:OWNER_EMAIL,official:true}}function sellerRecordForShop(shopName){if(shopName==="Label via")return officialShop();return sellers.find(x=>x.name===shopName)||null}const PAY_LABELS={prepaid:"💳 First payment, then delivery — direct to seller account / QR / card",cod:"💵 Cash on Delivery",coa:"🍽️ Cash on Arrival — pay at the restaurant when you eat"};let checkoutPaySel={};
 function isFoodItem(p,shop){if(p&&p.cat)return !/pet/i.test(p.cat)&&/food|restaurant|cafe|bakery|dine/i.test(p.cat+" "+(p.sub||""));return !!(shop&&/food|restaurant|cafe|bakery/i.test(shop.cat||""))}
 function payOptionsFor(shopName,items){const shop=sellerRecordForShop(shopName)||{};const o={prepaid:true,cod:true,coa:false,...(shop.paymentOptions||{})};(items||[]).forEach(i=>{if(i.paymentOptions){["prepaid","cod","coa"].forEach(k=>{if(i.paymentOptions[k]===false)o[k]=false;else if(i.paymentOptions[k]===true&&!(shop.paymentOptions&&shop.paymentOptions[k]===false))o[k]=true})}});const food=(items&&items.length)?items.every(i=>isFoodItem(i,shop)):/food|restaurant|cafe|bakery/i.test(shop.cat||"");if(!food)o.coa=false;if(!o.prepaid&&!o.cod&&!o.coa)o.cod=true;return o}
@@ -1421,7 +1471,7 @@ else if(v==="search"){var term=decodeURIComponent(hash.replace(/^#\/search\//,""
 else if(v==="favourites"){q("#filterFav").checked=true;render();setView("favourites",!initial)}
 if(!initial)window.scrollTo({top:0,behavior:"auto"});
 }finally{applying=false}}
-function applyRoute(initial){var v=viewOf(location.hash);if(!initial&&!reduced&&document.startViewTransition&&["home","shop","categories","category","search","favourites"].indexOf(v)>=0){document.startViewTransition(function(){doApply(false)})}else doApply(!!initial)}
+function applyRoute(initial){var v=viewOf(location.hash);if(false&&!initial&&!reduced&&document.startViewTransition&&["home","shop","categories","category","search","favourites"].indexOf(v)>=0){document.startViewTransition(function(){doApply(false)})}else doApply(!!initial)}
 window.addEventListener("hashchange",function(){applyRoute(false)});
 if(!location.hash)history.replaceState(null,"","#/home");
 applyRoute(true);
@@ -1862,7 +1912,7 @@ function listings(c,sub){
      return new RegExp("\\b"+sing+"s?\\b").test(t)});});
  if(!hit.length)hit=[1,2].map(function(n){return{sample:true,name:sub[0]+" — Sample Listing "+n,price:299+((sub[0].length*n*37)%900),img:sub[2]||c.img,shop:"Sample Shop"}});
  return '<div class="lv-fj-list">'+hit.map(function(p){
-  return '<article class="lv-fj-item"><img loading="lazy" src="'+esc(safeUrl(p.img))+'" alt="'+esc(p.name)+'"><div class="b">'
+  return '<article class="lv-fj-item"><img loading="lazy" src="'+esc(safeUrl(p.sample&&window.lvImgUrl?window.lvImgUrl(p.name+" "+sub[0],"Food & Restaurants"):p.img))+'" alt="'+esc(p.name)+'"><div class="b">'
   +(p.sample?'<b style="color:#ffd98a">SAMPLE</b>':"")+'<h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price)+'</div>'
   +(p.sample?'<button type="button" disabled>Sample Only — Not for Sale</button>'
             :'<button type="button" onclick="addBasket(\''+jsq(p.id)+'\',this)">Add to Basket</button>')
@@ -1886,8 +1936,8 @@ function swapDish(i){
  var ready=(pre.decode?pre.decode().catch(function(){}):Promise.resolve());
  var out=plate.animate([
    {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1},
-   {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.82)",opacity:.35}],
-   {duration:520,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
+   {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.82)",opacity:.85}],
+   {duration:260,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
  Promise.all([ready,out.finished.catch(function(){})]).then(function(){
    plate.onerror=function(){plate.onerror=null;plate.src=sec.fallback};
    plate.src=sec.img;plate.alt=sec.dish;
@@ -1895,7 +1945,7 @@ function swapDish(i){
      {transform:"translate3d(0,0,0) rotate("+(dir*-180)+"deg) scale(.82)",opacity:.35},
      {transform:"translate3d(0,0,0) rotate("+(dir*10)+"deg) scale(1.045)",opacity:1,offset:.7},
      {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1}],
-     {duration:880,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+     {duration:380,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
     inn.onfinish=function(){animating=false;if(img.getAnimations)img.getAnimations().forEach(function(a){a.cancel()});img.style.opacity="1";
      if(pendingIdx>=0&&pendingIdx!==activeIdx){var t=pendingIdx;pendingIdx=-1;swapDish(t)}
      else if(sections[activeIdx]&&plate.src!==sections[activeIdx].img){var t2=activeIdx;activeIdx=-1;swapDish(t2)}};
@@ -2159,7 +2209,7 @@ function ensure(){
   var shop=document.getElementById("shopSection");
   if(shop&&shop.parentNode)shop.parentNode.insertBefore(j,shop);else document.body.appendChild(j);}
  return j}
-function pic(cat,i){var pool=POOL[cat]||[TREE[cat].img];return U(pool[Math.abs(i)%pool.length],"&fp-x="+(0.35+(Math.abs(i)%4)*0.1).toFixed(1))}
+function pic(cat,i,label){if(label&&window.lvImgId)return U(window.lvImgId(label,cat));var pool=POOL[cat]||[TREE[cat].img];return U(pool[Math.abs(i)%pool.length])}
 function samplePrice(seed){var h=0;for(var i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;return 299+(h%97)*50}
 
 /* ===== Services: provider hire profiles, visit charges, direct mobile, leads ===== */
@@ -2199,7 +2249,7 @@ function serviceListings(r){
   var myLeads=leads.filter(function(l){return l.providerId===p.id});
   var own=!p.sample&&typeof user!=="undefined"&&user&&p.ownerEmail===user.email;
   var wa=p.sample?"":("https://wa.me/"+p.mobile.replace(/^0/,"92").replace("+","")+"?text="+encodeURIComponent("Assalam o Alaikum, mujhe Label via se "+r.leaf+" service chahiye. Visit charges "+money(p.visit)+" likhe hain."));
-  return '<article class="lv-j-item"><img loading="lazy" decoding="async" src="'+pic(r.cat,r.leaf.length+i*3)+'" alt="'+esc(r.leaf)+'" onerror="this.onerror=null;this.src=\''+pic(r.cat,0)+'\'"><div class="b">'
+  return '<article class="lv-j-item"><img loading="lazy" decoding="async" src="'+pic(r.cat,r.leaf.length+i*3)+'" alt="'+esc(r.leaf)+'" onerror="this.onerror=null;this.src=\''+pic(r.cat,0,r.leaf)+'\'"><div class="b">'
    +(p.sample?'<b style="color:#ffd98a">SAMPLE</b>':"")
    +'<h3>'+esc(p.name)+'</h3><div style="opacity:.85">📍 '+esc(p.city||"")+' · '+esc(r.leaf)+'</div>'
    +'<p style="opacity:.9;line-height:1.55">'+esc(p.about||"")+'</p>'
@@ -2236,11 +2286,11 @@ function listings(r){
  /* SAMPLE listings in EVERY leaf (clearly labelled, cannot order) */
  var samples=[1,2].map(function(n){
    return{sample:true,name:r.leaf+" — Sample Listing "+n,price:samplePrice(r.cat+r.sub+r.leaf+n),
-     img:pic(r.cat,r.leaf.length+n*3),shop:"Sample Shop"}});
+     img:pic(r.cat,n,r.leaf),shop:"Sample Shop"}});
  var list=hit.concat(samples);
  return '<div class="lv-j-list">'+list.map(function(p){
   var sizes=(r.cat==="Fashion"&&!p.sample&&typeof lvSizesHtml==="function")?lvSizesHtml(p):"";
-  return '<article class="lv-j-item"><img loading="lazy" decoding="async" src="'+esc(safeUrl(p.img))+'" alt="'+esc(p.name)+'" onerror="this.onerror=null;this.src=\''+pic(r.cat,0)+'\'"><div class="b">'
+  return '<article class="lv-j-item"><img loading="lazy" decoding="async" src="'+esc(safeUrl(p.img))+'" alt="'+esc(p.name)+'" onerror="this.onerror=null;this.src=\''+pic(r.cat,0,r.leaf)+'\'"><div class="b">'
   +(p.sample?'<b style="color:#ffd98a">SAMPLE</b>':"")+'<h3>'+esc(p.name)+'</h3>'
   +'<div style="opacity:.8">'+esc(p.shop||"")+'</div><div class="price">'+money(p.price)+'</div>'+sizes
   +(p.sample?'<button type="button" disabled>Sample Only — Not for Sale</button>'
@@ -2268,15 +2318,15 @@ function swap(i){
     new Promise(function(res){setTimeout(res,750)})]);
  var out=img.animate([
    {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1},
-   {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.74)",opacity:.2}],
-   {duration:520,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
+   {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.74)",opacity:.85}],
+   {duration:260,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
  Promise.all([ready,out.finished.catch(function(){})]).then(function(){
     setImg();
    var inn=img.animate([
      {transform:"translate3d(0,0,0) rotate("+(dir*-180)+"deg) scale(.74)",opacity:.2},
      {transform:"translate3d(0,0,0) rotate("+(dir*10)+"deg) scale(1.045)",opacity:1,offset:.7},
      {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1}],
-     {duration:880,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+     {duration:380,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
    inn.onfinish=function(){animating=false;
      if(pendingIdx>=0&&pendingIdx!==activeIdx){var t=pendingIdx;pendingIdx=-1;swap(t)}
      else if(sections[activeIdx]&&img.src!==sections[activeIdx].img){var t2=activeIdx;activeIdx=-1;swap(t2)}};
@@ -2336,14 +2386,14 @@ function renderJourney(){
    scrollPage(Object.keys(T.subs).map(function(s,i){return{
      kick:T.emoji+" "+r.cat,title:s,dish:s,
      desc:s+" — andar ja kar apni pasand choose karein, game ki tarah step by step.",
-     img:pic(r.cat,i),fallback:pic(r.cat,i+3),emoji:T.emoji,bg:T.bg[i%T.bg.length],
+     img:pic(r.cat,i,s),fallback:pic(r.cat,i+3,s),emoji:T.emoji,bg:T.bg[i%T.bg.length],
      enterHash:base+"/"+slugify(s),enterLabel:s+" kholen"}}),
      "#/home","Home","Label via · "+r.cat);
  }else if(r.level===2){
    scrollPage(T.subs[r.sub].map(function(s,i){return{
      kick:T.emoji+" "+r.sub,title:s,dish:s,
      desc:r.cat==="Services"?(s+" ke providers, unke visit charges aur direct mobile number andar milen ge."):(r.sub+" ki "+s+" — andar listings milen gi, choose karke basket mein daalein."),
-     img:pic(r.cat,i+2),fallback:pic(r.cat,i+5),emoji:T.emoji,bg:T.bg[(i+1)%T.bg.length],
+     img:pic(r.cat,i,s),fallback:pic(r.cat,i+5,s),emoji:T.emoji,bg:T.bg[(i+1)%T.bg.length],
      enterHash:base+"/"+slugify(r.sub)+"/"+slugify(s),enterLabel:s+" dekhen"}}),
      base,r.cat,"Label via · "+r.cat);
  }else{
@@ -2516,7 +2566,7 @@ if("IntersectionObserver" in window){
 
 /* Fallback page slide/fade only when View Transitions are unavailable,
    so supported browsers never animate twice. */
-if(!document.startViewTransition&&!reduced){
+if(false&&!document.startViewTransition&&!reduced){
   var targets=["shopSection","catShowcase","catCircles","lvJourney","lvFoodJourney"];
   addEventListener("hashchange",function(){
     requestAnimationFrame(function(){
@@ -2627,4 +2677,68 @@ document.addEventListener("error",function(e){
   t.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#065f46"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="400" y="360" font-size="220" text-anchor="middle" fill="#f5c542" font-family="Georgia">L</text></svg>');
 },true);
 </script>
+
+<style>
+/* ===== lv-stable-fix: no ghost text, no sticky cover, no oval, no cut text ===== */
+::view-transition-old(root),::view-transition-new(root){animation:none!important}
+.lv-page-in,.view-enter,.dashview,.profile-menu,.sheet,.modal.open,.suggest.open{animation:none!important}
+.reveal,.reveal.in{opacity:1!important;transform:none!important;transition:none!important;will-change:auto!important}
+.card,.shopcard,.trend-card{animation:none!important}
+.card .b,.card h3,.lv-j-item .b,.lv-fj-item .b{transform:none!important}
+.lv-j-sec,.lv-dish-sec{opacity:1!important;transform:none!important;transition:none!important;will-change:auto!important}
+#lvJourney,#lvFoodJourney{transition:none!important}
+.orbit-card .oc-label{transition:none!important}
+.orbit-bg{transition:none!important}
+.lv-j-hint,.lv-scroll-hint,.lv-j-ring:before,.lv-plate-ring:before{animation:none!important}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* sticky bars opaque + content scrolls under cleanly, never ghost through */
+header{background:#fff!important}
+.lv-j-top{background:#081410!important;min-height:64px}
+.lv-fj-top{background:#140802!important;min-height:64px}
+.dash-top{z-index:20}
+.lv-listing-form .lsteps{top:0;background:#fff!important;z-index:6}
+.lv-listing-form .lstep-nav{background:#fff!important;z-index:6}
+html{scroll-padding-top:150px}
+/* journey/plate: true circles, never oval from flex shrink */
+.lv-j-ring,.lv-plate-ring{flex:none!important;aspect-ratio:1/1!important;height:auto}
+.lv-j-ring{width:min(470px,80vw,calc(100dvh - 240px))}
+.lv-plate-ring{width:min(480px,80vw,calc(100dvh - 240px))}
+#lvJourneyImg,#lvOnePlate{width:100%!important;height:100%!important;aspect-ratio:1/1;object-fit:cover;display:block}
+.lv-j-col,.lv-plate-col{overflow:visible}
+.orbit-dots button{flex:0 0 10px!important;width:10px!important;height:10px!important;min-width:10px!important;min-height:10px!important;aspect-ratio:1/1;border-radius:50%!important;padding:0!important}
+.circle .ring{aspect-ratio:1/1;flex:none}
+.avatar,.logo .mark{aspect-ratio:1/1;flex:none}
+img{object-fit:cover}
+/* dashboard / owner / profile: wrap, no overlap/cut */
+.dashview{overflow-x:clip}
+.dash-wrap{min-width:0}
+.dash-main,.dash-wrap>*{min-width:0;max-width:100%}
+.dash-top b{overflow-wrap:anywhere;min-width:0}
+.statgrid{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))!important}
+.stat{min-width:0;overflow-wrap:anywhere}
+.stat b{overflow-wrap:anywhere}
+.dash-side button{white-space:normal;overflow-wrap:anywhere}
+table{display:block;max-width:100%;overflow-x:auto}
+.profile-menu{max-height:calc(100dvh - 90px);overflow-y:auto;overflow-x:clip}
+.profile-menu h3,.profile-menu p{overflow-wrap:anywhere}
+.sheet{max-width:min(560px,calc(100vw - 16px))}
+.sheet-scroll{overflow-x:clip}
+.lv-listing-form,.lv-listing-card{min-width:0;max-width:100%}
+.lv-listing-form input,.lv-listing-form select,.lv-listing-form textarea{max-width:100%;min-width:0}
+.lv-grid2>*{min-width:0}
+h1,h2,h3,p,button,a,span,div{overflow-wrap:break-word}
+@media(max-width:820px){
+ .lv-j-col{top:64px;height:auto;min-height:0;padding:14px 10px 6px;background:transparent!important;z-index:5}
+ .lv-plate-col{top:64px;height:auto;min-height:0;padding:14px 10px 6px;background:transparent!important;z-index:5}
+ .lv-j-ring{width:min(260px,62vw)}
+ .lv-plate-ring{width:min(260px,62vw)}
+ .lv-j-sec,.lv-dish-sec{min-height:52dvh}
+ .dash-wrap{grid-template-columns:minmax(0,1fr)!important;padding:14px 12px 90px}
+ .dash-side{position:static!important;display:flex;overflow-x:auto;gap:6px;padding:10px}
+ .dash-side button{width:auto;flex:none;white-space:nowrap}
+ .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ header{position:sticky;top:0}
+}
+@media(max-width:380px){.statgrid{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </body></html>
