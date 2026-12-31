@@ -658,7 +658,7 @@ html[data-cat="Fashion"] .lv-cta:after{content:"";position:absolute;top:0;bottom
 <a href="#" aria-label="YouTube" onclick="return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.6A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.6 8.9.6 8.9.6s7 0 8.9-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23.5 12 31 31 0 0 0 23 7.2zM9.8 15.5v-7l6 3.5-6 3.5z"/></svg></a>
 </div>
 <div class="fcountry"><span aria-hidden="true">🌐</span><span><b>Pakistan</b> &nbsp;|&nbsp; English (PK) &nbsp;|&nbsp; PKR</span></div>
-</div><div class="fbot"><span>© 2026 Label via — Everything Marketplace</span><button type="button" class="fbot-install" id="installFooterBtn" onclick="lvInstallApp()">📲 Install App<small>Label via Marketplace — add to home screen</small></button></div></footer>
+</div><div class="fbot"><span>© 2026 Label via — Everything Marketplace</span><button type="button" class="fbot-install" id="installFooterBtn" onclick="lvInstallApp()"><span>📲 Install App</span><small>Label via Marketplace — add to home screen</small></button></div></footer>
 <div class="overlay" id="overlay" onclick="closeAll()"></div>
 <aside class="drawer" id="basketDrawer" aria-label="Basket" aria-hidden="true">
 <header><h2 style="font-family:Georgia,serif">Your Basket</h2><button class="x" style="position:static" onclick="closeAll()">✕</button></header>
@@ -1254,7 +1254,7 @@ const stage=document.getElementById("orbitStage"),ring=document.getElementById("
 if(!stage||!ring||typeof DEPTS==="undefined")return;
 const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const N=DEPTS.length,STEP=360/N;
-let angle=-DEPTS.findIndex(d=>d[0]==="Grocery")*STEP,vel=0,dragging=false,startX=0,startAngle=0,moved=0,front=-1,bgFlip=false,inView=false,lastInteract=Date.now(),raf=null;
+let angle=-DEPTS.findIndex(d=>d[0]==="Grocery")*STEP,vel=0,dragging=false,startX=0,startAngle=0,moved=0,front=-1,bgFlip=false,inView=false,lastInteract=Date.now(),raf=null,pauseUntil=0,lockedFront=null;
 ring.innerHTML=DEPTS.map(([n,i])=>{const v=VIS[n]||{};return `<button type="button" class="orbit-card" data-cat="${esc(n)}" aria-label="${esc(n)}" style="background:linear-gradient(150deg,${v.c1||"#04402f"},${v.c2||"#065f46"})"><span class="oc-emoji">${i}</span>${v.img?`<img loading="lazy" decoding="async" draggable="false" src="${v.img}" alt="${esc(n)}" onerror="this.remove()">`:""}<span class="oc-label">${esc(n)}</span></button>`}).join("");
 const cards=[...ring.children];
 const dots=document.getElementById("orbitDots");
@@ -1296,25 +1296,34 @@ function animateTo(target){cancelAnimationFrame(raf);const from=angle,t0=perform
  raf=requestAnimationFrame(tick);}
 function goTo(i){let target=-i*STEP;while(target-angle>180)target-=360;while(target-angle<-180)target+=360;animateTo(target)}
 function snap(){animateTo(Math.round(angle/STEP)*STEP)}
-function goRelative(dir){lastInteract=Date.now();goTo(((front+dir)%N+N)%N)}
+function pauseAuto(ms){pauseUntil=Math.max(pauseUntil,Date.now()+(ms||15000));lastInteract=Date.now()}
+function lockFront(){lockedFront=front;pauseAuto(15000);cancelAnimationFrame(raf);angle=Math.round(angle/STEP)*STEP;paint();lockedFront=front;return front}
+function goRelative(dir){pauseAuto(15000);lockedFront=null;goTo(((front+dir)%N+N)%N)}
 document.getElementById("orbitPrev").onclick=()=>goRelative(-1);
 document.getElementById("orbitNext").onclick=()=>goRelative(1);
-document.getElementById("orbitShop").onclick=e=>setCat(e.currentTarget.dataset.cat||DEPTS[front][0]);
-dots.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){lastInteract=Date.now();goTo(+b.dataset.i)}});
-cards.forEach((card,i)=>card.addEventListener("click",e=>{if(e.detail!==0)return;lastInteract=Date.now();setCat(DEPTS[i][0])}));
-stage.addEventListener("click",e=>{if(moved>7)return;lastInteract=Date.now();
- const rect=stage.getBoundingClientRect(),dx=e.clientX-(rect.left+rect.width/2),f=front;
+const shopBtn=document.getElementById("orbitShop");
+shopBtn.addEventListener("pointerdown",()=>{lockFront()},{passive:true});
+shopBtn.addEventListener("focus",()=>pauseAuto(15000));
+shopBtn.onclick=e=>{const f=(lockedFront==null?front:lockedFront);lockedFront=null;pauseAuto(15000);setCat(DEPTS[f][0])};
+const controls=document.querySelector(".orbit-controls");
+if(controls){controls.addEventListener("pointerdown",()=>pauseAuto(15000),{passive:true});controls.addEventListener("mouseenter",()=>pauseAuto(15000));controls.addEventListener("focusin",()=>pauseAuto(15000))}
+stage.addEventListener("mouseenter",()=>pauseAuto(15000));
+stage.addEventListener("mouseleave",()=>{pauseUntil=Math.max(pauseUntil,Date.now()+8000)});
+dots.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){pauseAuto(15000);lockedFront=null;goTo(+b.dataset.i)}});
+cards.forEach((card,i)=>card.addEventListener("click",e=>{if(e.detail!==0)return;pauseAuto(15000);setCat(DEPTS[i][0])}));
+stage.addEventListener("click",e=>{if(moved>7){lockedFront=null;return}pauseAuto(15000);
+ const rect=stage.getBoundingClientRect(),dx=e.clientX-(rect.left+rect.width/2),f=(lockedFront==null?front:lockedFront);lockedFront=null;
  const frontRect=cards[f].getBoundingClientRect(),frontHalf=Math.max(56,frontRect.width/2);
- const idx=Math.abs(dx)<=frontHalf*.92?f:((f+(dx<0?-1:1))%N+N)%N;
- setCat(DEPTS[idx][0]);});
-stage.addEventListener("pointerdown",e=>{dragging=true;moved=0;startX=e.clientX;startAngle=angle;vel=0;cancelAnimationFrame(raf);});
+ if(Math.abs(dx)<=frontHalf*.92){setCat(DEPTS[f][0])}
+ else{goTo(((f+(dx<0?-1:1))%N+N)%N)}});
+stage.addEventListener("pointerdown",e=>{lockFront();dragging=true;moved=0;startX=e.clientX;startAngle=angle;vel=0;cancelAnimationFrame(raf);});
 stage.addEventListener("pointermove",e=>{bubble(stage,e);if(!dragging)return;const dx=e.clientX-startX;moved=Math.max(moved,Math.abs(dx));const next=startAngle+dx*.38;vel=next-angle;angle=next;paint()});
-function endDrag(){if(!dragging)return;dragging=false;lastInteract=Date.now();
+function endDrag(){if(!dragging)return;dragging=false;pauseAuto(15000);if(moved>7)lockedFront=null;
  if(moved<=7){vel=0;return}
  if(Math.abs(vel)>.6&&!reduced){const glide=()=>{angle+=vel;vel*=.94;paint();if(Math.abs(vel)>.25)raf=requestAnimationFrame(glide);else snap()};raf=requestAnimationFrame(glide)}
  else snap();}
 stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);
-stage.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();goRelative(-1)}if(e.key==="ArrowRight"){e.preventDefault();goRelative(1)}if(e.key==="Enter"){e.preventDefault();setCat(DEPTS[front][0])}});
+stage.addEventListener("keydown",e=>{pauseAuto(15000);if(e.key==="ArrowLeft"){e.preventDefault();goRelative(-1)}if(e.key==="ArrowRight"){e.preventDefault();goRelative(1)}if(e.key==="Enter"){e.preventDefault();setCat(DEPTS[front][0])}});
 let bubbleT=0;
 function bubble(host,e){if(reduced)return;const now=Date.now();if(now-bubbleT<90)return;bubbleT=now;
  const r=host.getBoundingClientRect(),b=document.createElement("span");b.className="lv-bubble";
@@ -1326,7 +1335,7 @@ if(circles)circles.addEventListener("pointermove",e=>bubble(circles,e));
 if("IntersectionObserver" in window)new IntersectionObserver(es=>es.forEach(en=>inView=en.isIntersecting),{threshold:.25}).observe(stage);else inView=true;
 /* Auto-advance one whole category at a time and snap, instead of the old
    continuous drift that left the label/button between categories. */
-if(!reduced)setInterval(()=>{if(inView&&!dragging&&Date.now()-lastInteract>5000){lastInteract=Date.now();goTo((front+1)%N)}},1000);
+if(!reduced)setInterval(()=>{if(inView&&!dragging&&!document.hidden&&Date.now()>pauseUntil&&Date.now()-lastInteract>8000){pauseUntil=Date.now()+6500;lastInteract=Date.now();goTo((front+1)%N)}},1000);
 addEventListener("resize",paint,{passive:true});
 paint();
 })();
@@ -1516,11 +1525,17 @@ async function submitContactSupport(ev){
       return t>0&&(Date.now()-t)<DISMISS_DAYS*864e5;
     }catch(e){return false}
   }
-  function showBar(text){
+  function routeBlocked(){
+    var v=document.documentElement.getAttribute("data-view");
+    return v==="home"||v==="category"||v==="categories"||document.documentElement.getAttribute("data-journey")==="1";
+  }
+  function showBar(text,force){
     if(!bar||isStandalone())return;
+    if(!force&&routeBlocked())return;
     if(text&&barText)barText.textContent=text;
     bar.hidden=false;
   }
+  window.addEventListener("hashchange",function(){if(routeBlocked())hideBar()});
   function hideBar(){if(bar)bar.hidden=true}
   function say(msg){if(typeof toast==="function")toast(msg)}
 
@@ -1543,7 +1558,7 @@ async function submitContactSupport(ev){
   window.addEventListener("beforeinstallprompt",function(e){
     e.preventDefault();
     deferredPrompt=e;
-    if(!dismissedRecently())showBar();
+    if(!dismissedRecently())setTimeout(function(){showBar()},12000);
   });
   window.addEventListener("appinstalled",function(){
     deferredPrompt=null;
@@ -1559,7 +1574,7 @@ async function submitContactSupport(ev){
       showBar("Tap Share, then \u201CAdd to Home Screen\u201D — Label via will open like an app.");
       var go=document.getElementById("installGoBtn");
       if(go)go.textContent="How?";
-    },2500);
+    },12000);
   }
 
   window.lvDismissInstall=function(){
@@ -1582,7 +1597,7 @@ async function submitContactSupport(ev){
       return;
     }
     if(isIOS()){
-      showBar("In Safari: tap the Share button at the bottom, scroll down and tap \u201CAdd to Home Screen\u201D, then Add.");
+      showBar("In Safari: tap the Share button at the bottom, scroll down and tap \u201CAdd to Home Screen\u201D, then Add.",true);
       return;
     }
     say("Open your browser menu (\u22EE) and tap \u201CInstall app\u201D or \u201CAdd to Home screen\u201D.");
@@ -1850,17 +1865,17 @@ function swapDish(i){
  var ready=(pre.decode?pre.decode().catch(function(){}):Promise.resolve());
  var out=plate.animate([
    {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1},
-   {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.74)",opacity:.2}],
+   {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.82)",opacity:.35}],
    {duration:520,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
  Promise.all([ready,out.finished.catch(function(){})]).then(function(){
    plate.onerror=function(){plate.onerror=null;plate.src=sec.fallback};
    plate.src=sec.img;plate.alt=sec.dish;
    var inn=plate.animate([
-     {transform:"translate3d(0,0,0) rotate("+(dir*-180)+"deg) scale(.74)",opacity:.2},
+     {transform:"translate3d(0,0,0) rotate("+(dir*-180)+"deg) scale(.82)",opacity:.35},
      {transform:"translate3d(0,0,0) rotate("+(dir*10)+"deg) scale(1.045)",opacity:1,offset:.7},
      {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1}],
      {duration:880,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
-   inn.onfinish=function(){animating=false;
+    inn.onfinish=function(){animating=false;if(img.getAnimations)img.getAnimations().forEach(function(a){a.cancel()});img.style.opacity="1";
      if(pendingIdx>=0&&pendingIdx!==activeIdx){var t=pendingIdx;pendingIdx=-1;swapDish(t)}
      else if(sections[activeIdx]&&plate.src!==sections[activeIdx].img){var t2=activeIdx;activeIdx=-1;swapDish(t2)}};
  });}
@@ -2223,17 +2238,19 @@ function swap(i){
  if(count)count.textContent=(i+1)+" / "+sections.length;
  if(!img||activeIdx===i)return;
  var dir=i>activeIdx?1:-1;activeIdx=i;
- if(reduced){img.onerror=function(){img.onerror=null;img.src=sec.fallback};img.src=sec.img;img.alt=sec.dish;return}
+  var FALLBACK_SVG="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#065f46"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><rect width="800" height="800" fill="url(#g)"/><text x="400" y="470" font-size="300" text-anchor="middle" fill="#f5c542" font-family="Georgia">L</text></svg>');
+  function setImg(){img.onerror=function(){img.onerror=function(){img.onerror=null;img.src=FALLBACK_SVG};img.src=sec.fallback};img.src=sec.img;img.alt=sec.dish}
+  if(reduced){setImg();return}
  if(animating){pendingIdx=i;return}animating=true;
  var pre=new Image();pre.decoding="async";pre.src=sec.img;
- var ready=(pre.decode?pre.decode().catch(function(){}):Promise.resolve());
+  var ready=Promise.race([(pre.decode?pre.decode().catch(function(){}):Promise.resolve()),
+    new Promise(function(res){setTimeout(res,750)})]);
  var out=img.animate([
    {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1},
    {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.74)",opacity:.2}],
    {duration:520,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
  Promise.all([ready,out.finished.catch(function(){})]).then(function(){
-   img.onerror=function(){img.onerror=null;img.src=sec.fallback};
-   img.src=sec.img;img.alt=sec.dish;
+    setImg();
    var inn=img.animate([
      {transform:"translate3d(0,0,0) rotate("+(dir*-180)+"deg) scale(.74)",opacity:.2},
      {transform:"translate3d(0,0,0) rotate("+(dir*10)+"deg) scale(1.045)",opacity:1,offset:.7},
@@ -2271,7 +2288,7 @@ function scrollPage(items,backHash,backLabel,brand){
   +'<span class="lv-j-brand">'+esc(brand)+'</span>'
   +'<button type="button" onclick="openBasket()">Basket</button></div>'
   +'<div class="lv-j-layout"><div class="lv-j-col"><div class="lv-j-ring">'
-  +'<img id="lvJourneyImg" src="'+esc(items[0].img)+'" alt="'+esc(items[0].dish)+'"></div>'
+  +'<span class="lv-j-emoji" aria-hidden="true">'+esc(items[0].emoji||"🛍️")+'</span><img id="lvJourneyImg" src="'+esc(items[0].img)+'" alt="'+esc(items[0].dish)+'" onerror="this.onerror=null;this.src=\''+esc(items[0].fallback||items[0].img)+'\'"></div>'
   +'<div class="lv-j-name" id="lvJourneyName">'+esc(items[0].dish)+'</div>'
   +'<div class="lv-j-count" id="lvJourneyCount">1 / '+items.length+'</div>'
   +'<div class="lv-j-hint">Scroll ↓ picture badlegi</div></div>'
@@ -2298,14 +2315,14 @@ function renderJourney(){
    scrollPage(Object.keys(T.subs).map(function(s,i){return{
      kick:T.emoji+" "+r.cat,title:s,dish:s,
      desc:s+" — andar ja kar apni pasand choose karein, game ki tarah step by step.",
-     img:pic(r.cat,i),fallback:U(T.img),bg:T.bg[i%T.bg.length],
+     img:pic(r.cat,i),fallback:pic(r.cat,i+3),emoji:T.emoji,bg:T.bg[i%T.bg.length],
      enterHash:base+"/"+slugify(s),enterLabel:s+" kholen"}}),
      "#/home","Home","Label via · "+r.cat);
  }else if(r.level===2){
    scrollPage(T.subs[r.sub].map(function(s,i){return{
      kick:T.emoji+" "+r.sub,title:s,dish:s,
      desc:r.cat==="Services"?(s+" ke providers, unke visit charges aur direct mobile number andar milen ge."):(r.sub+" ki "+s+" — andar listings milen gi, choose karke basket mein daalein."),
-     img:pic(r.cat,i+2),fallback:U(T.img),bg:T.bg[(i+1)%T.bg.length],
+     img:pic(r.cat,i+2),fallback:pic(r.cat,i+5),emoji:T.emoji,bg:T.bg[(i+1)%T.bg.length],
      enterHash:base+"/"+slugify(r.sub)+"/"+slugify(s),enterLabel:s+" dekhen"}}),
      base,r.cat,"Label via · "+r.cat);
  }else{
@@ -2524,5 +2541,69 @@ if("MutationObserver" in window){
   }).observe(document.body,{childList:true,subtree:true});
 }
 })();
+</script>
+
+<style>
+/* ===== lv-video-fix (31 Dec night): ghost labels, tap lock, install popup,
+   stray basket, footer install, header/layout shifts ===== */
+/* Only the front card shows its label — side labels no longer ghost over it */
+.orbit-card .oc-label{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.orbit-card.front .oc-label{opacity:1;transform:none}
+.orbit-card:not(.front) .oc-emoji{opacity:.55}
+.orbit-controls{position:relative;z-index:6;min-height:56px}
+.orbit-shop{min-height:52px;min-width:190px;touch-action:manipulation}
+.orbit-arrow{min-width:48px;min-height:48px;touch-action:manipulation}
+.orbit-name{min-height:1.3em;display:flex;align-items:center;justify-content:center}
+.orbit-dots{min-height:14px}
+@media(max-width:640px){
+  .orbit-shop{min-width:170px}
+  .orbit-name{flex:1 1 110px}
+}
+/* Install popup: compact, clear dismiss, never over home/categories/journey */
+.installbar{bottom:calc(84px + env(safe-area-inset-bottom));padding:10px 12px;border-radius:20px;gap:10px}
+.installbar img{width:40px;height:40px;border-radius:11px}
+.installbar .ib-text b{font-size:14.5px}
+.installbar .ib-text small{font-size:12.5px}
+.installbar .ib-go{min-height:44px;padding:10px 16px}
+.installbar .ib-x{width:44px;height:44px;flex:none;font-size:17px}
+html[data-view="home"] .installbar,html[data-view="category"] .installbar,
+html[data-view="categories"] .installbar,html[data-journey="1"] .installbar{display:none!important}
+/* Header clean on mobile: no duplicate rows, no stray basket (bottom tab has it),
+   search full-width second row, stable heights (no layout shift) */
+@media(max-width:860px){
+  .topbar{display:none}
+  header .catnav{display:none}
+  .hwrap{flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .logo{order:1;min-width:0}
+  .logo .mark{width:40px;height:40px;font-size:23px}
+  .logo b{font-size:21px}
+  .logo small{display:none}
+  #headerActions{order:2;margin-left:auto}
+  header .iconbtn{order:3;width:44px;height:44px;min-width:44px;padding:6px}
+  header .iconbtn[title="Basket"]{display:none}
+  .searchbox{order:5;flex:1 1 100%;min-width:0}
+  .searchbox input{height:48px;padding:12px 76px 12px 40px}
+  .search-go{min-height:40px}
+}
+/* Footer Install App: stacked, centred, readable */
+.fbot-install{flex-direction:column;gap:2px;text-align:center;width:min(92vw,420px);
+  padding:14px 22px;line-height:1.25;white-space:normal}
+.fbot-install span{display:block}
+.fbot-install small{display:block;text-align:center}
+/* Journey circle: never empty — gradient + emoji behind the picture */
+.lv-j-ring{background:radial-gradient(circle at 35% 30%,#128a52,#04402f 72%);border-radius:50%}
+.lv-j-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:110px;z-index:0}
+#lvJourneyImg{position:relative;z-index:1;background:linear-gradient(150deg,#065f46,#d97706);color:transparent}
+.lv-j-item img{background:linear-gradient(150deg,#065f46,#d97706);color:transparent}
+@media(prefers-reduced-motion:reduce){.orbit-card .oc-label{transition:none}}
+</style>
+<script>
+/* Any image that fails everywhere gets a branded placeholder, never a broken icon */
+document.addEventListener("error",function(e){
+  var t=e.target;
+  if(!t||t.tagName!=="IMG"||t.dataset.lvPh)return;
+  t.dataset.lvPh="1";
+  t.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#065f46"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><text x="400" y="360" font-size="220" text-anchor="middle" fill="#f5c542" font-family="Georgia">L</text></svg>');
+},true);
 </script>
 </body></html>
