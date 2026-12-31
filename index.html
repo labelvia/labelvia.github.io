@@ -541,7 +541,13 @@ html[data-cat="Fashion"] .lv-cta:after{content:"";position:absolute;top:0;bottom
  @keyframes lvOrbit{from{transform:rotate(0) translateX(43vw) rotate(0)}50%{transform:rotate(180deg) translateX(43vw) rotate(-180deg) scale(1.2)}to{transform:rotate(360deg) translateX(43vw) rotate(-360deg)}}
 }
 @media(prefers-reduced-motion:reduce){.lv-dish-stage:before,.lv-dish-stage:after,.lv-dish-img,.lv-ing,.lv-fashion-bg img,.lv-letter,.lv-sizes button{animation:none!important}.lv-letter{opacity:1;transform:none}.lv-fashion-bg img:first-child{opacity:1}}
-</style><script>(function(){var h=location.hash||'',v='home';if(/^#\/shop\/?$/.test(h))v='shop';else if(/^#\/shop\//.test(h))v='shop';else if(/^#\/categories/.test(h))v='categories';else if(/^#\/category\//.test(h))v='category';else if(/^#\/product\//.test(h))v='product';else if(/^#\/basket/.test(h))v='basket';else if(/^#\/checkout/.test(h))v='checkout';else if(/^#\/search\//.test(h))v='search';else if(/^#\/favourites/.test(h))v='favourites';document.documentElement.dataset.view=v;document.documentElement.dataset.cat=/^#\/category\/fashion\/?$/.test(h)?'Fashion':/^#\/category\/food-restaurants\/?$/.test(h)?'Food & Restaurants':'';})();</script></head><body>
+
+/* lv-auto-category: algorithm suggestion / auto-correct notice */
+.autocat{border:1.5px solid #d9a441;background:#fff8e6;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.45}
+.autocat b{color:#7a5200}.autocat .ac-conf{display:inline-block;background:#d9a441;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:6px}
+.autocat.corrected{border-color:#1e7d4f;background:#eaf7ef}.autocat.corrected b{color:#145c39}
+.autocat button{margin-top:8px}
+</style><script>(function(){var h=location.hash||'',v='home';if(/^#\/shop\/?$/.test(h))v='shop';else if(/^#\/shop\//.test(h))v='shop';else if(/^#\/categories/.test(h))v='categories';else if(/^#\/category\//.test(h))v='category';else if(/^#\/product\//.test(h))v='product';else if(/^#\/basket/.test(h))v='basket';else if(/^#\/checkout/.test(h))v='checkout';else if(/^#\/search\//.test(h))v='search';else if(/^#\/favourites/.test(h))v='favourites';document.documentElement.dataset.view=v;document.documentElement.dataset.cat=/^#\/category\/fashion\/?$/.test(h)?'Fashion':/^#\/category\/food-restaurants(\/.*)?$/.test(h)?'Food & Restaurants':'';})();</script></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything.</div>
 <header>
 <div class="hwrap">
@@ -672,7 +678,7 @@ const SAMPLE_ROWS=[
 ["Sports","Fitness","Dumbbell Set — Sample Listing",4499],["Sports","Cycling","Bicycle — Sample Listing",24999],["Sports","Outdoor","Camping Tent — Sample Listing",8999],["Sports","Team Sports","Cricket Bat — Sample Listing",3499],["Sports","Other","Yoga Mat — Sample Listing",1499],
 ["Toys","Kids Toys","Toy Car Set — Sample Listing",1299],["Toys","Games","Board Game — Sample Listing",1799],["Toys","Educational","Learning Blocks — Sample Listing",1599],["Toys","Other","Plush Toy — Sample Listing",999],
 ["Grocery","Fruits & Vegetables","Fresh Fruit Basket — Sample Listing",1499],["Grocery","Dairy & Eggs","Milk & Eggs Pack — Sample Listing",649],["Grocery","Meat & Poultry","Chicken Pack — Sample Listing",1199],["Grocery","Rice, Flour & Pulses","Basmati Rice 5kg — Sample Listing",1899],["Grocery","Cooking Oil & Ghee","Cooking Oil 5L — Sample Listing",2699],["Grocery","Spices & Masala","Spice Box — Sample Listing",899],["Grocery","Drinks","Juice Pack — Sample Listing",749],["Grocery","Snacks","Snack Hamper — Sample Listing",999],["Grocery","Frozen Food","Frozen Snacks Pack — Sample Listing",1099],["Grocery","Household","Household Essentials — Sample Listing",1299],["Grocery","Other","Grocery Basket — Sample Listing",2499],
-["Food & Restaurants","Restaurant","Family Meal Deal — Sample Listing",2999],["Food & Restaurants","Cafe","Coffee & Cake — Sample Listing",899],["Food & Restaurants","Bakery","Fresh Cake — Sample Listing",1799],["Food & Restaurants","Fast Food","Burger Meal — Sample Listing",749],["Food & Restaurants","Dine-In","Dinner for Two — Sample Listing",3499],["Food & Restaurants","Takeaway","Takeaway Platter — Sample Listing",2199],["Food & Restaurants","Other","Chef Special — Sample Listing",1599],
+["Food & Restaurants","Pakistani","Family Meal Deal — Sample Listing",2999],["Food & Restaurants","Desserts & Cafe","Coffee & Cake — Sample Listing",899],["Food & Restaurants","Desserts & Cafe","Fresh Cake — Sample Listing",1799],["Food & Restaurants","Fast Food","Burger Meal — Sample Listing",749],["Food & Restaurants","French","Dinner for Two — Sample Listing",3499],["Food & Restaurants","Chinese","Takeaway Platter — Sample Listing",2199],["Food & Restaurants","Italian","Chef Special — Sample Listing",1599],
 ["Automotive","Car Accessories","Car Seat Covers — Sample Listing",4999],["Automotive","Bike Accessories","Bike Helmet — Sample Listing",2499],["Automotive","Care","Car Care Kit — Sample Listing",1799],["Automotive","Other","Car Vacuum — Sample Listing",2999],
 ["Baby","Baby Care","Baby Care Kit — Sample Listing",1299],["Baby","Clothing","Baby Clothing Set — Sample Listing",1499],["Baby","Feeding","Feeding Bottle Set — Sample Listing",899],["Baby","Toys","Soft Baby Toy — Sample Listing",799],["Baby","Other","Baby Blanket — Sample Listing",1199],
 ["Pet Supplies","Food","Pet Food Pack — Sample Listing",1899],["Pet Supplies","Care","Pet Shampoo — Sample Listing",699],["Pet Supplies","Toys","Pet Toy — Sample Listing",549],["Pet Supplies","Accessories","Pet Leash & Collar — Sample Listing",899],["Pet Supplies","Other","Pet Bed — Sample Listing",2499]];
@@ -947,18 +953,166 @@ body=`<h2>Shop Info</h2><form onsubmit="return saveShopInfo(event)">
 document.getElementById("dashRoot").innerHTML=`<div class="dashview"><div class="dash-top"><div><b>Label <span class="gold">via</span></b> · Seller Dashboard<br><small>${esc(shop.name)} — Shop Manager</small></div>
  <div><button class="hbtn" onclick="copyShopLink('${jsq(shopSlug(shop.name))}')">🔗 Copy Shop Link</button> <button class="hbtn gold" onclick="closeDash()">← Back to Store</button></div></div>
  <div class="dash-wrap"><aside class="dash-side">${sellerTabs(tab)}</aside><main class="dash-main">${body}</main></div></div>`;document.body.style.overflow="hidden";window.scrollTo(0,0);if(tab==="info")setPhoneField("siPhone",shop.whatsapp||shop.phone||"");if(tab==="listings")initListingForm(shop.name)}let pendingPayoutQr=null;function handlePayoutQr(input){const f=input.files&&input.files[0];if(!f)return;if(f.size>1500000){toast("QR picture too large. Please upload a smaller picture.");input.value="";return}const r=new FileReader();r.onload=()=>{pendingPayoutQr=r.result;const t=document.getElementById("payQrThumb");if(t)t.innerHTML=`<img src="${esc(safeUrl(pendingPayoutQr))}" alt="Your payment QR code" style="width:140px;height:140px;object-fit:contain;border-radius:12px;border:1px solid var(--line)">`;toast("QR code ready — press Save Payment Settings.")};r.readAsDataURL(f)}
-function savePayoutInfo(e){e.preventDefault();const shop=myShop();if(!shop)return false;const opts={prepaid:!!($("#payOptPrepaid")&&$("#payOptPrepaid").checked),cod:!!($("#payOptCod")&&$("#payOptCod").checked),coa:!!($("#payOptCoa")&&$("#payOptCoa").checked)};if(!opts.prepaid&&!opts.cod&&!opts.coa){toast("Tick at least one payment option.");return false}shop.paymentOptions=opts;shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();if(pendingPayoutQr)shop.payoutQr=pendingPayoutQr;pendingPayoutQr=null;if(shop.official)save("lv_official_shop",shop);else save("lv_sellers",sellers);toast("Payment settings saved.");return false}/*=====Etsy-style listing flow—NO listing fee=====*/const LISTING_DAYS=60;const SUBCATS={"Electronics":["Mobiles","Computers","Audio","Cameras","Accessories","Other"],"Fashion":["Men","Women","Kids","Shoes","Bags","Watches & Jewellery"],"Home & Kitchen":["Furniture","Kitchen","Decor","Bedding","Cleaning","Other"],"Beauty & Personal Care":["Skin Care","Hair Care","Foot Care","Makeup","Fragrance","Personal Care"],"Sports":["Fitness","Cycling","Outdoor","Team Sports","Other"],"Toys":["Kids Toys","Games","Educational","Other"],"Grocery":["Fruits & Vegetables","Dairy & Eggs","Meat & Poultry","Rice, Flour & Pulses","Cooking Oil & Ghee","Spices & Masala","Drinks","Snacks","Frozen Food","Household","Other"],"Food & Restaurants":["Restaurant","Cafe","Bakery","Fast Food","Dine-In","Takeaway","Other"],"Automotive":["Car Accessories","Bike Accessories","Care","Other"],"Baby":["Baby Care","Clothing","Feeding","Toys","Other"],"Pet Supplies":["Food","Care","Toys","Accessories","Other"]};let listingPhotos=[],listingStep=1,listingDragIdx=-1,listingShopName="";function listingExpiryDate(from){const base=from&&new Date(from)>new Date()?new Date(from):new Date();return new Date(base.getTime()+LISTING_DAYS*864e5).toISOString()}function fmtDay(v){if(!v)return "—";const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}function listingExpired(p){return!!(p.expiresAt&&new Date(p.expiresAt)<=new Date())}function renewListing(id,auto){const p=custom.find(x=>x.id===id);if(!p)return false;p.expiresAt=listingExpiryDate(p.expiresAt);p.renewals=(p.renewals||0)+1;p.lastRenewedAt=new Date().toISOString();save("lv_products",custom);if(!auto){renderCats();render();toast("Listing renewed free for 2 months.");openSellerCenter("listings")}return true;}function renewListingsOnSale(order){const seen=new Set();let changed=false;(order.items||[]).forEach(i=>{if(!i.id||seen.has(i.id))return;seen.add(i.id);const p=custom.find(x=>x.id===i.id);if(p){renewListing(p.id,true);changed=true}});if(changed){renderCats();render()}}function listingDraftKey(shopName){return "lv_listing_draft_"+String(shopName||"").toLowerCase().replace(/[^a-z0-9]+/g,"-")}function collectListing(){const v=id=>{const e=document.getElementById(id);return e?e.value.trim():""};const pers=document.getElementById("newPersonalisation");return{photos:listingPhotos,title:v("newName"),desc:v("newDesc"),cat:v("newCat"),sub:v("newSub"),price:v("newPrice"),stock:v("newStock"),sku:v("newSku"),variations:v("newVariations"),tags:v("newTags"),materials:v("newMaterials"),shipMethod:v("newShipMethod"),shipDays:v("newShipDays"),weightKg:v("newWeightKg"),dimL:v("newDimL"),dimW:v("newDimW"),dimH:v("newDimH"),originCity:v("newOriginCity"),area:v("newArea"),lat:v("newLat"),lng:v("newLng"),personalisation:!!(pers&&pers.checked),paymentOptions:{prepaid:!!(document.getElementById("newPayPrepaid")&&document.getElementById("newPayPrepaid").checked),cod:!!(document.getElementById("newPayCod")&&document.getElementById("newPayCod").checked),coa:!!(document.getElementById("newPayCoa")&&document.getElementById("newPayCoa").checked)},personalisationPrompt:v("newPersPrompt"),savedAt:new Date().toISOString()};}function saveListingDraft(silent){if(!document.getElementById("listingForm"))return false;try{save(listingDraftKey(listingShopName),collectListing());if(!silent)toast("Draft saved. You can continue later from Shop Manager → Listings.");return true}catch(e){if(!silent)toast("Draft too large to save. Please use fewer/smaller photos.");return false}}function clearListingDraft(){localStorage.removeItem(listingDraftKey(listingShopName));listingPhotos=[];openSellerCenter("listings");toast("Draft cleared.")}function subOptions(cat,sel){return (SUBCATS[cat]||["Other"]).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")}function onListingCatChange(){const cat=$("#newCat").value;$("#newSub").innerHTML=subOptions(cat,"")}function renderListingPhotos(){const t=document.getElementById("listingPhotoGrid");if(!t)return;
+function savePayoutInfo(e){e.preventDefault();const shop=myShop();if(!shop)return false;const opts={prepaid:!!($("#payOptPrepaid")&&$("#payOptPrepaid").checked),cod:!!($("#payOptCod")&&$("#payOptCod").checked),coa:!!($("#payOptCoa")&&$("#payOptCoa").checked)};if(!opts.prepaid&&!opts.cod&&!opts.coa){toast("Tick at least one payment option.");return false}shop.paymentOptions=opts;shop.payoutBank=$("#payBank").value.trim();shop.payoutTitle=$("#payTitle").value.trim();shop.payoutAccount=$("#payAccount").value.trim();if(pendingPayoutQr)shop.payoutQr=pendingPayoutQr;pendingPayoutQr=null;if(shop.official)save("lv_official_shop",shop);else save("lv_sellers",sellers);toast("Payment settings saved.");return false}/*=====Etsy-style listing flow—NO listing fee=====*/const LISTING_DAYS=60;const SUBCATS={"Electronics":["Mobiles","Computers","Audio","Cameras","Accessories","Other"],"Fashion":["Men","Women","Kids","Shoes","Bags","Watches & Jewellery"],"Home & Kitchen":["Furniture","Kitchen","Decor","Bedding","Cleaning","Other"],"Beauty & Personal Care":["Skin Care","Hair Care","Foot Care","Makeup","Fragrance","Personal Care"],"Sports":["Fitness","Cycling","Outdoor","Team Sports","Other"],"Toys":["Kids Toys","Games","Educational","Other"],"Grocery":["Fruits & Vegetables","Dairy & Eggs","Meat & Poultry","Rice, Flour & Pulses","Cooking Oil & Ghee","Spices & Masala","Drinks","Snacks","Frozen Food","Household","Other"],"Food & Restaurants":["Pakistani","Chinese","Thai","French","Italian","Fast Food","BBQ & Grill","Desserts & Cafe","Other"],"Automotive":["Car Accessories","Bike Accessories","Care","Other"],"Baby":["Baby Care","Clothing","Feeding","Toys","Other"],"Pet Supplies":["Food","Care","Toys","Accessories","Other"]};
+/* ===== lv-auto-category (Syed 31 Dec) =====
+   Seller picture/title dekh kar algorithm sahi category/subcategory suggest karta hai.
+   Galat category ho aur confidence high ho to auto-correct + notice.
+   Abhi frontend heuristics: title, description, tags, materials, photo alt text,
+   photo file name. Asal picture pehchan (vision model) backend Edge Function
+   `classify-listing` se aayegi — hook: window.LV_CLASSIFY_URL / backend/auto-category-edge-function.ts.
+   Vision result aaye to wahi suggestListingCategory() shape mein merge hota hai. */
+const AUTO_CAT_RULES=[
+ // [category, subcategory, keywords...]  (English + Roman Urdu synonyms)
+ ["Electronics","Mobiles","mobile phone","smartphone","iphone","android phone","samsung galaxy","redmi","infinix","tecno","oppo","vivo","realme","phone cover","mobile cover","charger cable","usb cable","power bank"],
+ ["Electronics","Computers","laptop","computer","keyboard","mouse pad","monitor","ssd","hard drive","ram stick","printer","wifi router","router"],
+ ["Electronics","Audio","headphones","earbuds","airpods","bluetooth speaker","speaker","soundbar","microphone"],
+ ["Electronics","Cameras","camera","dslr","cctv","webcam","tripod","lens"],
+ ["Electronics","Accessories","smart watch","smartwatch","usb hub","memory card","flash drive","adapter","earphone case"],
+ ["Fashion","Men","mens shirt","men shirt","mens kurta","kurta pajama","shalwar kameez men","mens jacket","leather jacket","mens jeans","mens t shirt","mens hoodie","blazer men","waistcoat"],
+ ["Fashion","Women","womens dress","ladies suit","ladies kurta","abaya","hijab","dupatta","saree","lehenga","womens top","ladies shirt","maxi dress","frock women"],
+ ["Fashion","Kids","kids clothing","kids shirt","kids frock","boys shirt","girls dress","kids jeans","bachon ke kapre"],
+ ["Fashion","Shoes","shoes","sneakers","running shoes","sandals","chappal","heels","boots","joggers","slippers"],
+ ["Fashion","Bags","handbag","ladies bag","backpack","school bag","wallet","purse","leather bag","tote bag","clutch"],
+ ["Fashion","Watches & Jewellery","wrist watch","watch for men","watch for women","necklace","earrings","bracelet","jewellery","jewelry","ring gold","bangles","anklet"],
+ ["Home & Kitchen","Furniture","sofa","bed frame","dining table","chair","wardrobe","bookshelf","coffee table","study table"],
+ ["Home & Kitchen","Kitchen","cooking pot","frying pan","pressure cooker","dinner set","kitchen knife","blender","juicer","kettle","tawa","degchi","casserole"],
+ ["Home & Kitchen","Decor","wall clock","table lamp","curtain","cushion cover","wall art","vase","mirror decor","rug","carpet"],
+ ["Home & Kitchen","Bedding","bed sheet","bedsheet","pillow","blanket","quilt","razai","comforter","mattress"],
+ ["Home & Kitchen","Cleaning","vacuum cleaner","mop","detergent","cleaning spray","broom","dustbin"],
+ ["Beauty & Personal Care","Skin Care","face cream","moisturizer","sunscreen","face wash","serum","skin care","fairness cream","body lotion","petroleum jelly","shea butter"],
+ ["Beauty & Personal Care","Hair Care","hair colour","hair color","hair dye","shampoo","hair oil","conditioner","hair mask","mehndi cone","henna"],
+ ["Beauty & Personal Care","Foot Care","heel balm","foot cream","cracked heel","happy feet","foot scrub"],
+ ["Beauty & Personal Care","Makeup","lipstick","foundation","mascara","eyeliner","makeup","blush","nail polish","compact powder"],
+ ["Beauty & Personal Care","Fragrance","perfume","attar","body spray","deodorant","fragrance"],
+ ["Beauty & Personal Care","Personal Care","soap","toothpaste","trimmer","razor","hair removal","wax strips","sanitary"],
+ ["Sports","Fitness","dumbbell","treadmill","yoga mat","exercise bike","gym gloves","resistance band","kettlebell"],
+ ["Sports","Cycling","bicycle","cycle","bike helmet cycling"],
+ ["Sports","Outdoor","camping tent","hiking backpack","fishing rod","sleeping bag"],
+ ["Sports","Team Sports","cricket bat","cricket ball","football","soccer ball","basketball","badminton","tennis racket","hockey stick"],
+ ["Toys","Kids Toys","toy car","doll","teddy bear","action figure","toy gun","remote control car","khilona"],
+ ["Toys","Games","board game","chess set","ludo","playing cards","puzzle game"],
+ ["Toys","Educational","building blocks","lego","learning toy","alphabet blocks","educational toy"],
+ ["Grocery","Fruits & Vegetables","fresh vegetables","fresh fruits","sabzi","aloo","pyaz","tamatar","mangoes","bananas","apples"],
+ ["Grocery","Dairy & Eggs","milk","doodh","eggs","anday","yogurt","dahi","cheese","butter","cream pack"],
+ ["Grocery","Meat & Poultry","chicken meat","beef meat","mutton","raw chicken","fish fillet","keema"],
+ ["Grocery","Rice, Flour & Pulses","basmati rice","chawal","atta","flour","daal","lentils","chana","beans pack"],
+ ["Grocery","Cooking Oil & Ghee","cooking oil","ghee","olive oil","sarson oil","mustard oil"],
+ ["Grocery","Spices & Masala","masala","spices","haldi","mirch powder","garam masala","biryani masala","salt pack"],
+ ["Grocery","Drinks","juice bottle","soft drink","cola","mineral water","tea leaves","chai patti","coffee beans","energy drink"],
+ ["Grocery","Snacks","biscuits","chips pack","namkeen","chocolates","candy","dry fruits","almonds","kaju"],
+ ["Grocery","Frozen Food","frozen fries","frozen samosa","frozen paratha","ice cream tub","frozen nuggets"],
+ ["Grocery","Household","tissue paper","dish wash","laundry detergent","floor cleaner","garbage bags"],
+ ["Food & Restaurants","Fast Food","burger","pizza","fried chicken","shawarma","sandwich","french fries","zinger","broast"],
+ ["Food & Restaurants","Restaurant","biryani","chicken karahi","karahi","nihari","haleem","pulao","daal fry","chicken handi","bbq platter","seekh kebab","tikka","chinese food","thai food","pasta dish","noodles","chowmein","manchurian"],
+ ["Food & Restaurants","Cafe","coffee cup","cappuccino","latte","cold coffee","cafe cake","brownie"],
+ ["Food & Restaurants","Bakery","cake","pastry","bread loaf","bun","croissant","cupcake","mithai","sweets box"],
+ ["Food & Restaurants","Takeaway","takeaway meal","family deal","meal deal","combo meal"],
+ ["Automotive","Car Accessories","car seat cover","car charger","car vacuum","steering cover","car mat","car perfume","dash cam"],
+ ["Automotive","Bike Accessories","bike helmet","motorcycle gloves","bike cover","motorcycle chain","bike light"],
+ ["Automotive","Care","car polish","car shampoo","tyre","tire","engine oil","car wax"],
+ ["Baby","Baby Care","baby diaper","diapers","baby wipes","baby lotion","baby shampoo","baby powder"],
+ ["Baby","Clothing","baby clothes","baby dress","newborn clothes","baby romper","bachay ke kapre"],
+ ["Baby","Feeding","baby bottle","feeding bottle","baby formula","cerelac","baby food jar","sippy cup"],
+ ["Baby","Toys","baby toy","rattle","teether","soft toy baby","play gym baby"],
+ ["Pet Supplies","Food","cat food","dog food","pet food","bird seed","fish food"],
+ ["Pet Supplies","Care","pet shampoo","cat litter","dog leash","pet brush"],
+ ["Pet Supplies","Toys","dog toy","cat toy","pet toy"],
+ ["Pet Supplies","Accessories","pet cage","aquarium","fish tank","pet bed","collar dog","collar cat"]
+];
+function lvNormCatText(t){return " "+String(t||"").toLowerCase().replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim()+" "}
+function suggestListingCategory(input){
+ input=input||{};
+ const fields=[
+  {text:input.title,weight:5,label:"title"},
+  {text:(input.fileNames||[]).join(" "),weight:4,label:"picture file name"},
+  {text:(input.altTexts||[]).join(" "),weight:4,label:"picture description"},
+  {text:input.tags,weight:3,label:"tags"},
+  {text:input.desc,weight:2,label:"description"},
+  {text:input.materials,weight:2,label:"materials"}
+ ].map(f=>({label:f.label,weight:f.weight,norm:lvNormCatText(f.text)}));
+ const scored=AUTO_CAT_RULES.map(rule=>{
+  const cat=rule[0],sub=rule[1],kws=rule.slice(2);let score=0;const matched=[];
+  kws.forEach(kw=>{const nkw=lvNormCatText(kw);fields.forEach(f=>{if(f.norm.includes(nkw)){score+=f.weight*(kw.includes(" ")?1.6:1);if(!matched.includes(kw))matched.push(kw)}})});
+  return {cat,sub,score:Math.round(score*10)/10,matched};
+ }).filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
+ if(!scored.length)return null;
+ const top=scored[0],second=scored[1]||{score:0};
+ const confidence=Math.min(0.98,Math.round((top.score/(top.score+second.score+4))*100)/100);
+ return {cat:top.cat,sub:top.sub,score:top.score,confidence,matched:top.matched.slice(0,5),
+   runnerUp:second.cat?{cat:second.cat,sub:second.sub,score:second.score}:null,source:"title/picture-name heuristics"};
+}
+/* Backend vision hook: jab classify-listing Edge Function deploy ho jaye to
+   window.LV_CLASSIFY_URL set hoga; result isi shape mein aayega aur
+   heuristics se zyada weight rakhega. Abhi URL na ho to sirf heuristics. */
+async function lvVisionSuggest(payload){
+ const url=(typeof window!=="undefined"&&window.LV_CLASSIFY_URL)||"";
+ if(!url)return null;
+ try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  if(!r.ok)return null;const j=await r.json();
+  if(j&&j.cat&&SUBCATS[j.cat])return {cat:j.cat,sub:(SUBCATS[j.cat].includes(j.sub)?j.sub:SUBCATS[j.cat][0]),
+   score:99,confidence:Math.min(0.99,Number(j.confidence)||0.9),matched:j.matched||["picture (vision model)"],source:"vision model"};
+ }catch(e){}
+ return null;
+}
+let lvAutoCatState=null,lvAutoCatTimer=null;
+function lvAutoCatInput(){
+ const v=id=>{const e=document.getElementById(id);return e?e.value:""};
+ return {title:v("newName"),desc:v("newDesc"),tags:v("newTags"),materials:v("newMaterials"),
+  altTexts:listingPhotos.map(ph=>ph.alt||""),fileNames:listingPhotos.map(ph=>ph.fileName||"")};
+}
+function lvAutoCatBoxHtml(sug,current,corrected){
+ if(!sug)return "";
+ const pct=Math.round(sug.confidence*100);
+ const same=current&&current.cat===sug.cat&&current.sub===sug.sub;
+ if(corrected)return `<div class="autocat corrected" role="status">✅ <b>Category auto-corrected:</b> ${esc(corrected.fromCat)} › ${esc(corrected.fromSub)} → <b>${esc(sug.cat)} › ${esc(sug.sub)}</b><span class="ac-conf">${pct}% sure</span><br><span class="muted">Our system read your picture/title (${esc(sug.matched.join(", "))}) and put this listing in the right category.</span></div>`;
+ if(same)return `<div class="autocat corrected" role="status">✅ <b>Right category:</b> ${esc(sug.cat)} › ${esc(sug.sub)}<span class="ac-conf">${pct}% sure</span><br><span class="muted">Matched: ${esc(sug.matched.join(", "))}</span></div>`;
+ return `<div class="autocat" role="status">🤖 <b>Suggested category:</b> ${esc(sug.cat)} › ${esc(sug.sub)}<span class="ac-conf">${pct}% sure</span><br><span class="muted">Based on your picture/title: ${esc(sug.matched.join(", "))}. ${sug.confidence>=0.6?"If you publish in a different category, we will move it here automatically.":"Tap below to use it."}</span><br><button type="button" class="smallbtn" onclick="lvUseSuggestedCat()">Use suggested category</button></div>`;
+}
+function lvRenderAutoCat(corrected){
+ const box=document.getElementById("autoCatBox");if(!box)return;
+ const catEl=document.getElementById("newCat"),subEl=document.getElementById("newSub");
+ const current=catEl?{cat:catEl.value,sub:subEl?subEl.value:""}:null;
+ box.innerHTML=lvAutoCatBoxHtml(lvAutoCatState,current,corrected||null);
+}
+function lvUseSuggestedCat(){if(!lvAutoCatState)return;lvApplyCat(lvAutoCatState.cat,lvAutoCatState.sub);lvRenderAutoCat(null);toast("Category set to "+lvAutoCatState.cat+" › "+lvAutoCatState.sub)}
+function lvApplyCat(cat,sub){
+ const catEl=document.getElementById("newCat"),subEl=document.getElementById("newSub");if(!catEl||!subEl)return;
+ catEl.value=cat;subEl.innerHTML=subOptions(cat,sub);subEl.value=sub;
+}
+function updateAutoCategory(opts){
+ opts=opts||{};
+ const sug=suggestListingCategory(lvAutoCatInput());
+ lvAutoCatState=sug;
+ const catEl=document.getElementById("newCat"),subEl=document.getElementById("newSub");
+ if(!catEl||!subEl){return sug}
+ const fromCat=catEl.value,fromSub=subEl.value;
+ const high=sug&&sug.confidence>=0.6&&sug.score>=5;
+ const differs=sug&&(fromCat!==sug.cat||fromSub!==sug.sub);
+ if(high&&differs&&(opts.apply!==false)){
+   lvApplyCat(sug.cat,sug.sub);
+   const corrected={fromCat,fromSub,toCat:sug.cat,toSub:sug.sub,confidence:sug.confidence,matched:sug.matched,source:sug.source,at:new Date().toISOString()};
+   lvAutoCatState.corrected=corrected;
+   lvRenderAutoCat(corrected);
+   if(opts.notice!==false)toast("Category auto-corrected to "+sug.cat+" › "+sug.sub);
+   return sug;
+ }
+ lvRenderAutoCat(null);
+ return sug;
+}
+function scheduleAutoCategory(){clearTimeout(lvAutoCatTimer);lvAutoCatTimer=setTimeout(()=>updateAutoCategory({notice:false}),350)}
+
+let listingPhotos=[],listingStep=1,listingDragIdx=-1,listingShopName="";function listingExpiryDate(from){const base=from&&new Date(from)>new Date()?new Date(from):new Date();return new Date(base.getTime()+LISTING_DAYS*864e5).toISOString()}function fmtDay(v){if(!v)return "—";const d=new Date(v);return isNaN(d)?esc(v):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}function listingExpired(p){return!!(p.expiresAt&&new Date(p.expiresAt)<=new Date())}function renewListing(id,auto){const p=custom.find(x=>x.id===id);if(!p)return false;p.expiresAt=listingExpiryDate(p.expiresAt);p.renewals=(p.renewals||0)+1;p.lastRenewedAt=new Date().toISOString();save("lv_products",custom);if(!auto){renderCats();render();toast("Listing renewed free for 2 months.");openSellerCenter("listings")}return true;}function renewListingsOnSale(order){const seen=new Set();let changed=false;(order.items||[]).forEach(i=>{if(!i.id||seen.has(i.id))return;seen.add(i.id);const p=custom.find(x=>x.id===i.id);if(p){renewListing(p.id,true);changed=true}});if(changed){renderCats();render()}}function listingDraftKey(shopName){return "lv_listing_draft_"+String(shopName||"").toLowerCase().replace(/[^a-z0-9]+/g,"-")}function collectListing(){const v=id=>{const e=document.getElementById(id);return e?e.value.trim():""};const pers=document.getElementById("newPersonalisation");return{photos:listingPhotos,title:v("newName"),desc:v("newDesc"),cat:v("newCat"),sub:v("newSub"),price:v("newPrice"),stock:v("newStock"),sku:v("newSku"),variations:v("newVariations"),tags:v("newTags"),materials:v("newMaterials"),shipMethod:v("newShipMethod"),shipDays:v("newShipDays"),weightKg:v("newWeightKg"),dimL:v("newDimL"),dimW:v("newDimW"),dimH:v("newDimH"),originCity:v("newOriginCity"),area:v("newArea"),lat:v("newLat"),lng:v("newLng"),personalisation:!!(pers&&pers.checked),paymentOptions:{prepaid:!!(document.getElementById("newPayPrepaid")&&document.getElementById("newPayPrepaid").checked),cod:!!(document.getElementById("newPayCod")&&document.getElementById("newPayCod").checked),coa:!!(document.getElementById("newPayCoa")&&document.getElementById("newPayCoa").checked)},personalisationPrompt:v("newPersPrompt"),autoCategory:lvAutoCatState?{suggestedCat:lvAutoCatState.cat,suggestedSub:lvAutoCatState.sub,confidence:lvAutoCatState.confidence,matched:lvAutoCatState.matched,source:lvAutoCatState.source,corrected:lvAutoCatState.corrected||null}:null,savedAt:new Date().toISOString()};}function saveListingDraft(silent){if(!document.getElementById("listingForm"))return false;try{save(listingDraftKey(listingShopName),collectListing());if(!silent)toast("Draft saved. You can continue later from Shop Manager → Listings.");return true}catch(e){if(!silent)toast("Draft too large to save. Please use fewer/smaller photos.");return false}}function clearListingDraft(){localStorage.removeItem(listingDraftKey(listingShopName));listingPhotos=[];openSellerCenter("listings");toast("Draft cleared.")}function subOptions(cat,sel){return (SUBCATS[cat]||["Other"]).map(s=>`<option ${s===sel?"selected":""}>${s}</option>`).join("")}function onListingCatChange(){const cat=$("#newCat").value;$("#newSub").innerHTML=subOptions(cat,"");lvRenderAutoCat(null)}function renderListingPhotos(){const t=document.getElementById("listingPhotoGrid");if(!t)return;
 t.innerHTML=listingPhotos.length?listingPhotos.map((ph,i)=>`<div class="lphoto" draggable="true" ondragstart="listingDragIdx=${i}" ondragover="event.preventDefault()" ondrop="dropListingPhoto(${i})">
   <img loading="lazy" decoding="async" src="${esc(safeUrl(ph.src))}" alt="${esc(ph.alt||"Listing photo "+(i+1))}">
   ${i===0?`<span class="coverbadge">★ Cover photo</span>`:`<span class="coverbadge alt">${i+1}</span>`}
-  <label>Alt text for this picture *<input value="${esc(ph.alt||"")}" maxlength="125" placeholder="Describe this picture for search & accessibility" oninput="listingPhotos[${i}].alt=this.value"></label>
+  <label>Alt text for this picture *<input value="${esc(ph.alt||"")}" maxlength="125" placeholder="Describe this picture for search & accessibility" oninput="listingPhotos[${i}].alt=this.value;scheduleAutoCategory()"></label>
   <div class="lphoto-btns">
    <button type="button" class="smallbtn" onclick="moveListingPhoto(${i},-1)" ${i===0?"disabled":""}>← Move</button>
    <button type="button" class="smallbtn" onclick="moveListingPhoto(${i},1)" ${i===listingPhotos.length-1?"disabled":""}>Move →</button>
    ${i!==0?`<button type="button" class="smallbtn" onclick="makeCoverPhoto(${i})">Make cover</button>`:""}
    <button type="button" class="smallbtn danger" onclick="removeListingPhoto(${i})">Delete</button>
   </div></div>`).join("")
-:`<p class="muted">No pictures yet. Add up to 20 pictures — the first picture is your cover photo. Drag pictures to reorder them.</p>`;const c=document.getElementById("listingPhotoCount");if(c)c.textContent=listingPhotos.length+" / 20 pictures";}async function handleListingPhotos(input){const files=[...input.files];let added=0;for(const f of files){if(listingPhotos.length>=20)break;try{listingPhotos.push({src:await compressImage(f),alt:""});added++}catch(e){}}input.value="";renderListingPhotos();toast(added+" picture(s) added. Now write alt text for each picture."+(files.length>added?" (20 picture limit)":""));}function moveListingPhoto(i,dir){const j=i+dir;if(j<0||j>=listingPhotos.length)return;[listingPhotos[i],listingPhotos[j]]=[listingPhotos[j],listingPhotos[i]];renderListingPhotos()}function makeCoverPhoto(i){const[ph]=listingPhotos.splice(i,1);listingPhotos.unshift(ph);renderListingPhotos();toast("Cover photo updated.")}function removeListingPhoto(i){listingPhotos.splice(i,1);renderListingPhotos()}function dropListingPhoto(i){if(listingDragIdx<0||listingDragIdx===i)return;const[ph]=listingPhotos.splice(listingDragIdx,1);listingPhotos.splice(i,0,ph);listingDragIdx=-1;renderListingPhotos()}function validateListingStep(step,quiet){const d=collectListing();let msg="";if(step===1){if(!listingPhotos.length)msg="Step 1: please add at least 1 picture.";else if(listingPhotos.some(ph=>!ph.alt||ph.alt.trim().length<3))msg="Step 1: please write alt text for every picture (describe each picture).";}else if(step===2){if(d.title.length<10)msg="Step 2: title must be at least 10 characters. Write a clear, searchable title.";else if(d.title.length>140)msg="Step 2: title must be 140 characters or less.";}else if(step===3){if(d.desc.length<20)msg="Step 3: description must be at least 20 characters. Tell buyers size, use, and what is included.";}else if(step===4){if(!d.cat||!d.sub)msg="Step 4: please choose a category and subcategory.";}else if(step===5){if(!(Number(d.price)>=1))msg="Step 5: please enter a price of at least PKR 1.";else if(d.stock===""||Number(d.stock)<0||!Number.isInteger(Number(d.stock)))msg="Step 5: stock must be a whole number (0 or more).";else if(d.tags&&d.tags.split(",").map(x=>x.trim()).filter(Boolean).length>13)msg="Step 5: maximum 13 tags, separated by commas.";else if(!(Number(d.weightKg)>0))msg="Step 5: please enter parcel weight in kg (needed for TCS delivery rate).";else if(!(Number(d.dimL)>0&&Number(d.dimW)>0&&Number(d.dimH)>0))msg="Step 5: please enter parcel dimensions L x W x H in cm (needed for TCS volumetric weight).";else if(!d.originCity)msg="Step 5: please choose your origin (dispatch) city for TCS delivery.";else if(d.personalisation&&!d.personalisationPrompt)msg="Step 5: write what personalisation details the buyer should give, or untick personalisation.";}if(msg&&!quiet)toast(msg);return!msg;}function listingStepGo(step){if(step>listingStep){for(let s=listingStep;s<step;s++){if(!validateListingStep(s)){step=s;break}}}listingStep=Math.min(6,Math.max(1,step));document.querySelectorAll(".lstep").forEach(el=>{el.hidden=Number(el.dataset.step)!==listingStep});document.querySelectorAll(".lstep-dot").forEach(el=>{const n=Number(el.dataset.step);el.classList.toggle("active",n===listingStep);el.classList.toggle("done",n<listingStep)});if(listingStep===6)refreshListingPreview();const nb=document.getElementById("listingNextBtn");if(nb)nb.hidden=listingStep===6;const pb=document.getElementById("listingPublishBtn");if(pb)pb.hidden=listingStep!==6;saveListingDraft(true);const top=document.getElementById("listingForm");if(top)top.scrollIntoView({behavior:"smooth",block:"start"});}function refreshListingPreview(){const box=document.getElementById("listingPreview");if(!box)return;const d=collectListing();const cover=listingPhotos[0]||{src:"",alt:""};
+:`<p class="muted">No pictures yet. Add up to 20 pictures — the first picture is your cover photo. Drag pictures to reorder them.</p>`;const c=document.getElementById("listingPhotoCount");if(c)c.textContent=listingPhotos.length+" / 20 pictures";}async function handleListingPhotos(input){const files=[...input.files];let added=0;for(const f of files){if(listingPhotos.length>=20)break;try{listingPhotos.push({src:await compressImage(f),alt:"",fileName:f.name||""});added++}catch(e){}}input.value="";renderListingPhotos();updateAutoCategory({notice:false});toast(added+" picture(s) added. Now write alt text for each picture."+(files.length>added?" (20 picture limit)":""));}function moveListingPhoto(i,dir){const j=i+dir;if(j<0||j>=listingPhotos.length)return;[listingPhotos[i],listingPhotos[j]]=[listingPhotos[j],listingPhotos[i]];renderListingPhotos()}function makeCoverPhoto(i){const[ph]=listingPhotos.splice(i,1);listingPhotos.unshift(ph);renderListingPhotos();toast("Cover photo updated.")}function removeListingPhoto(i){listingPhotos.splice(i,1);renderListingPhotos()}function dropListingPhoto(i){if(listingDragIdx<0||listingDragIdx===i)return;const[ph]=listingPhotos.splice(listingDragIdx,1);listingPhotos.splice(i,0,ph);listingDragIdx=-1;renderListingPhotos()}function validateListingStep(step,quiet){const d=collectListing();let msg="";if(step===1){if(!listingPhotos.length)msg="Step 1: please add at least 1 picture.";else if(listingPhotos.some(ph=>!ph.alt||ph.alt.trim().length<3))msg="Step 1: please write alt text for every picture (describe each picture).";}else if(step===2){if(d.title.length<10)msg="Step 2: title must be at least 10 characters. Write a clear, searchable title.";else if(d.title.length>140)msg="Step 2: title must be 140 characters or less.";}else if(step===3){if(d.desc.length<20)msg="Step 3: description must be at least 20 characters. Tell buyers size, use, and what is included.";}else if(step===4){if(!d.cat||!d.sub)msg="Step 4: please choose a category and subcategory.";}else if(step===5){if(!(Number(d.price)>=1))msg="Step 5: please enter a price of at least PKR 1.";else if(d.stock===""||Number(d.stock)<0||!Number.isInteger(Number(d.stock)))msg="Step 5: stock must be a whole number (0 or more).";else if(d.tags&&d.tags.split(",").map(x=>x.trim()).filter(Boolean).length>13)msg="Step 5: maximum 13 tags, separated by commas.";else if(!(Number(d.weightKg)>0))msg="Step 5: please enter parcel weight in kg (needed for TCS delivery rate).";else if(!(Number(d.dimL)>0&&Number(d.dimW)>0&&Number(d.dimH)>0))msg="Step 5: please enter parcel dimensions L x W x H in cm (needed for TCS volumetric weight).";else if(!d.originCity)msg="Step 5: please choose your origin (dispatch) city for TCS delivery.";else if(d.personalisation&&!d.personalisationPrompt)msg="Step 5: write what personalisation details the buyer should give, or untick personalisation.";}if(msg&&!quiet)toast(msg);return!msg;}function listingStepGo(step){if(step>listingStep){for(let s=listingStep;s<step;s++){if(!validateListingStep(s)){step=s;break}}}listingStep=Math.min(6,Math.max(1,step));document.querySelectorAll(".lstep").forEach(el=>{el.hidden=Number(el.dataset.step)!==listingStep});document.querySelectorAll(".lstep-dot").forEach(el=>{const n=Number(el.dataset.step);el.classList.toggle("active",n===listingStep);el.classList.toggle("done",n<listingStep)});if(listingStep===4)updateAutoCategory({notice:false});if(listingStep===6){updateAutoCategory({notice:false});refreshListingPreview()}const nb=document.getElementById("listingNextBtn");if(nb)nb.hidden=listingStep===6;const pb=document.getElementById("listingPublishBtn");if(pb)pb.hidden=listingStep!==6;saveListingDraft(true);const top=document.getElementById("listingForm");if(top)top.scrollIntoView({behavior:"smooth",block:"start"});}function refreshListingPreview(){const box=document.getElementById("listingPreview");if(!box)return;const d=collectListing();const cover=listingPhotos[0]||{src:"",alt:""};
 box.innerHTML=`<div class="lpreview">
   <div>${cover.src?`<img class="lpreview-img" src="${esc(safeUrl(cover.src))}" alt="${esc(cover.alt||d.title)}">`:`<div class="lpreview-img" style="display:grid;place-items:center;color:var(--muted)">No cover picture</div>`}
   ${listingPhotos.length>1?`<div class="thumbs">${listingPhotos.map(ph=>`<img loading="lazy" decoding="async" src="${esc(safeUrl(ph.src))}" alt="${esc(ph.alt||d.title)}">`).join("")}</div>`:""}</div>
@@ -977,13 +1131,14 @@ return `<form id="listingForm" onsubmit="return addListing(event,'${esc(shopName
  <section class="lstep" data-step="1"><h3>Step 1 — Pictures</h3>
   <p class="muted">Upload your own pictures from your device (up to 20). First picture = cover. Drag to reorder, then write alt text for every picture — alt text helps buyers find your listing in search.</p>
   <div class="field"><label>Product pictures *</label><input id="newPhotos" type="file" accept="image/*" multiple onchange="handleListingPhotos(this)">
-  <p class="muted" id="listingPhotoCount">0 / 20 pictures</p><div id="listingPhotoGrid" class="lphotogrid"></div></div></section>
+  <p class="muted" id="listingPhotoCount">0 / 20 pictures</p><div id="listingPhotoGrid" class="lphotogrid"></div><p class="muted">🤖 Our system reads your picture and title and automatically suggests the right category in Step 4. If the category is wrong, it will be corrected for you.</p></div></section>
  <section class="lstep" data-step="2" hidden><h3>Step 2 — Title</h3>
-  <div class="field"><label>Title * (10–140 characters)</label><input id="newName" maxlength="140" placeholder="e.g. Handmade Leather Wallet for Men — Brown, RFID Safe">
+  <div class="field"><label>Title * (10–140 characters)</label><input id="newName" maxlength="140" oninput="scheduleAutoCategory()" placeholder="e.g. Handmade Leather Wallet for Men — Brown, RFID Safe">
   <p class="muted">Use words buyers search for: what it is, who it is for, colour, size, material.</p></div></section>
  <section class="lstep" data-step="3" hidden><h3>Step 3 — Description</h3>
-  <div class="field"><label>Description *</label><textarea id="newDesc" rows="6" placeholder="Tell buyers everything: size, material, how to use, what is included in the box, care instructions…"></textarea></div></section>
+  <div class="field"><label>Description *</label><textarea id="newDesc" rows="6" oninput="scheduleAutoCategory()" placeholder="Tell buyers everything: size, material, how to use, what is included in the box, care instructions…"></textarea></div></section>
  <section class="lstep" data-step="4" hidden><h3>Step 4 — Category</h3>
+  <div id="autoCatBox" aria-live="polite"></div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
   <div class="field"><label>Category *</label><select id="newCat" onchange="onListingCatChange()">${DEPTS.map(([n])=>`<option>${n}</option>`).join("")}</select></div>
   <div class="field"><label>Subcategory *</label><select id="newSub">${subOptions(DEPTS[0][0],"")}</select></div></div></section>
@@ -997,8 +1152,8 @@ return `<form id="listingForm" onsubmit="return addListing(event,'${esc(shopName
   <label style="display:block;margin:8px 0"><input type="checkbox" id="newPayPrepaid" checked> 💳 First payment, then delivery — direct into my IBAN / QR account, screenshot compulsory</label>
   <label style="display:block;margin:8px 0"><input type="checkbox" id="newPayCod" checked> 💵 Cash on Delivery (all categories, no screenshot)</label>
   <label style="display:block;margin:8px 0"><input type="checkbox" id="newPayCoa"> 🍽️ Cash on Arrival — food / restaurant only, pay at restaurant when eating (no screenshot)</label></fieldset>
-  <div class="field"><label>Tags (optional, max 13, comma separated)</label><input id="newTags" placeholder="gift for him, handmade, leather wallet"></div>
-  <div class="field"><label>Materials (optional)</label><input id="newMaterials" placeholder="e.g. Leather, cotton, wood"></div>
+  <div class="field"><label>Tags (optional, max 13, comma separated)</label><input id="newTags" oninput="scheduleAutoCategory()" placeholder="gift for him, handmade, leather wallet"></div>
+  <div class="field"><label>Materials (optional)</label><input id="newMaterials" oninput="scheduleAutoCategory()" placeholder="e.g. Leather, cotton, wood"></div>
   <h4 style="margin:16px 0 6px">🚚 TCS parcel details *</h4>
   <p class="muted">TCS delivery rate is calculated from parcel weight and size. Chargeable weight = higher of actual weight and volumetric weight (L×W×H/5000), rounded up to 0.5 kg.</p>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -1023,7 +1178,7 @@ return `<form id="listingForm" onsubmit="return addListing(event,'${esc(shopName
   <button type="button" class="bigbtn ghost" onclick="clearListingDraft()">Clear Draft</button>
   <button type="button" class="bigbtn" id="listingNextBtn" onclick="listingStepGo(listingStep+1)">Next →</button>
   <button type="submit" class="bigbtn gold" id="listingPublishBtn">Publish Listing</button>
- </div></form>`;}function initListingForm(shopName){listingShopName=shopName;listingStep=1;const draft=load(listingDraftKey(shopName),null);listingPhotos=draft&&Array.isArray(draft.photos)?draft.photos.slice(0,20):[];if(draft){const set=(id,val)=>{const e=document.getElementById(id);if(e&&val!=null)e.value=val};set("newName",draft.title);set("newDesc",draft.desc);if(draft.cat){set("newCat",draft.cat);$("#newSub").innerHTML=subOptions(draft.cat,draft.sub||"")}set("newPrice",draft.price);set("newStock",draft.stock);set("newSku",draft.sku);set("newVariations",draft.variations);set("newTags",draft.tags);set("newMaterials",draft.materials);set("newShipMethod",draft.shipMethod);set("newShipDays",draft.shipDays);set("newWeightKg",draft.weightKg);set("newDimL",draft.dimL);set("newDimW",draft.dimW);set("newDimH",draft.dimH);set("newOriginCity",draft.originCity);set("newPersPrompt",draft.personalisationPrompt);if(draft.paymentOptions){const pp=document.getElementById("newPayPrepaid"),pc=document.getElementById("newPayCod"),pa=document.getElementById("newPayCoa");if(pp)pp.checked=draft.paymentOptions.prepaid!==false;if(pc)pc.checked=draft.paymentOptions.cod!==false;if(pa)pa.checked=!!draft.paymentOptions.coa}const pers=document.getElementById("newPersonalisation");if(pers){pers.checked=!!draft.personalisation;document.getElementById("persPromptWrap").hidden=!pers.checked}if(draft.title||listingPhotos.length)toast("Draft restored — continue your listing.");}renderListingPhotos();listingStepGo(1);}function addListing(e,shopName){e.preventDefault();if(listingStep!==6){listingStepGo(6);toast("Please check the preview, then publish.");return false}if(!verificationGate("publish a listing"))return false;for(let step=1;step<=5;step++){if(!validateListingStep(step)){listingStepGo(step);return false}}const d=collectListing();if(d.paymentOptions&&!d.paymentOptions.prepaid&&!d.paymentOptions.cod&&!d.paymentOptions.coa){toast("Tick at least one payment option for this listing.");listingStepGo(5);return false}const _sp2=spamCheck(d.title+" "+d.desc+" "+d.tags);if(!_sp2.ok){toast("Listing cannot contain "+_sp2.flags.join(", ")+". Please edit and try again.");return false}const now=new Date().toISOString();const p={id:"my-"+Date.now(),name:d.title,price:Number(d.price),stock:Number(d.stock),cat:d.cat,sub:d.sub,shop:shopName,rating:0,reviews:0,img:listingPhotos[0].src,imgs:listingPhotos.map(ph=>ph.src),imgAlts:listingPhotos.map(ph=>ph.alt.trim()),alt:listingPhotos[0].alt.trim(),desc:d.desc,sku:d.sku,variations:d.variations,tags:d.tags,materials:d.materials,shipMethod:d.shipMethod||"TCS",shipDays:d.shipDays,weightKg:Number(d.weightKg),dimL:Number(d.dimL),dimH:Number(d.dimH),dimW:Number(d.dimW),originCity:d.originCity,area:d.area||"",lat:Number(d.lat)||null,lng:Number(d.lng)||null,personalisation:d.personalisation,personalisationPrompt:d.personalisationPrompt,paymentOptions:d.paymentOptions,publishedAt:now,expiresAt:listingExpiryDate(),renewals:0,promoted:false,adClicks:0,adSpent:0,status:"active"};custom.unshift(p);try{save("lv_products",custom)}catch(err){custom.shift();toast("Photos too large to save. Please use fewer/smaller photos.");return false}localStorage.removeItem(listingDraftKey(shopName));listingPhotos=[];renderCats();render();toast("Listing published free! No listing fee. Expires "+fmtDay(p.expiresAt)+".");openSellerCenter("listings");return false;}function saveShopInfo(e){e.preventDefault();const shop=myShop();if(!shop)return false;const old=shop.name;if(!validWhatsApp(phoneVal("siPhone"))){toast("Please enter a valid WhatsApp number with country code.");$("#siPhone").focus();return false}shop.name=shop.official?"Label via":$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.area=($("#siArea")||{}).value?$("#siArea").value.trim():"";shop.lat=($("#siLat")||{}).value?Number($("#siLat").value)||null:null;shop.lng=($("#siLng")||{}).value?Number($("#siLng").value)||null:null;shop.phone=phoneVal("siPhone");shop.whatsapp=phoneVal("siPhone");if(!shop.official){custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});orders.forEach(o=>o.items.forEach(i=>{if(i.shop===old)i.shop=shop.name}));save("lv_orders",orders);save("lv_products",custom);save("lv_sellers",sellers)}else save("lv_official_shop",shop);renderCats();render();toast("Shop info saved.");openSellerCenter("info");return false;}function deleteProduct(id){if(!confirm("Delete this product?"))return;delete basket[id];save("lv_basket",basket);favs=favs.filter(f=>f!==id);save("lv_favs",favs);if(custom.some(p=>p.id===id)){custom=custom.filter(p=>p.id!==id);save("lv_products",custom)}else{if(!deleted.includes(id))deleted.push(id);save("lv_deleted",deleted)}renderCats();render();toast("Product deleted.");}function setOrderStatus(i,val){orders[i].status=val;orders[i].timeline=orders[i].timeline||[];orders[i].timeline.push({status:val,at:new Date().toISOString()});save('lv_orders',orders);toast('Order status updated.')}function ownerTabs(active){return `<div class="tabs">${[["stats","Stats"],["users","Users / Logins"],["products","Products"],["orders","Orders"],["sellers","Sellers"]].map(([k,l])=>`<button class="${active===k?"active":""}" onclick="openOwner('${jsq(k)}')">${l}</button>`).join("")}</div>`}function openOwner(tab="stats"){if(!isOwner()){toast("Owner Panel is only for the website owner.");return}const all=products();let body="";if(tab==="stats"){const revenue=orders.reduce((s,o)=>s+o.total,0);
+ </div></form>`;}function initListingForm(shopName){listingShopName=shopName;listingStep=1;const draft=load(listingDraftKey(shopName),null);listingPhotos=draft&&Array.isArray(draft.photos)?draft.photos.slice(0,20):[];if(draft){const set=(id,val)=>{const e=document.getElementById(id);if(e&&val!=null)e.value=val};set("newName",draft.title);set("newDesc",draft.desc);if(draft.cat){set("newCat",draft.cat);$("#newSub").innerHTML=subOptions(draft.cat,draft.sub||"")}set("newPrice",draft.price);set("newStock",draft.stock);set("newSku",draft.sku);set("newVariations",draft.variations);set("newTags",draft.tags);set("newMaterials",draft.materials);set("newShipMethod",draft.shipMethod);set("newShipDays",draft.shipDays);set("newWeightKg",draft.weightKg);set("newDimL",draft.dimL);set("newDimW",draft.dimW);set("newDimH",draft.dimH);set("newOriginCity",draft.originCity);set("newPersPrompt",draft.personalisationPrompt);if(draft.paymentOptions){const pp=document.getElementById("newPayPrepaid"),pc=document.getElementById("newPayCod"),pa=document.getElementById("newPayCoa");if(pp)pp.checked=draft.paymentOptions.prepaid!==false;if(pc)pc.checked=draft.paymentOptions.cod!==false;if(pa)pa.checked=!!draft.paymentOptions.coa}const pers=document.getElementById("newPersonalisation");if(pers){pers.checked=!!draft.personalisation;document.getElementById("persPromptWrap").hidden=!pers.checked}if(draft.title||listingPhotos.length)toast("Draft restored — continue your listing.");}renderListingPhotos();listingStepGo(1);updateAutoCategory({notice:false});}function addListing(e,shopName){e.preventDefault();if(listingStep!==6){listingStepGo(6);toast("Please check the preview, then publish.");return false}if(!verificationGate("publish a listing"))return false;for(let step=1;step<=5;step++){if(!validateListingStep(step)){listingStepGo(step);return false}}updateAutoCategory({notice:true});const d=collectListing();if(d.paymentOptions&&!d.paymentOptions.prepaid&&!d.paymentOptions.cod&&!d.paymentOptions.coa){toast("Tick at least one payment option for this listing.");listingStepGo(5);return false}const _sp2=spamCheck(d.title+" "+d.desc+" "+d.tags);if(!_sp2.ok){toast("Listing cannot contain "+_sp2.flags.join(", ")+". Please edit and try again.");return false}const now=new Date().toISOString();const p={id:"my-"+Date.now(),name:d.title,price:Number(d.price),stock:Number(d.stock),cat:d.cat,sub:d.sub,shop:shopName,rating:0,reviews:0,img:listingPhotos[0].src,imgs:listingPhotos.map(ph=>ph.src),imgAlts:listingPhotos.map(ph=>ph.alt.trim()),alt:listingPhotos[0].alt.trim(),desc:d.desc,sku:d.sku,variations:d.variations,tags:d.tags,materials:d.materials,shipMethod:d.shipMethod||"TCS",shipDays:d.shipDays,weightKg:Number(d.weightKg),dimL:Number(d.dimL),dimH:Number(d.dimH),dimW:Number(d.dimW),originCity:d.originCity,area:d.area||"",lat:Number(d.lat)||null,lng:Number(d.lng)||null,personalisation:d.personalisation,personalisationPrompt:d.personalisationPrompt,paymentOptions:d.paymentOptions,autoCategory:d.autoCategory,sellerCategory:d.autoCategory&&d.autoCategory.corrected?{cat:d.autoCategory.corrected.fromCat,sub:d.autoCategory.corrected.fromSub}:{cat:d.cat,sub:d.sub},publishedAt:now,expiresAt:listingExpiryDate(),renewals:0,promoted:false,adClicks:0,adSpent:0,status:"active"};custom.unshift(p);try{save("lv_products",custom)}catch(err){custom.shift();toast("Photos too large to save. Please use fewer/smaller photos.");return false}localStorage.removeItem(listingDraftKey(shopName));listingPhotos=[];renderCats();render();toast("Listing published free! No listing fee. Expires "+fmtDay(p.expiresAt)+".");openSellerCenter("listings");return false;}function saveShopInfo(e){e.preventDefault();const shop=myShop();if(!shop)return false;const old=shop.name;if(!validWhatsApp(phoneVal("siPhone"))){toast("Please enter a valid WhatsApp number with country code.");$("#siPhone").focus();return false}shop.name=shop.official?"Label via":$("#siName").value.trim();shop.cat=$("#siCat").value;shop.city=$("#siCity").value.trim();shop.area=($("#siArea")||{}).value?$("#siArea").value.trim():"";shop.lat=($("#siLat")||{}).value?Number($("#siLat").value)||null:null;shop.lng=($("#siLng")||{}).value?Number($("#siLng").value)||null:null;shop.phone=phoneVal("siPhone");shop.whatsapp=phoneVal("siPhone");if(!shop.official){custom.forEach(p=>{if(p.shop===old)p.shop=shop.name});orders.forEach(o=>o.items.forEach(i=>{if(i.shop===old)i.shop=shop.name}));save("lv_orders",orders);save("lv_products",custom);save("lv_sellers",sellers)}else save("lv_official_shop",shop);renderCats();render();toast("Shop info saved.");openSellerCenter("info");return false;}function deleteProduct(id){if(!confirm("Delete this product?"))return;delete basket[id];save("lv_basket",basket);favs=favs.filter(f=>f!==id);save("lv_favs",favs);if(custom.some(p=>p.id===id)){custom=custom.filter(p=>p.id!==id);save("lv_products",custom)}else{if(!deleted.includes(id))deleted.push(id);save("lv_deleted",deleted)}renderCats();render();toast("Product deleted.");}function setOrderStatus(i,val){orders[i].status=val;orders[i].timeline=orders[i].timeline||[];orders[i].timeline.push({status:val,at:new Date().toISOString()});save('lv_orders',orders);toast('Order status updated.')}function ownerTabs(active){return `<div class="tabs">${[["stats","Stats"],["users","Users / Logins"],["products","Products"],["orders","Orders"],["sellers","Sellers"]].map(([k,l])=>`<button class="${active===k?"active":""}" onclick="openOwner('${jsq(k)}')">${l}</button>`).join("")}</div>`}function openOwner(tab="stats"){if(!isOwner()){toast("Owner Panel is only for the website owner.");return}const all=products();let body="";if(tab==="stats"){const revenue=orders.reduce((s,o)=>s+o.total,0);
 body=`<div class="statgrid"><div class="stat"><b>${all.length}</b><span>Products live</span></div>
   <div class="stat"><b>${orders.length}</b><span>Orders</span></div>
   <div class="stat"><b>${money(revenue)}</b><span>Total order value</span></div>
@@ -1547,4 +1702,197 @@ async function submitContactSupport(ev){
  setTimeout(enhance,0);
 })();
 </script>
+
+<style>
+/* ===== Food ONE-PLATE scroll page (31 Dec): one plate, scroll rotates it,
+   dish inside changes section by section. Proper page, no carousel. ===== */
+html[data-cat="Food & Restaurants"] #catBanner{display:none!important}
+html[data-food-level="1"] #shopSection,html[data-food-level="2"] #shopSection,html[data-food-level="3"] #shopSection{display:none!important}
+#lvFoodJourney{display:none;background:#1c0b03;color:#fff3e2;transition:background 1s ease}
+html[data-cat="Food & Restaurants"] #lvFoodJourney{display:block}
+.lv-fj-top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(16px,4vw,44px);background:rgba(20,8,2,.72);backdrop-filter:blur(10px)}
+.lv-fj-top button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:11px 18px;font-weight:900;cursor:pointer;min-height:44px}
+.lv-fj-brand{letter-spacing:.35em;font-weight:900;font-size:12px;text-transform:uppercase;color:#ffd98a}
+.lv-plate-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;max-width:1280px;margin:0 auto}
+.lv-plate-col{position:sticky;top:76px;height:calc(100dvh - 76px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+.lv-plate-ring{position:relative;width:min(480px,80vw);aspect-ratio:1}
+.lv-plate-ring:before{content:"";position:absolute;inset:-6%;border-radius:50%;border:2px dashed rgba(255,217,138,.6);animation:lvRingSpin 18s linear infinite}
+.lv-plate-ring:after{content:"";position:absolute;inset:-15%;border-radius:50%;background:radial-gradient(circle,rgba(255,176,58,.32),transparent 62%);z-index:-1}
+#lvOnePlate{width:100%;height:100%;object-fit:cover;border-radius:50%;border:12px solid #f7e8c9;box-shadow:0 44px 100px rgba(0,0,0,.65);will-change:transform,opacity}
+.lv-plate-name{font-family:Georgia,serif;font-size:clamp(30px,4.5vw,50px);color:#ffd98a;text-align:center;margin-top:26px;min-height:1.2em}
+.lv-plate-count{letter-spacing:.3em;font-size:12px;font-weight:900;opacity:.8;margin-top:6px}
+.lv-scroll-hint{margin-top:14px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;opacity:.75;animation:lvHint 1.8s ease-in-out infinite}
+@keyframes lvHint{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+.lv-dish-sec{min-height:calc(100dvh - 76px);display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,64px);opacity:.28;transform:translateY(36px);transition:opacity .6s,transform .6s}
+.lv-dish-sec.on{opacity:1;transform:none}
+.lv-dish-sec .kick{letter-spacing:.35em;text-transform:uppercase;font-size:12px;font-weight:900;color:#ffb03a}
+.lv-dish-sec h2{font-family:Georgia,serif;font-weight:500;font-size:clamp(46px,7vw,88px);line-height:.98;margin:14px 0;color:#fff3e2}
+.lv-dish-sec p{font-size:18px;line-height:1.6;color:#e8c9a0;max-width:460px}
+.lv-dish-sec .enter{margin-top:26px;align-self:flex-start;background:#f5c542;color:#1c0b03;border:none;padding:17px 32px;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer;min-height:52px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+.lv-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.lv-chips button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;min-height:42px}
+.lv-fj-listwrap{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,56px)}
+.lv-fj-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px}
+.lv-fj-item{background:#2a1407;border-radius:24px;overflow:hidden}
+.lv-fj-item img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.lv-fj-item .b{padding:16px}.lv-fj-item h3{margin:4px 0;font-size:21px}
+.lv-fj-item .price{color:#ffb03a;font-size:24px;font-weight:900}
+.lv-fj-item button{width:100%;margin-top:12px;padding:14px;border:none;border-radius:999px;background:linear-gradient(90deg,#ff8a00,#ffb03a);font-weight:900;cursor:pointer;min-height:48px}
+.lv-fj-item button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:820px){
+ .lv-plate-layout{grid-template-columns:1fr}
+ .lv-plate-col{top:68px;height:52dvh;padding:12px;z-index:5;background:linear-gradient(180deg,rgba(28,11,3,.96) 78%,transparent)}
+ .lv-plate-ring{width:min(300px,62vw)}#lvOnePlate{border-width:8px}
+ .lv-plate-name{font-size:28px;margin-top:14px}.lv-scroll-hint{display:none}
+ .lv-dish-sec{min-height:62dvh;padding:28px 22px 44px;text-align:center;align-items:center}
+ .lv-dish-sec .enter{align-self:center}.lv-chips{justify-content:center}
+ .lv-fj-list{grid-template-columns:1fr}.lv-fj-brand{display:none}}
+@media(prefers-reduced-motion:reduce){.lv-plate-ring:before,.lv-scroll-hint{animation:none}.lv-dish-sec{transition:none;opacity:1;transform:none}}
+</style>
+<script>
+/* Food one-plate scroll page + nested journey:
+   #/category/food-restaurants                     scroll: cuisine sections, ONE plate rotates, dish changes
+   #/category/food-restaurants/<cuisine>           scroll: dish sections, same one plate
+   #/category/food-restaurants/<cuisine>/<dish>    listings */
+(function(){
+var U=function(id){return "https://images.unsplash.com/"+id+"?w=1000&q=85&auto=format&fit=crop"};
+var CUISINES=[
+ {slug:"pakistani",name:"Pakistani",emoji:"🍛",bg:"#2a0d02",img:U("photo-1563379091339-03b21ab4a4f8"),dish:"Chicken Dum Biryani",desc:"Biryani, karahi, nihari — desi khana, full steam ke saath.",subs:[["Biryani","biryani"],["Karahi","karahi"],["Nihari & Haleem","nihari haleem"],["Daal & Sabzi","daal sabzi"],["Roti & Naan","roti naan"],["Desi Nashta","nashta halwa puri"]]},
+ {slug:"chinese",name:"Chinese",emoji:"🥡",bg:"#20060a",img:U("photo-1525755662778-989d0524087e"),dish:"Chicken Chowmein",desc:"Noodles, fried rice, manchurian — wok se seedha plate mein.",subs:[["Noodles & Chowmein","noodles chowmein"],["Fried Rice","fried rice"],["Manchurian","manchurian"],["Soups","soup"],["Dumplings","dumpling momos"],["Spring Rolls","spring roll"]]},
+ {slug:"thai",name:"Thai",emoji:"🍜",bg:"#06231a",img:U("photo-1559314809-0d155014e29e"),dish:"Pad Thai",desc:"Pad Thai, Tom Yum, green curry — khatta, meetha, teekha.",subs:[["Pad Thai","pad thai"],["Tom Yum Soup","tom yum"],["Green Curry","green curry"],["Thai Fried Rice","thai rice"],["Satay","satay"],["Thai Salads","thai salad"]]},
+ {slug:"french",name:"French",emoji:"🥐",bg:"#171126",img:U("photo-1414235077428-338989a2e8c0"),dish:"French Dinner",desc:"Croissants, steaks aur fine dining — ahista, khoobsurat khana.",subs:[["Croissants & Bakery","croissant bakery"],["Steaks","steak"],["Pasta & Gratin","gratin"],["Soups","french soup"],["Desserts","french dessert"],["Fine Dining","dinner"]]},
+ {slug:"italian",name:"Italian",emoji:"🍕",bg:"#260d04",img:U("photo-1513104890138-7c749659a591"),dish:"Pepperoni Pizza",desc:"Pizza, pasta, lasagna — cheese har bite mein.",subs:[["Pizza","pizza"],["Pasta","pasta"],["Lasagna","lasagna"],["Risotto","risotto"],["Garlic Bread","garlic bread"],["Tiramisu","tiramisu"]]},
+ {slug:"fast-food",name:"Fast Food",emoji:"🍔",bg:"#2b1503",img:U("photo-1568901346375-23c9450c58cd"),dish:"Beef Burger",desc:"Burgers, fried chicken, fries — jaldi aur mazaydaar.",subs:[["Burgers","burger"],["Fried Chicken","fried chicken"],["Fries & Sides","fries"],["Wraps & Rolls","wrap roll"],["Sandwiches","sandwich"],["Shakes","shake"]]},
+ {slug:"bbq-grill",name:"BBQ & Grill",emoji:"🍢",bg:"#1d0a06",img:U("photo-1555939594-58d7cb561ad1"),dish:"Seekh Kebab",desc:"Seekh kebab, tikka, malai boti — koylay ki khushboo.",subs:[["Seekh Kebab","seekh kebab"],["Tikka","tikka"],["Malai Boti","malai boti"],["BBQ Platters","bbq platter"],["Grilled Fish","grilled fish"],["Chops","chops"]]},
+ {slug:"desserts-cafe",name:"Desserts & Cafe",emoji:"🍰",bg:"#2a0f1e",img:U("photo-1551024506-0bccd828d307"),dish:"Fresh Cake",desc:"Cake, coffee, ice cream — khane ke baad meetha lazmi.",subs:[["Cakes","cake"],["Coffee","coffee"],["Ice Cream","ice cream"],["Mithai","mithai"],["Juices & Lassi","juice lassi"],["Bakery","bakery"]]}
+];
+function slugify(t){return String(t).toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+function parse(){var m=(location.hash||"").match(/^#\/category\/food-restaurants(?:\/([a-z0-9-]+))?(?:\/([a-z0-9-]+))?\/?$/);if(!m)return null;
+ var c=CUISINES.find(function(x){return x.slug===m[1]})||null;
+ var sub=null;if(c&&m[2])sub=c.subs.find(function(x){return slugify(x[0])===m[2]})||null;
+ return{cuisine:c,sub:sub,level:sub?3:(c?2:1)}}
+function ensure(){
+ var j=document.getElementById("lvFoodJourney");
+ if(!j){j=document.createElement("section");j.id="lvFoodJourney";
+  var shop=document.getElementById("shopSection");
+  if(shop&&shop.parentNode)shop.parentNode.insertBefore(j,shop);else document.body.appendChild(j);}
+ return j}
+function listings(c,sub){
+ var keys=(sub[1]+" "+sub[0]+" "+c.name).toLowerCase().split(/\s+/);
+ var all=(typeof products==="function"?products():[]).filter(function(p){return p.cat==="Food & Restaurants"});
+ var hit=all.filter(function(p){var t=(p.name+" "+(p.sub||"")+" "+(p.tags||"")).toLowerCase();return keys.some(function(k){return k.length>2&&t.indexOf(k)>=0})});
+ var list=hit.length?hit:all;
+ return '<div class="lv-fj-list">'+list.map(function(p){
+  return '<article class="lv-fj-item"><img loading="lazy" src="'+esc(safeUrl(p.img))+'" alt="'+esc(p.name)+'"><div class="b">'
+  +(p.sample?'<b style="color:#ffd98a">SAMPLE</b>':"")+'<h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price)+'</div>'
+  +(p.sample?'<button type="button" disabled>Sample Only — Not for Sale</button>'
+            :'<button type="button" onclick="addBasket(\''+jsq(p.id)+'\',this)">Add to Basket</button>')
+  +'</div></article>'}).join("")+'</div>'
+  +(hit.length?"":'<p style="color:#e8c9a0;margin-top:18px">Sellers can list '+esc(sub[0])+' here — sample listings shown for design.</p>')}
+/* ---- one plate scroll engine ---- */
+var sections=[],activeIdx=-1,plateTurns=0,animating=false;
+var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function swapDish(i){
+ var sec=sections[i];if(!sec)return;
+ var plate=document.getElementById("lvOnePlate"),name=document.getElementById("lvPlateName"),
+     count=document.getElementById("lvPlateCount"),j=document.getElementById("lvFoodJourney");
+ sections.forEach(function(x,k){x.el.classList.toggle("on",k===i)});
+ if(j&&sec.bg)j.style.background=sec.bg;
+ if(name)name.textContent=sec.dish;
+ if(count)count.textContent=(i+1)+" / "+sections.length;
+ if(!plate||activeIdx===i)return;
+ var dir=i>activeIdx?1:-1;activeIdx=i;
+ if(reduced){plate.src=sec.img;plate.alt=sec.dish;return}
+ if(animating)return;animating=true;
+ var pre=new Image();pre.src=sec.img;
+ var out=plate.animate([
+   {transform:"rotate(0deg) scale(1)",opacity:1},
+   {transform:"rotate("+(dir*180)+"deg) scale(.72)",opacity:.25}],
+   {duration:420,easing:"cubic-bezier(.5,0,.8,.4)",fill:"forwards"});
+ out.onfinish=function(){
+   plate.src=sec.img;plate.alt=sec.dish;
+   var inn=plate.animate([
+     {transform:"rotate("+(dir*-180)+"deg) scale(.72)",opacity:.25},
+     {transform:"rotate("+(dir*14)+"deg) scale(1.06)",opacity:1,offset:.72},
+     {transform:"rotate(0deg) scale(1)",opacity:1}],
+     {duration:720,easing:"cubic-bezier(.16,1.25,.3,1)",fill:"forwards"});
+   inn.onfinish=function(){animating=false;if(sections[activeIdx]&&plate.src!==sections[activeIdx].img){var t=activeIdx;activeIdx=-1;swapDish(t)}};
+ };}
+function onScroll(){
+ if(!sections.length)return;
+ var mid=window.innerHeight*0.55,best=0,bestDist=1e12;
+ sections.forEach(function(sec,i){var r=sec.el.getBoundingClientRect();
+   var d=Math.abs((r.top+r.height/2)-mid);if(d<bestDist){bestDist=d;best=i}});
+ swapDish(best);
+ /* plate also turns gently with scroll between dishes */
+ var plate=document.getElementById("lvOnePlate");
+ if(plate&&!animating&&!reduced){
+   var sec=sections[best].el,r=sec.getBoundingClientRect();
+   var prog=Math.min(1,Math.max(0,(mid-r.top)/Math.max(1,r.height)));
+   plate.style.transform="rotate("+((prog-.5)*36)+"deg)";}
+}
+function scrollPage(items,backHash,backLabel){
+ /* items: {kick,title,dish,desc,img,bg,enterHash,enterLabel,chips:[[label,hash]]} */
+ var j=ensure();
+ j.innerHTML='<div class="lv-fj-top"><button type="button" onclick="location.hash=\''+backHash+'\'">← '+esc(backLabel)+'</button>'
+  +'<span class="lv-fj-brand">Label via · Food</span>'
+  +'<button type="button" onclick="openBasket()">Basket</button></div>'
+  +'<div class="lv-plate-layout"><div class="lv-plate-col"><div class="lv-plate-ring">'
+  +'<img id="lvOnePlate" src="'+esc(items[0].img)+'" alt="'+esc(items[0].dish)+'"></div>'
+  +'<div class="lv-plate-name" id="lvPlateName">'+esc(items[0].dish)+'</div>'
+  +'<div class="lv-plate-count" id="lvPlateCount">1 / '+items.length+'</div>'
+  +'<div class="lv-scroll-hint">Scroll ↓ dish badlegi</div></div>'
+  +'<div>'+items.map(function(it,i){
+     return '<section class="lv-dish-sec'+(i===0?" on":"")+'" data-i="'+i+'"><div class="kick">'+esc(it.kick)+'</div>'
+      +'<h2>'+esc(it.title)+'</h2><p>'+esc(it.desc)+'</p>'
+      +'<button type="button" class="enter" onclick="location.hash=\''+it.enterHash+'\'">'+esc(it.enterLabel)+' →</button>'
+      +(it.chips&&it.chips.length?'<div class="lv-chips">'+it.chips.map(function(ch){return '<button type="button" onclick="location.hash=\''+ch[1]+'\'">'+esc(ch[0])+'</button>'}).join("")+'</div>':"")
+      +'</section>'}).join("")+'</div></div>';
+ sections=items.map(function(it,i){return{el:j.querySelector('[data-i="'+i+'"]'),img:it.img,dish:it.dish,bg:it.bg}});
+ activeIdx=0;animating=false;
+ if(items[0].bg)j.style.background=items[0].bg;
+ items.forEach(function(it){var im=new Image();im.src=it.img});
+ window.scrollTo(0,0);onScroll();
+}
+function renderJourney(){
+ var r=parse(),j=ensure();
+ if(!r){document.documentElement.removeAttribute("data-food-level");sections=[];return}
+ if(document.documentElement.dataset.view!=="category")document.documentElement.dataset.view="category";
+ if(document.documentElement.dataset.cat!=="Food & Restaurants")document.documentElement.dataset.cat="Food & Restaurants";
+ document.documentElement.dataset.foodLevel=String(r.level);
+ if(typeof activeCat!=="undefined")activeCat="Food & Restaurants";
+ if(r.level===1){
+   scrollPage(CUISINES.map(function(c){return{
+     kick:c.emoji+" Cuisine",title:c.name,dish:c.dish,desc:c.desc,img:c.img,bg:c.bg,
+     enterHash:"#/category/food-restaurants/"+c.slug,enterLabel:c.name+" kholen",
+     chips:c.subs.slice(0,4).map(function(s){return[s[0],"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0])]})}}),
+     "#/home","Home");
+ }else if(r.level===2){
+   var c=r.cuisine;
+   scrollPage(c.subs.map(function(s,i){return{
+     kick:c.emoji+" "+c.name,title:s[0],dish:s[0],
+     desc:c.name+" ki "+s[0]+" — andar listings milen gi, choose karke order karein.",
+     img:c.img+(c.img.indexOf("?")>=0?"&":"?")+"fp-x="+(0.3+i*0.08).toFixed(2),bg:c.bg,
+     enterHash:"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0]),enterLabel:s[0]+" dekhen",chips:[]}}),
+     "#/category/food-restaurants","Food");
+ }else{
+   sections=[];
+   j.style.background=r.cuisine.bg;
+   j.innerHTML='<div class="lv-fj-top"><button type="button" onclick="location.hash=\'#/category/food-restaurants/'+r.cuisine.slug+'\'">← '+esc(r.cuisine.name)+'</button>'
+    +'<span class="lv-fj-brand">Label via · Food</span><button type="button" onclick="openBasket()">Basket</button></div>'
+    +'<div class="lv-fj-listwrap"><h2 style="font-family:Georgia,serif;font-size:clamp(36px,6vw,60px);color:#ffd98a;margin:8px 0">'+esc(r.sub[0])+'</h2>'
+    +'<p style="color:#e8c9a0;font-size:18px">'+esc(r.cuisine.name)+' listings — choose karein aur basket mein daalein.</p>'
+    +listings(r.cuisine,r.sub)+'</div>';
+   window.scrollTo(0,0);
+ }
+}
+var ticking=false;
+window.addEventListener("scroll",function(){if(!ticking){ticking=true;requestAnimationFrame(function(){ticking=false;onScroll()})}},{passive:true});
+window.addEventListener("hashchange",function(){setTimeout(renderJourney,80)});
+new MutationObserver(function(){if(parse()&&!document.getElementById("lvOnePlate")&&document.documentElement.dataset.foodLevel!=="3")setTimeout(renderJourney,30)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-view","data-cat"]});
+setTimeout(renderJourney,120);
+window.__lvFoodCuisines=CUISINES;window.__lvFoodParse=parse;
+})();
+</script>
+
 </body></html>
