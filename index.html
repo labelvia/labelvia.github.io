@@ -710,7 +710,7 @@ return `<div class="paychoices" role="group" aria-label="Choose how to pay">
    Remove this block (and .concat(SAMPLES) in products()) when real sellers fill the sections. ===== */
 
 /* Correct picture per label — keyword map, specific first. Used by samples + journey. */
-const LV_IMG_MAP=[
+const LV_IMG_MAP=[["kids toys","photo-1558060370-d644479cb6f7"],["kids toy","photo-1558060370-d644479cb6f7"],["toy cars","photo-1594787318286-3d835c1d207f"],
 ["coffee & cake","photo-1509042239860-f550ce710b93"],["car care","photo-1607860108855-64acf2078ed9"],["baby care kit","photo-1519689680058-324335c77eba"],["baby clothing set","photo-1522771930-78848d9293e8"],["pet food pack","photo-1450778869180-41d0601e046e"],["pet toy","photo-1548199973-03cce0bbc87b"],
 ["frozen snacks","photo-1563805042-7684c019e1cb"],["snack hamper","photo-1599490659213-e2b9527bd087"],["wall decor","photo-1513519245088-0e12902e5a38"],["cleaning essentials","photo-1581578731548-c64695cc6952"],["home storage","photo-1584589167171-541ce45f1eea"],["car seat","photo-1503376780353-7e6692767b70"],["bike helmet","photo-1557803175-2358fb1a4c5f"],["baby clothing","photo-1522771930-78848d9293e8"],["soft baby toy","photo-1606092195730-5d7b9af1efc5"],["pet leash","photo-1601758228041-f3b2795255f1"],["pet bed","photo-1548199973-03cce0bbc87b"],["pet toy","photo-1450778869180-41d0601e046e"],["pet shampoo","photo-1516734212186-a967f81ad0d7"],["clothing","photo-1445205170230-053b83016050"],
 ["burger","photo-1568901346375-23c9450c58cd"],["biryani","photo-1563379091339-03b21ab4a4f8"],["salad","photo-1512621776951-a57141f2eefd"],
@@ -1985,7 +1985,7 @@ function scrollPage(items,backHash,backLabel){
   +'<div class="lv-plate-count" id="lvPlateCount">1 / '+items.length+'</div>'
   +'<div class="lv-scroll-hint">Scroll ↓ dish badlegi</div></div>'
   +'<div>'+items.map(function(it,i){
-     return '<section class="lv-dish-sec'+(i===0?" on":"")+'" data-i="'+i+'"><div class="kick">'+esc(it.kick)+'</div>'
+     return '<section class="lv-dish-sec'+(i===0?" on":"")+'" data-i="'+i+'"><div class="lv-dish-sec-pic"><img loading="lazy" decoding="async" src="'+esc(it.img)+'" alt="'+esc(it.title)+'" onerror="this.onerror=null;this.src=\''+esc(it.fallback||it.img)+'\'"><span class="lv-sec-count">'+(i+1)+' / '+items.length+'</span></div><div class="kick">'+esc(it.kick)+'</div>'
       +'<h2>'+esc(it.title)+'</h2><p>'+esc(it.desc)+'</p>'
       +'<button type="button" class="enter" onclick="location.hash=\''+it.enterHash+'\'">'+esc(it.enterLabel)+' →</button>'
       +'</section>'}).join("")+'</div></div>';
@@ -2364,7 +2364,7 @@ function scrollPage(items,backHash,backLabel,brand){
   +'<div class="lv-j-count" id="lvJourneyCount">1 / '+items.length+'</div>'
   +'<div class="lv-j-hint">Scroll ↓ picture badlegi</div></div>'
   +'<div>'+items.map(function(it,i){
-     return '<section class="lv-j-sec'+(i===0?" on":"")+'" data-i="'+i+'"><div class="kick">'+esc(it.kick)+'</div>'
+     return '<section class="lv-j-sec'+(i===0?" on":"")+'" data-i="'+i+'"><div class="lv-j-sec-pic"><img loading="lazy" decoding="async" src="'+esc(it.img)+'" alt="'+esc(it.title)+'" onerror="this.onerror=null;this.src=\''+esc(it.fallback||it.img)+'\'"><span class="lv-sec-count">'+(i+1)+' / '+items.length+'</span></div><div class="kick">'+esc(it.kick)+'</div>'
       +'<h2>'+esc(it.title)+'</h2><p>'+esc(it.desc)+'</p>'
       +'<button type="button" class="enter" onclick="location.hash=\''+it.enterHash+'\'">'+esc(it.enterLabel)+' →</button>'
       +'</section>'}).join("")+'</div></div>';
@@ -2740,5 +2740,23 @@ h1,h2,h3,p,button,a,span,div{overflow-wrap:break-word}
  header{position:sticky;top:0}
 }
 @media(max-width:380px){.statgrid{grid-template-columns:minmax(0,1fr)!important}}
+</style>
+<style id="lv-journey-mobile-fix">
+/* Mobile journey: NO sticky picture overlay. Picture+count+title+button are
+   in normal flow inside each section, so scrolling text can never go behind
+   the circle, title, count or yellow button. Desktop keeps side-by-side. */
+.lv-j-sec-pic,.lv-dish-sec-pic{display:none}
+@media(max-width:820px){
+ .lv-j-layout,.lv-plate-layout{display:block!important}
+ .lv-j-col,.lv-plate-col{display:none!important}
+ .lv-j-top{background:#081410!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:60}
+ .lv-fj-top{background:#140802!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:60}
+ .lv-j-sec,.lv-dish-sec{position:relative;z-index:1;opacity:1!important;transform:none!important;min-height:0!important;padding:28px 20px 48px;text-align:center;align-items:center;justify-content:flex-start}
+ .lv-j-sec-pic,.lv-dish-sec-pic{display:block;width:min(300px,72vw);margin:0 auto 20px}
+ .lv-j-sec-pic img,.lv-dish-sec-pic img{display:block;width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;border-radius:50%;border:8px solid rgba(255,248,236,.92);box-shadow:0 24px 60px rgba(0,0,0,.5);background:#241a2e}
+ .lv-sec-count{display:block;margin-top:14px;letter-spacing:.3em;font-size:12px;font-weight:900;color:#ffd98a}
+ .lv-j-sec .enter,.lv-dish-sec .enter{align-self:center;width:min(100%,360px);position:relative;z-index:1}
+ .lv-j-sec p,.lv-dish-sec p{margin-left:auto;margin-right:auto}
+}
 </style>
 </body></html>
