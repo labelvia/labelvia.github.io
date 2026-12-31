@@ -1946,13 +1946,13 @@ function swapDish(i){
      {transform:"translate3d(0,0,0) rotate("+(dir*10)+"deg) scale(1.045)",opacity:1,offset:.7},
      {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1}],
      {duration:380,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
-    inn.onfinish=function(){animating=false;if(img.getAnimations)img.getAnimations().forEach(function(a){a.cancel()});img.style.opacity="1";
+    inn.onfinish=function(){animating=false;if(plate.getAnimations)plate.getAnimations().forEach(function(a){a.cancel()});plate.style.opacity="1";
      if(pendingIdx>=0&&pendingIdx!==activeIdx){var t=pendingIdx;pendingIdx=-1;swapDish(t)}
      else if(sections[activeIdx]&&plate.src!==sections[activeIdx].img){var t2=activeIdx;activeIdx=-1;swapDish(t2)}};
  });}
 function onScroll(){
  if(!sections.length)return;
- var mid=window.innerHeight*0.55,best=0,bestDist=1e12;
+ var mid=window.innerHeight*(window.innerWidth<=900?0.74:0.55),best=0,bestDist=1e12;
  sections.forEach(function(sec,i){var r=sec.el.getBoundingClientRect();
    var d=Math.abs((r.top+r.height/2)-mid);if(d<bestDist){bestDist=d;best=i}});
  swapDish(best);
@@ -2336,7 +2336,7 @@ function swap(i){
  });}
 function onScroll(){
  if(!sections.length)return;
- var mid=window.innerHeight*0.55,best=0,bestDist=1e12;
+ var mid=window.innerHeight*(window.innerWidth<=900?0.74:0.55),best=0,bestDist=1e12;
  sections.forEach(function(sec,i){var r=sec.el.getBoundingClientRect();
    var d=Math.abs((r.top+r.height/2)-mid);if(d<bestDist){bestDist=d;best=i}});
  swap(best);
@@ -2745,24 +2745,36 @@ h1,h2,h3,p,button,a,span,div{overflow-wrap:break-word}
 @media(max-width:380px){.statgrid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 <style id="lv-journey-mobile-fix">
-/* <=900px journey (ALL levels, generic + Food): NO sticky picture column.
-   Each section carries its own picture+count in normal flow, then kick,
-   heading, text, button — nothing can scroll underneath/overlap.
-   Desktop >900px keeps side-by-side sticky visual. */
-.lv-j-sec-pic,.lv-dish-sec-pic{display:none}
+/* RESTORED liked design (31 Dec night): sticky round picture that rotates/
+   changes on scroll + name + count in the sticky panel, sections scroll
+   underneath. Overlap fixed properly: panel is FULLY OPAQUE (inherits the
+   journey's solid section colour), bounded height, z-index above sections,
+   overflow hidden — section text passes behind it and is never visible
+   through it. Count lives inside panel, never over the yellow button. */
+.lv-j-sec-pic,.lv-dish-sec-pic{display:none!important}
+.lv-j-layout,.lv-plate-layout{background:inherit}
+.lv-j-col,.lv-plate-col{background:inherit}
 @media(max-width:900px){
- .lv-j-layout,.lv-plate-layout{display:block!important;grid-template-columns:minmax(0,1fr)!important}
- .lv-j-col,.lv-plate-col{display:none!important;position:static!important;height:auto!important;min-height:0!important}
- .lv-j-top{position:sticky;top:0;background:#081410!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:60}
- .lv-fj-top{position:sticky;top:0;background:#140802!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;z-index:60}
- .lv-j-sec,.lv-dish-sec{position:relative!important;z-index:1;opacity:1!important;transform:none!important;transition:none!important;min-height:0!important;height:auto!important;padding:28px 20px 48px;text-align:center;align-items:center;justify-content:flex-start;overflow:visible}
- .lv-j-sec-pic,.lv-dish-sec-pic{display:block!important;position:static!important;width:min(300px,72vw);margin:0 auto 20px}
- .lv-j-sec-pic img,.lv-dish-sec-pic img{display:block;width:100%;aspect-ratio:1/1;height:auto;object-fit:cover;border-radius:50%;border:8px solid rgba(255,248,236,.92);box-shadow:0 24px 60px rgba(0,0,0,.5);background:#241a2e;transform:none!important}
- .lv-sec-count{display:block;margin-top:14px;letter-spacing:.3em;font-size:12px;font-weight:900;color:#ffd98a}
- .lv-j-sec .kick,.lv-dish-sec .kick,.lv-j-sec h2,.lv-dish-sec h2,.lv-j-sec p,.lv-dish-sec p{position:relative;z-index:1;transform:none!important}
- .lv-j-sec .enter,.lv-dish-sec .enter{align-self:center;width:min(100%,360px);position:relative;z-index:1;transform:none!important}
+ .lv-j-layout,.lv-plate-layout{display:block!important}
+ .lv-j-top{position:sticky;top:0;background:#081410!important;z-index:60;min-height:64px}
+ .lv-fj-top{position:sticky;top:0;background:#140802!important;z-index:60;min-height:64px}
+ .lv-j-col,.lv-plate-col{display:flex!important;position:sticky!important;top:64px;z-index:50;
+   height:auto!important;min-height:0!important;max-height:calc(100dvh - 64px);
+   flex-direction:column;align-items:center;justify-content:center;
+   padding:16px 12px 14px;overflow:hidden!important;background:inherit!important;
+   border-bottom:2px solid rgba(245,197,66,.55);box-shadow:0 18px 36px rgba(0,0,0,.45)}
+ .lv-j-ring,.lv-plate-ring{width:min(240px,56vw,32dvh)!important;flex:none;aspect-ratio:1/1}
+ .lv-j-ring:before{animation:lvRingSpin 22s linear infinite!important}
+ .lv-plate-ring:before{animation:lvRingSpin 18s linear infinite!important}
+ .lv-j-name,.lv-plate-name{font-size:27px!important;margin-top:14px!important;min-height:1.2em;text-align:center}
+ .lv-j-count,.lv-plate-count{margin-top:4px!important}
+ .lv-j-hint,.lv-scroll-hint{display:none!important}
+ .lv-j-sec,.lv-dish-sec{position:relative;z-index:1;min-height:62dvh!important;height:auto!important;
+   padding:30px 20px 52px;text-align:center;align-items:center;justify-content:center}
+ .lv-j-sec .enter,.lv-dish-sec .enter{align-self:center;width:min(100%,360px)}
  .lv-j-sec p,.lv-dish-sec p{margin-left:auto;margin-right:auto}
  .lv-j-brand,.lv-fj-brand{display:none!important}
 }
+@media(prefers-reduced-motion:reduce){.lv-j-ring:before,.lv-plate-ring:before{animation:none!important}}
 </style>
 </body></html>
