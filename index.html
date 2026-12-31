@@ -353,6 +353,20 @@ html[data-view="home"] .orbit-stage{height:min(54vh,470px);min-height:360px}
   html[data-view="home"] .orbit-card .oc-label{font-size:18px;padding:40px 16px 16px}
 }
 
+
+/* lv-home-mobile-big (Syed 31 Dec): fill phone screen, no far/small carousel */
+@media(max-width:640px){
+ html[data-view="home"] #catShowcase{padding:18px 0 calc(16px + env(safe-area-inset-bottom));justify-content:center}
+ html[data-view="home"] #catShowcase>h2{margin-top:0;font-size:30px}
+ html[data-view="home"] #catShowcase .sub{font-size:14px;padding:0 18px}
+ html[data-view="home"] .orbit-stage{height:min(62dvh,560px);min-height:430px;perspective:900px;margin-top:2px}
+ html[data-view="home"] .orbit-card{width:min(54vw,240px);height:min(78vw,348px);left:calc(min(54vw,240px)/-2);top:calc(min(78vw,348px)/-2);border-radius:28px}
+ html[data-view="home"] .orbit-card .oc-label{font-size:18px;padding:44px 14px 18px}
+ html[data-view="home"] #catShowcase .orbit-dots{margin-bottom:0;margin-top:12px}
+ html[data-view="home"] .orbit-controls{gap:9px;padding:0 10px}
+ html[data-view="home"] .orbit-name{font-size:16px}
+}
+
 /* ===== Filters: small button + drawer (products visible immediately) ===== */
 .layout{grid-template-columns:minmax(0,1fr)!important}
 .shophead-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -1235,7 +1249,7 @@ ring.innerHTML=DEPTS.map(([n,i])=>{const v=VIS[n]||{};return `<button type="butt
 const cards=[...ring.children];
 const dots=document.getElementById("orbitDots");
 dots.innerHTML=DEPTS.map(([n],i)=>`<button type="button" aria-label="Show ${esc(n)}" data-i="${i}"></button>`).join("");
-function radius(){const w=stage.clientWidth||360;return w<640?Math.max(225,Math.min(290,w*.70)):Math.max(340,Math.min(440,w*.38))}
+function radius(){const w=stage.clientWidth||360;return w<640?Math.max(175,Math.min(235,w*.54)):Math.max(340,Math.min(440,w*.38))}
 function normFront(){return ((Math.round(-angle/STEP)%N)+N)%N}
 function paint(){
  const r=radius();
