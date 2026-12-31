@@ -1743,14 +1743,7 @@ html[data-cat="Food & Restaurants"] #lvFoodJourney{display:block}
 .lv-dish-sec h2{font-family:Georgia,serif;font-weight:500;font-size:clamp(46px,7vw,88px);line-height:.98;margin:14px 0;color:#fff3e2}
 .lv-dish-sec p{font-size:18px;line-height:1.6;color:#e8c9a0;max-width:460px}
 .lv-dish-sec .enter{margin-top:26px;align-self:flex-start;background:#f5c542;color:#1c0b03;border:none;padding:17px 32px;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer;min-height:52px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
-.lv-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
-.lv-chips button{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 16px 6px 6px;font-weight:800;cursor:pointer;min-height:46px;transition:transform .35s cubic-bezier(.22,1,.36,1),background .35s ease;will-change:transform}
-.lv-chips button:hover,.lv-chips button:active{transform:translate3d(0,-2px,0) scale(1.03);background:rgba(255,255,255,.22)}
-.lv-chips img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,217,138,.8)}
-.lv-sub-pic{width:min(460px,100%);aspect-ratio:16/10;object-fit:cover;border-radius:26px;margin-top:24px;border:1px solid rgba(255,217,138,.45);box-shadow:0 28px 60px rgba(0,0,0,.5);transform:translate3d(0,18px,0) scale(.98);opacity:.35;transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .9s ease;will-change:transform,opacity}
-.lv-dish-sec.on .lv-sub-pic{transform:translate3d(0,0,0) scale(1);opacity:1}
-.lv-fj-hero-pic{width:100%;max-height:420px;aspect-ratio:21/9;object-fit:cover;border-radius:28px;border:1px solid rgba(255,217,138,.45);box-shadow:0 30px 70px rgba(0,0,0,.55)}
-.lv-fj-listwrap{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,56px)}
+.lv-dish-sec.on .lv-fj-listwrap{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,56px)}
 .lv-fj-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px}
 .lv-fj-item{background:#2a1407;border-radius:24px;overflow:hidden}
 .lv-fj-item img{width:100%;aspect-ratio:4/3;object-fit:cover}
@@ -1764,9 +1757,8 @@ html[data-cat="Food & Restaurants"] #lvFoodJourney{display:block}
  .lv-plate-ring{width:min(300px,62vw)}#lvOnePlate{border-width:8px}
  .lv-plate-name{font-size:28px;margin-top:14px}.lv-scroll-hint{display:none}
  .lv-dish-sec{min-height:62dvh;padding:28px 22px 44px;text-align:center;align-items:center}
- .lv-dish-sec .enter{align-self:center}.lv-chips{justify-content:center}
- .lv-fj-list{grid-template-columns:1fr}.lv-fj-brand{display:none}}
-@media(prefers-reduced-motion:reduce){.lv-plate-ring:before,.lv-scroll-hint{animation:none}.lv-dish-sec,.lv-sub-pic,.lv-chips button{transition:none;opacity:1;transform:none}}
+ .lv-dish-sec .enter{align-self:center} .lv-fj-list{grid-template-columns:1fr}.lv-fj-brand{display:none}}
+@media(prefers-reduced-motion:reduce){.lv-plate-ring:before,.lv-scroll-hint{animation:none}.lv-dish-sec{transition:none;opacity:1;transform:none}}
 </style>
 <script>
 /* Food one-plate scroll page + nested journey:
@@ -1797,17 +1789,23 @@ function ensure(){
   if(shop&&shop.parentNode)shop.parentNode.insertBefore(j,shop);else document.body.appendChild(j);}
  return j}
 function listings(c,sub){
- var keys=(sub[1]+" "+sub[0]+" "+c.name).toLowerCase().split(/\s+/);
+ /* STRICT: sirf isi subcategory ke items. Cuisine ka naam (Fast Food) ya
+    generic words match nahi honge — Burgers mein sirf burger items. */
+ var keys=sub[1].toLowerCase().split(/\s+/).filter(function(k){return k.length>2});
  var all=(typeof products==="function"?products():[]).filter(function(p){return p.cat==="Food & Restaurants"});
- var hit=all.filter(function(p){var t=(p.name+" "+(p.sub||"")+" "+(p.tags||"")).toLowerCase();return keys.some(function(k){return k.length>2&&t.indexOf(k)>=0})});
- var list=hit.length?hit:all;
- return '<div class="lv-fj-list">'+list.map(function(p){
+ var hit=all.filter(function(p){
+   if(p.sub===sub[0]||p.foodSub===sub[0])return true;
+   var t=(" "+(p.name||"")+" "+(p.tags||"")+" ").toLowerCase();
+   return keys.some(function(k){
+     var sing=k.replace(/s$/,"");
+     return new RegExp("\\b"+sing+"s?\\b").test(t)});});
+ if(!hit.length)return '<p style="color:#e8c9a0;margin-top:18px;font-size:18px">Abhi '+esc(sub[0])+' mein koi listing nahi hai — sellers yahan '+esc(sub[0])+' list kar sakte hain.</p>';
+ return '<div class="lv-fj-list">'+hit.map(function(p){
   return '<article class="lv-fj-item"><img loading="lazy" src="'+esc(safeUrl(p.img))+'" alt="'+esc(p.name)+'"><div class="b">'
   +(p.sample?'<b style="color:#ffd98a">SAMPLE</b>':"")+'<h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price)+'</div>'
   +(p.sample?'<button type="button" disabled>Sample Only — Not for Sale</button>'
             :'<button type="button" onclick="addBasket(\''+jsq(p.id)+'\',this)">Add to Basket</button>')
-  +'</div></article>'}).join("")+'</div>'
-  +(hit.length?"":'<p style="color:#e8c9a0;margin-top:18px">Sellers can list '+esc(sub[0])+' here — sample listings shown for design.</p>')}
+  +'</div></article>'}).join("")+'</div>'}
 /* ---- one plate scroll engine ---- */
 var sections=[],activeIdx=-1,plateTurns=0,animating=false,pendingIdx=-1,ringTarget=0,ringNow=0,ringRaf=0;
 var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1865,7 +1863,7 @@ function ringLoop(){
  ringRaf=requestAnimationFrame(step);
 }
 function scrollPage(items,backHash,backLabel){
- /* items: {kick,title,dish,desc,img,bg,enterHash,enterLabel,chips:[[label,hash]]} */
+ /* items: {kick,title,dish,desc,img,bg,enterHash,enterLabel} — picture sirf plate mein badalti hai, neeche koi choti subcategory nahi */
  var j=ensure();
  j.innerHTML='<div class="lv-fj-top"><button type="button" onclick="location.hash=\''+backHash+'\'">← '+esc(backLabel)+'</button>'
   +'<span class="lv-fj-brand">Label via · Food</span>'
@@ -1878,14 +1876,12 @@ function scrollPage(items,backHash,backLabel){
   +'<div>'+items.map(function(it,i){
      return '<section class="lv-dish-sec'+(i===0?" on":"")+'" data-i="'+i+'"><div class="kick">'+esc(it.kick)+'</div>'
       +'<h2>'+esc(it.title)+'</h2><p>'+esc(it.desc)+'</p>'
-      +(it.img?'<img class="lv-sub-pic" loading="'+(i<2?"eager":"lazy")+'" decoding="async" src="'+esc(it.img)+'" alt="'+esc(it.title)+'" onerror="this.onerror=null;this.src=\''+esc(it.fallback||it.img)+'\'">':"")
       +'<button type="button" class="enter" onclick="location.hash=\''+it.enterHash+'\'">'+esc(it.enterLabel)+' →</button>'
-       +(it.chips&&it.chips.length?'<div class="lv-chips">'+it.chips.map(function(ch){return '<button type="button" onclick="location.hash=\''+ch[1]+'\'">'+(ch[2]?'<img loading="lazy" decoding="async" src="'+esc(ch[2])+'" alt="" onerror="this.remove()">':"")+esc(ch[0])+'</button>'}).join("")+'</div>':"")
       +'</section>'}).join("")+'</div></div>';
  sections=items.map(function(it,i){return{el:j.querySelector('[data-i="'+i+'"]'),img:it.img,fallback:it.fallback||it.img,dish:it.dish,bg:it.bg}});
  activeIdx=0;animating=false;
  if(items[0].bg)j.style.background=items[0].bg;
- items.forEach(function(it){var im=new Image();im.decoding="async";im.src=it.img;if(im.decode)im.decode().catch(function(){});(it.chips||[]).forEach(function(ch){if(ch[2]){var t=new Image();t.src=ch[2]}})});
+ items.forEach(function(it){var im=new Image();im.decoding="async";im.src=it.img;if(im.decode)im.decode().catch(function(){})});
  window.scrollTo(0,0);onScroll();
 }
 function renderJourney(){
@@ -1898,8 +1894,7 @@ function renderJourney(){
  if(r.level===1){
    scrollPage(CUISINES.map(function(c){return{
      kick:c.emoji+" Cuisine",title:c.name,dish:c.dish,desc:c.desc,img:c.img,bg:c.bg,
-     fallback:c.img,enterHash:"#/category/food-restaurants/"+c.slug,enterLabel:c.name+" kholen",
-     chips:c.subs.map(function(s){return[s[0],"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0]),s[2]||c.img]})}}),
+     fallback:c.img,enterHash:"#/category/food-restaurants/"+c.slug,enterLabel:c.name+" kholen"}}),
      "#/home","Home");
  }else if(r.level===2){
    var c=r.cuisine;
@@ -1907,17 +1902,16 @@ function renderJourney(){
      kick:c.emoji+" "+c.name,title:s[0],dish:s[0],
      desc:c.name+" ki "+s[0]+" — andar listings milen gi, choose karke order karein.",
      img:s[2]||c.img,fallback:c.img,bg:c.bg,
-     enterHash:"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0]),enterLabel:s[0]+" dekhen",
-     chips:c.subs.filter(function(x){return x!==s}).map(function(x){return[x[0],"#/category/food-restaurants/"+c.slug+"/"+slugify(x[0]),x[2]||c.img]})}}),
+     enterHash:"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0]),enterLabel:s[0]+" dekhen"}}),
      "#/category/food-restaurants","Food");
  }else{
    sections=[];
    j.style.background=r.cuisine.bg;
    j.innerHTML='<div class="lv-fj-top"><button type="button" onclick="location.hash=\'#/category/food-restaurants/'+r.cuisine.slug+'\'">← '+esc(r.cuisine.name)+'</button>'
     +'<span class="lv-fj-brand">Label via · Food</span><button type="button" onclick="openBasket()">Basket</button></div>'
-    +'<div class="lv-fj-listwrap"><img class="lv-fj-hero-pic" decoding="async" src="'+esc(r.sub[2]||r.cuisine.img)+'" alt="'+esc(r.sub[0])+'" onerror="this.onerror=null;this.src=\''+esc(r.cuisine.img)+'\'">'
+    +'<div class="lv-fj-listwrap">'
     +'<h2 style="font-family:Georgia,serif;font-size:clamp(36px,6vw,60px);color:#ffd98a;margin:18px 0 8px">'+esc(r.sub[0])+'</h2>'
-    +'<p style="color:#e8c9a0;font-size:18px">'+esc(r.cuisine.name)+' listings — choose karein aur basket mein daalein.</p>'
+    +'<p style="color:#e8c9a0;font-size:18px">Sirf '+esc(r.sub[0])+' listings — choose karein aur basket mein daalein.</p>'
     +listings(r.cuisine,r.sub)+'</div>';
    window.scrollTo(0,0);
  }
