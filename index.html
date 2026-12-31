@@ -367,6 +367,15 @@ html[data-view="home"] .orbit-stage{height:min(54vh,470px);min-height:360px}
  html[data-view="home"] .orbit-name{font-size:16px}
 }
 
+/* lv-carousel-coverflow-fix: bounded coverflow (no far sliced strips), round dots.
+   Paint shows only front + immediate neighbours; farther cards are hidden instead
+   of peeking as thin overlapping strips at the screen edges. */
+.orbit-ring{transform:none!important;transform-style:flat}
+.orbit-card{transform-origin:50% 50%}
+.orbit-dots{align-items:center}
+.orbit-dots button{flex:0 0 10px;width:10px;height:10px;min-width:10px;min-height:10px;max-width:10px;max-height:10px;aspect-ratio:1/1;border-radius:999px;padding:0;font-size:0;line-height:0;appearance:none;-webkit-appearance:none}
+.orbit-dots button.on{transform:scale(1.3)}
+
 /* ===== Filters: small button + drawer (products visible immediately) ===== */
 .layout{grid-template-columns:minmax(0,1fr)!important}
 .shophead-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -1244,43 +1253,56 @@ const stage=document.getElementById("orbitStage"),ring=document.getElementById("
 if(!stage||!ring||typeof DEPTS==="undefined")return;
 const reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const N=DEPTS.length,STEP=360/N;
-let angle=-DEPTS.findIndex(d=>d[0]==="Grocery")*STEP,vel=0,dragging=false,startX=0,startAngle=0,moved=0,front=-1,bgFlip=false,inView=false,lastInteract=0,raf=null;
+let angle=-DEPTS.findIndex(d=>d[0]==="Grocery")*STEP,vel=0,dragging=false,startX=0,startAngle=0,moved=0,front=-1,bgFlip=false,inView=false,lastInteract=Date.now(),raf=null;
 ring.innerHTML=DEPTS.map(([n,i])=>{const v=VIS[n]||{};return `<button type="button" class="orbit-card" data-cat="${esc(n)}" aria-label="${esc(n)}" style="background:linear-gradient(150deg,${v.c1||"#04402f"},${v.c2||"#065f46"})"><span class="oc-emoji">${i}</span>${v.img?`<img loading="lazy" decoding="async" draggable="false" src="${v.img}" alt="${esc(n)}" onerror="this.remove()">`:""}<span class="oc-label">${esc(n)}</span></button>`}).join("");
 const cards=[...ring.children];
 const dots=document.getElementById("orbitDots");
 dots.innerHTML=DEPTS.map(([n],i)=>`<button type="button" aria-label="Show ${esc(n)}" data-i="${i}"></button>`).join("");
-function radius(){const w=stage.clientWidth||360;return w<640?Math.max(175,Math.min(235,w*.54)):Math.max(340,Math.min(440,w*.38))}
 function normFront(){return ((Math.round(-angle/STEP)%N)+N)%N}
+/* One displayed-front state drives card highlight, name label, dots AND the
+   Shop button together, so they can never point at different categories. */
+function syncChrome(f){
+ front=f;const [name]=DEPTS[f],v=VIS[name]||{};
+ cards.forEach((c,i)=>c.classList.toggle("front",i===f));
+ [...dots.children].forEach((d,i)=>d.classList.toggle("on",i===f));
+ document.getElementById("orbitName").textContent=name;
+ const shop=document.getElementById("orbitShop");
+ shop.dataset.cat=name;shop.setAttribute("aria-label","Shop "+name);
+ document.getElementById("orbitShade").style.background=`linear-gradient(120deg,${v.c1||"#04402f"}e8,${v.c2||"#065f46"}b8)`;
+ const show=document.getElementById(bgFlip?"orbitBgA":"orbitBgB"),hide=document.getElementById(bgFlip?"orbitBgB":"orbitBgA");
+ if(v.img)show.style.backgroundImage=`url("${v.img}")`;
+ show.classList.add("on");hide.classList.remove("on");bgFlip=!bgFlip;
+}
 function paint(){
- const r=radius();
- ring.style.transform=`rotateY(${angle}deg)`;
- cards.forEach((card,i)=>{const a=(i*STEP+angle)*Math.PI/180,cos=Math.cos(a),depth=(cos+1)/2;
-  card.style.transform=`rotateY(${i*STEP}deg) translateZ(${r}px) scale(${(.82+depth*.2).toFixed(3)})`;
-  card.style.opacity=(.5+depth*.5).toFixed(3);
-  card.style.zIndex=String(100+Math.round(depth*100));
-  card.style.visibility=cos>-0.05?"visible":"hidden";});
+ /* Bounded coverflow, not a full 3D ring: only the front card and its two
+    neighbours render. Far cards used to show as thin sliced strips at the
+    edges and overlap the front card; now they are hidden outright. */
+ const w=stage.clientWidth||360,cardW=(cards[0]&&cards[0].offsetWidth)||190;
+ const spacing=Math.max(96,Math.min(cardW*.64,w*.36));
+ cards.forEach((card,i)=>{
+  let unit=((i*STEP+angle)%360+540)%360-180;unit/=STEP; /* -N/2..N/2, 0 = front */
+  const abs=Math.abs(unit);
+  if(abs>1.55){card.style.visibility="hidden";card.style.opacity="0";return}
+  card.style.visibility="visible";
+  card.style.transform=`translate3d(${(unit*spacing).toFixed(1)}px,0,${(-abs*110).toFixed(1)}px) rotateY(${(-unit*34).toFixed(2)}deg) scale(${(1-abs*.1).toFixed(3)})`;
+  card.style.opacity=(abs<=1?1-abs*.18:Math.max(0,.82-(abs-1)*1.5)).toFixed(3);
+  card.style.zIndex=String(200-Math.round(abs*60));});
  const f=normFront();
- if(f!==front){front=f;const [name]=DEPTS[f],v=VIS[name]||{};
-  cards.forEach((c,i)=>c.classList.toggle("front",i===f));
-  [...dots.children].forEach((d,i)=>d.classList.toggle("on",i===f));
-  document.getElementById("orbitName").textContent=name;
-  document.getElementById("orbitShade").style.background=`linear-gradient(120deg,${v.c1||"#04402f"}e8,${v.c2||"#065f46"}b8)`;
-  const show=document.getElementById(bgFlip?"orbitBgA":"orbitBgB"),hide=document.getElementById(bgFlip?"orbitBgB":"orbitBgA");
-  if(v.img)show.style.backgroundImage=`url("${v.img}")`;
-  show.classList.add("on");hide.classList.remove("on");bgFlip=!bgFlip;}
+ if(f!==front)syncChrome(f);
 }
 function animateTo(target){cancelAnimationFrame(raf);const from=angle,t0=performance.now(),dur=reduced?0:620;
  const tick=t=>{const k=dur?Math.min(1,(t-t0)/dur):1,e=1-Math.pow(1-k,3);angle=from+(target-from)*e;paint();if(k<1)raf=requestAnimationFrame(tick)};
  raf=requestAnimationFrame(tick);}
 function goTo(i){let target=-i*STEP;while(target-angle>180)target-=360;while(target-angle<-180)target+=360;animateTo(target)}
 function snap(){animateTo(Math.round(angle/STEP)*STEP)}
-document.getElementById("orbitPrev").onclick=()=>{lastInteract=Date.now();animateTo(Math.round(angle/STEP)*STEP+STEP)};
-document.getElementById("orbitNext").onclick=()=>{lastInteract=Date.now();animateTo(Math.round(angle/STEP)*STEP-STEP)};
-document.getElementById("orbitShop").onclick=()=>setCat(DEPTS[normFront()][0]);
+function goRelative(dir){lastInteract=Date.now();goTo(((front+dir)%N+N)%N)}
+document.getElementById("orbitPrev").onclick=()=>goRelative(-1);
+document.getElementById("orbitNext").onclick=()=>goRelative(1);
+document.getElementById("orbitShop").onclick=e=>setCat(e.currentTarget.dataset.cat||DEPTS[front][0]);
 dots.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b){lastInteract=Date.now();goTo(+b.dataset.i)}});
 cards.forEach((card,i)=>card.addEventListener("click",e=>{if(e.detail!==0)return;lastInteract=Date.now();setCat(DEPTS[i][0])}));
 stage.addEventListener("click",e=>{if(moved>7)return;lastInteract=Date.now();
- const rect=stage.getBoundingClientRect(),dx=e.clientX-(rect.left+rect.width/2),f=normFront();
+ const rect=stage.getBoundingClientRect(),dx=e.clientX-(rect.left+rect.width/2),f=front;
  const frontRect=cards[f].getBoundingClientRect(),frontHalf=Math.max(56,frontRect.width/2);
  const idx=Math.abs(dx)<=frontHalf*.92?f:((f+(dx<0?-1:1))%N+N)%N;
  setCat(DEPTS[idx][0]);});
@@ -1291,7 +1313,7 @@ function endDrag(){if(!dragging)return;dragging=false;lastInteract=Date.now();
  if(Math.abs(vel)>.6&&!reduced){const glide=()=>{angle+=vel;vel*=.94;paint();if(Math.abs(vel)>.25)raf=requestAnimationFrame(glide);else snap()};raf=requestAnimationFrame(glide)}
  else snap();}
 stage.addEventListener("pointerup",endDrag);stage.addEventListener("pointercancel",endDrag);
-stage.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();lastInteract=Date.now();animateTo(Math.round(angle/STEP)*STEP+STEP)}if(e.key==="ArrowRight"){e.preventDefault();lastInteract=Date.now();animateTo(Math.round(angle/STEP)*STEP-STEP)}if(e.key==="Enter"){e.preventDefault();setCat(DEPTS[normFront()][0])}});
+stage.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();goRelative(-1)}if(e.key==="ArrowRight"){e.preventDefault();goRelative(1)}if(e.key==="Enter"){e.preventDefault();setCat(DEPTS[front][0])}});
 let bubbleT=0;
 function bubble(host,e){if(reduced)return;const now=Date.now();if(now-bubbleT<90)return;bubbleT=now;
  const r=host.getBoundingClientRect(),b=document.createElement("span");b.className="lv-bubble";
@@ -1301,7 +1323,9 @@ function bubble(host,e){if(reduced)return;const now=Date.now();if(now-bubbleT<90
 const circles=document.getElementById("circles");
 if(circles)circles.addEventListener("pointermove",e=>bubble(circles,e));
 if("IntersectionObserver" in window)new IntersectionObserver(es=>es.forEach(en=>inView=en.isIntersecting),{threshold:.25}).observe(stage);else inView=true;
-if(!reduced)setInterval(()=>{if(inView&&!dragging&&Date.now()-lastInteract>4500){angle-=.14;paint()}},30);
+/* Auto-advance one whole category at a time and snap, instead of the old
+   continuous drift that left the label/button between categories. */
+if(!reduced)setInterval(()=>{if(inView&&!dragging&&Date.now()-lastInteract>5000){lastInteract=Date.now();goTo((front+1)%N)}},1000);
 addEventListener("resize",paint,{passive:true});
 paint();
 })();
