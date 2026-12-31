@@ -2258,4 +2258,193 @@ button,a,input,select,textarea{touch-action:manipulation}
 @media(max-width:820px){button,.hbtn,.iconbtn,.catnav button,.viewtabs button,.circle{min-height:48px}.iconbtn{min-width:48px}input,select,textarea{font-size:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.card{min-width:0}.card h3{overflow-wrap:break-word}}
 @media(max-width:380px){.grid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
+
+<style>
+/* ===== Launcher smoothness (31 Dec): 60fps, transform/opacity only, light.
+   Native momentum scroll stays; CSS smooth-scroll is OFF because it made every
+   route change animate scrollTo(0,0) to the top (the main jank). Explicit
+   scrollIntoView({behavior:"smooth"}) calls in the app still animate. ===== */
+:root{--lv-ease:cubic-bezier(.22,1,.36,1);--lv-spring:cubic-bezier(.34,1.4,.44,1)}
+html{scroll-behavior:auto;-webkit-tap-highlight-color:transparent;text-size-adjust:100%}
+body{overscroll-behavior-y:contain;-webkit-font-smoothing:antialiased}
+button,a,.card,.circle,.chip,.orbit-card,.lv-j-item,.lv-fj-item,.shopcard,.trend-card{-webkit-touch-callout:none}
+button{transition:transform .16s var(--lv-ease),background-color .18s ease,opacity .18s ease,box-shadow .18s ease}
+button:active{transform:scale(.96)}
+a{transition:opacity .16s ease,color .16s ease}
+a:active{opacity:.65}
+:focus-visible{outline:3px solid rgba(245,197,66,.85);outline-offset:2px}
+
+/* Cards: press scale like a launcher icon; entrance capped so it never feels slow.
+   fill backwards (not both) so :active transform works after entrance ends. */
+.card,.lv-j-item,.lv-fj-item,.shopcard,.trend-card{transition:transform .18s var(--lv-ease),opacity .22s ease;transform:translate3d(0,0,0);backface-visibility:hidden}
+.card{animation:lvCardIn .38s var(--lv-ease) backwards;animation-delay:min(var(--d,0ms),160ms)}
+@keyframes lvCardIn{from{opacity:0;transform:translate3d(0,14px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.card:active,.lv-j-item:active,.lv-fj-item:active,.shopcard:active,.trend-card:active{transform:scale(.978)}
+.circle:active .ring,.chip:active{transform:scale(.94)}
+.circle .ring,.chip{transition:transform .18s var(--lv-spring),border-color .18s ease,background-color .18s ease}
+.heart:active{transform:scale(.85)}
+.heart{transition:transform .18s var(--lv-spring),color .18s ease}
+.card img.main,.lv-j-item img,.lv-fj-item img{background:#e9e2cf}
+
+/* Reveal: shorter, composited, layer freed once shown */
+.reveal{transform:translate3d(0,16px,0);transition:opacity .45s ease,transform .45s var(--lv-ease);transition-delay:min(var(--d,0ms),160ms)}
+.reveal.in{transform:translate3d(0,0,0);will-change:auto}
+
+/* Page slide/fade (View Transitions where supported) */
+::view-transition-old(root){animation:lvPageOut .24s var(--lv-ease) both}
+::view-transition-new(root){animation:lvPageIn .36s var(--lv-ease) both}
+@keyframes lvPageOut{to{opacity:0;transform:translate3d(-22px,0,0) scale(.995)}}
+@keyframes lvPageIn{from{opacity:0;transform:translate3d(34px,0,0) scale(.995)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+/* Fallback slide/fade for browsers without View Transitions (class set by JS) */
+.lv-page-in{animation:lvPageIn .34s var(--lv-ease) both}
+
+/* Sheets, drawer, toast: spring in, composited */
+.modal.open{animation:lvFade .2s ease both}
+@keyframes lvFade{from{opacity:0}to{opacity:1}}
+.sheet{animation:lvSheetIn .34s var(--lv-spring) both;transform:translate3d(0,0,0);backface-visibility:hidden}
+@keyframes lvSheetIn{from{opacity:0;transform:translate3d(0,26px,0) scale(.965)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+.drawer{transition:transform .34s var(--lv-ease);transform:translate3d(105%,0,0);backface-visibility:hidden}
+.drawer.open{transform:translate3d(0,0,0)}
+.toast{transition:transform .34s var(--lv-spring),opacity .22s ease;will-change:transform,opacity}
+.suggest.open{animation:lvSheetIn .24s var(--lv-ease) both;transform-origin:top center}
+.filter-backdrop{transition:opacity .26s ease}
+.filters{transition:transform .34s var(--lv-ease),visibility 0s linear .34s;backface-visibility:hidden}
+.filters.open{transition:transform .34s var(--lv-ease),visibility 0s}
+
+/* Horizontal scrollers: momentum + snap, no scroll chaining */
+.catnav,.circles,.recent,.trend-chips,.cb-chips,.thumbs{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.catnav::-webkit-scrollbar,.circles::-webkit-scrollbar,.recent::-webkit-scrollbar{display:none}
+.circles{scroll-snap-type:x proximity}
+.sheet-scroll,.drawer .items,.dash-main{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+/* Jank cuts: sticky backdrop-blur is the priciest paint on low-end phones;
+   near-opaque bars look the same and scroll at 60fps. */
+.lv-j-top,.lv-fj-top,.lv-imm-top{backdrop-filter:none;-webkit-backdrop-filter:none}
+.lv-j-top{background:rgba(8,20,16,.92)}
+.lv-fj-top{background:rgba(20,8,2,.94)}
+header{transform:translate3d(0,0,0)}
+/* Full-screen journey sections must not each hold a GPU layer */
+.lv-j-sec,.lv-dish-sec{will-change:auto}
+.lv-j-sec.on,.lv-dish-sec.on{will-change:transform,opacity}
+/* Pause decorative infinite motion while scrolling / hidden / off-screen (JS classes) */
+html.lv-scrolling .lv-j-ring:before,html.lv-scrolling .lv-plate-ring:before,
+html.lv-scrolling .lv-j-hint,html.lv-scrolling .lv-scroll-hint,
+html.lv-hidden *, .lv-paused, .lv-paused *{animation-play-state:paused!important}
+@media(max-width:820px){
+  .orbit-card{box-shadow:0 14px 28px rgba(0,0,0,.32)}
+  #lvJourneyImg,#lvOnePlate{box-shadow:0 24px 48px rgba(0,0,0,.5)}
+  .sheet{animation-duration:.3s}
+}
+@media(hover:none){.card:hover{transform:translate3d(0,0,0)}}
+/* Lite mode (JS: low RAM/cores or data-saver): no blur, no loops, instant pages */
+html.lv-lite *,html.lv-lite *::before,html.lv-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lv-lite .lv-j-ring:before,html.lv-lite .lv-plate-ring:before,html.lv-lite .lv-j-hint,
+html.lv-lite .lv-scroll-hint,html.lv-lite .hero-in::after{animation:none!important}
+html.lv-lite::view-transition-old(root),html.lv-lite::view-transition-new(root){animation-duration:.16s}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+<script>
+/* Launcher smoothness helpers: lite detection, pause loops off-screen/hidden/
+   while scrolling, fallback page slide where View Transitions are missing.
+   All listeners passive + rAF-throttled; no layout reads in scroll handler. */
+(function(){
+"use strict";
+var doc=document.documentElement;
+try{
+  var lite=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||
+           (navigator.deviceMemory&&navigator.deviceMemory<=2)||
+           (navigator.connection&&navigator.connection.saveData);
+  if(lite)doc.classList.add("lv-lite");
+}catch(e){}
+var reduced=false;
+try{reduced=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+
+/* Pause decorative loops while the finger is scrolling (frees the frame budget) */
+var scrollTick=false,scrollEnd=0;
+addEventListener("scroll",function(){
+  if(scrollTick)return;scrollTick=true;
+  requestAnimationFrame(function(){
+    scrollTick=false;
+    if(!doc.classList.contains("lv-scrolling"))doc.classList.add("lv-scrolling");
+    clearTimeout(scrollEnd);
+    scrollEnd=setTimeout(function(){doc.classList.remove("lv-scrolling")},140);
+  });
+},{passive:true});
+document.addEventListener("visibilitychange",function(){
+  doc.classList.toggle("lv-hidden",document.hidden);
+});
+
+/* Pause orbit/plate/journey loops when their section is off-screen */
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){
+    for(var i=0;i<entries.length;i++)
+      entries[i].target.classList.toggle("lv-paused",!entries[i].isIntersecting);
+  },{rootMargin:"80px"});
+  ["catShowcase","lvFoodJourney","lvJourney"].forEach(function(id){
+    var el=document.getElementById(id);if(el)io.observe(el);
+  });
+  /* Journey containers are created later; observe them when they appear */
+  var mo=new MutationObserver(function(){
+    ["lvFoodJourney","lvJourney"].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el&&!el.dataset.lvObs){el.dataset.lvObs="1";io.observe(el)}
+    });
+  });
+  mo.observe(document.body,{childList:true});
+  setTimeout(function(){mo.disconnect()},30000);
+}
+
+/* Fallback page slide/fade only when View Transitions are unavailable,
+   so supported browsers never animate twice. */
+if(!document.startViewTransition&&!reduced){
+  var targets=["shopSection","catShowcase","catCircles","lvJourney","lvFoodJourney"];
+  addEventListener("hashchange",function(){
+    requestAnimationFrame(function(){
+      for(var i=0;i<targets.length;i++){
+        var el=document.getElementById(targets[i]);
+        if(el&&el.offsetParent!==null){
+          el.classList.remove("lv-page-in");
+          void el.offsetWidth; /* restart animation */
+          el.classList.add("lv-page-in");
+        }
+      }
+    });
+  },{passive:true});
+}
+
+/* Images added later: async decode + lazy, batched in rAF so no layout thrash */
+var pending=[],imgTick=false;
+function flushImgs(){
+  imgTick=false;
+  for(var i=0;i<pending.length;i++){
+    var img=pending[i];
+    if(!img.hasAttribute("decoding"))img.decoding="async";
+    if(!img.hasAttribute("loading")&&img.id!=="lvJourneyImg"&&img.id!=="lvOnePlate")
+      img.loading="lazy";
+  }
+  pending.length=0;
+}
+if("MutationObserver" in window){
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var nodes=muts[i].addedNodes;
+      for(var j=0;j<nodes.length;j++){
+        var n=nodes[j];
+        if(n.nodeType!==1)continue;
+        if(n.tagName==="IMG")pending.push(n);
+        else if(n.querySelectorAll){
+          var imgs=n.querySelectorAll("img");
+          for(var k=0;k<imgs.length;k++)pending.push(imgs[k]);
+        }
+      }
+    }
+    if(pending.length&&!imgTick){imgTick=true;requestAnimationFrame(flushImgs)}
+  }).observe(document.body,{childList:true,subtree:true});
+}
+})();
+</script>
 </body></html>
