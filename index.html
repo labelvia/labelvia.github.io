@@ -1708,29 +1708,34 @@ async function submitContactSupport(ev){
    dish inside changes section by section. Proper page, no carousel. ===== */
 html[data-cat="Food & Restaurants"] #catBanner{display:none!important}
 html[data-food-level="1"] #shopSection,html[data-food-level="2"] #shopSection,html[data-food-level="3"] #shopSection{display:none!important}
-#lvFoodJourney{display:none;background:#1c0b03;color:#fff3e2;transition:background 1s ease}
+#lvFoodJourney{display:none;background:#1c0b03;color:#fff3e2;transition:background 1.2s cubic-bezier(.22,1,.36,1)}
 html[data-cat="Food & Restaurants"] #lvFoodJourney{display:block}
 .lv-fj-top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(16px,4vw,44px);background:rgba(20,8,2,.72);backdrop-filter:blur(10px)}
 .lv-fj-top button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:11px 18px;font-weight:900;cursor:pointer;min-height:44px}
 .lv-fj-brand{letter-spacing:.35em;font-weight:900;font-size:12px;text-transform:uppercase;color:#ffd98a}
 .lv-plate-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;max-width:1280px;margin:0 auto}
 .lv-plate-col{position:sticky;top:76px;height:calc(100dvh - 76px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow:hidden}
-.lv-plate-ring{position:relative;width:min(480px,80vw);aspect-ratio:1}
+.lv-plate-ring{position:relative;width:min(480px,80vw);aspect-ratio:1;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
 .lv-plate-ring:before{content:"";position:absolute;inset:-6%;border-radius:50%;border:2px dashed rgba(255,217,138,.6);animation:lvRingSpin 18s linear infinite}
 .lv-plate-ring:after{content:"";position:absolute;inset:-15%;border-radius:50%;background:radial-gradient(circle,rgba(255,176,58,.32),transparent 62%);z-index:-1}
-#lvOnePlate{width:100%;height:100%;object-fit:cover;border-radius:50%;border:12px solid #f7e8c9;box-shadow:0 44px 100px rgba(0,0,0,.65);will-change:transform,opacity}
+#lvOnePlate{width:100%;height:100%;object-fit:cover;border-radius:50%;border:12px solid #f7e8c9;box-shadow:0 44px 100px rgba(0,0,0,.65);will-change:transform,opacity;transform:translate3d(0,0,0);backface-visibility:hidden}
 .lv-plate-name{font-family:Georgia,serif;font-size:clamp(30px,4.5vw,50px);color:#ffd98a;text-align:center;margin-top:26px;min-height:1.2em}
 .lv-plate-count{letter-spacing:.3em;font-size:12px;font-weight:900;opacity:.8;margin-top:6px}
 .lv-scroll-hint{margin-top:14px;font-size:12px;letter-spacing:.28em;text-transform:uppercase;opacity:.75;animation:lvHint 1.8s ease-in-out infinite}
 @keyframes lvHint{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
-.lv-dish-sec{min-height:calc(100dvh - 76px);display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,64px);opacity:.28;transform:translateY(36px);transition:opacity .6s,transform .6s}
-.lv-dish-sec.on{opacity:1;transform:none}
+.lv-dish-sec{min-height:calc(100dvh - 76px);display:flex;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,64px);opacity:.28;transform:translate3d(0,36px,0);transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1);will-change:transform,opacity}
+.lv-dish-sec.on{opacity:1;transform:translate3d(0,0,0)}
 .lv-dish-sec .kick{letter-spacing:.35em;text-transform:uppercase;font-size:12px;font-weight:900;color:#ffb03a}
 .lv-dish-sec h2{font-family:Georgia,serif;font-weight:500;font-size:clamp(46px,7vw,88px);line-height:.98;margin:14px 0;color:#fff3e2}
 .lv-dish-sec p{font-size:18px;line-height:1.6;color:#e8c9a0;max-width:460px}
 .lv-dish-sec .enter{margin-top:26px;align-self:flex-start;background:#f5c542;color:#1c0b03;border:none;padding:17px 32px;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer;min-height:52px;box-shadow:0 16px 36px rgba(0,0,0,.4)}
 .lv-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
-.lv-chips button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;min-height:42px}
+.lv-chips button{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 16px 6px 6px;font-weight:800;cursor:pointer;min-height:46px;transition:transform .35s cubic-bezier(.22,1,.36,1),background .35s ease;will-change:transform}
+.lv-chips button:hover,.lv-chips button:active{transform:translate3d(0,-2px,0) scale(1.03);background:rgba(255,255,255,.22)}
+.lv-chips img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,217,138,.8)}
+.lv-sub-pic{width:min(460px,100%);aspect-ratio:16/10;object-fit:cover;border-radius:26px;margin-top:24px;border:1px solid rgba(255,217,138,.45);box-shadow:0 28px 60px rgba(0,0,0,.5);transform:translate3d(0,18px,0) scale(.98);opacity:.35;transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .9s ease;will-change:transform,opacity}
+.lv-dish-sec.on .lv-sub-pic{transform:translate3d(0,0,0) scale(1);opacity:1}
+.lv-fj-hero-pic{width:100%;max-height:420px;aspect-ratio:21/9;object-fit:cover;border-radius:28px;border:1px solid rgba(255,217,138,.45);box-shadow:0 30px 70px rgba(0,0,0,.55)}
 .lv-fj-listwrap{max-width:1180px;margin:0 auto;padding:clamp(24px,5vw,56px)}
 .lv-fj-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px}
 .lv-fj-item{background:#2a1407;border-radius:24px;overflow:hidden}
@@ -1747,7 +1752,7 @@ html[data-cat="Food & Restaurants"] #lvFoodJourney{display:block}
  .lv-dish-sec{min-height:62dvh;padding:28px 22px 44px;text-align:center;align-items:center}
  .lv-dish-sec .enter{align-self:center}.lv-chips{justify-content:center}
  .lv-fj-list{grid-template-columns:1fr}.lv-fj-brand{display:none}}
-@media(prefers-reduced-motion:reduce){.lv-plate-ring:before,.lv-scroll-hint{animation:none}.lv-dish-sec{transition:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lv-plate-ring:before,.lv-scroll-hint{animation:none}.lv-dish-sec,.lv-sub-pic,.lv-chips button{transition:none;opacity:1;transform:none}}
 </style>
 <script>
 /* Food one-plate scroll page + nested journey:
@@ -1757,14 +1762,14 @@ html[data-cat="Food & Restaurants"] #lvFoodJourney{display:block}
 (function(){
 var U=function(id){return "https://images.unsplash.com/"+id+"?w=1000&q=85&auto=format&fit=crop"};
 var CUISINES=[
- {slug:"pakistani",name:"Pakistani",emoji:"🍛",bg:"#2a0d02",img:U("photo-1563379091339-03b21ab4a4f8"),dish:"Chicken Dum Biryani",desc:"Biryani, karahi, nihari — desi khana, full steam ke saath.",subs:[["Biryani","biryani"],["Karahi","karahi"],["Nihari & Haleem","nihari haleem"],["Daal & Sabzi","daal sabzi"],["Roti & Naan","roti naan"],["Desi Nashta","nashta halwa puri"]]},
- {slug:"chinese",name:"Chinese",emoji:"🥡",bg:"#20060a",img:U("photo-1525755662778-989d0524087e"),dish:"Chicken Chowmein",desc:"Noodles, fried rice, manchurian — wok se seedha plate mein.",subs:[["Noodles & Chowmein","noodles chowmein"],["Fried Rice","fried rice"],["Manchurian","manchurian"],["Soups","soup"],["Dumplings","dumpling momos"],["Spring Rolls","spring roll"]]},
- {slug:"thai",name:"Thai",emoji:"🍜",bg:"#06231a",img:U("photo-1559314809-0d155014e29e"),dish:"Pad Thai",desc:"Pad Thai, Tom Yum, green curry — khatta, meetha, teekha.",subs:[["Pad Thai","pad thai"],["Tom Yum Soup","tom yum"],["Green Curry","green curry"],["Thai Fried Rice","thai rice"],["Satay","satay"],["Thai Salads","thai salad"]]},
- {slug:"french",name:"French",emoji:"🥐",bg:"#171126",img:U("photo-1414235077428-338989a2e8c0"),dish:"French Dinner",desc:"Croissants, steaks aur fine dining — ahista, khoobsurat khana.",subs:[["Croissants & Bakery","croissant bakery"],["Steaks","steak"],["Pasta & Gratin","gratin"],["Soups","french soup"],["Desserts","french dessert"],["Fine Dining","dinner"]]},
- {slug:"italian",name:"Italian",emoji:"🍕",bg:"#260d04",img:U("photo-1513104890138-7c749659a591"),dish:"Pepperoni Pizza",desc:"Pizza, pasta, lasagna — cheese har bite mein.",subs:[["Pizza","pizza"],["Pasta","pasta"],["Lasagna","lasagna"],["Risotto","risotto"],["Garlic Bread","garlic bread"],["Tiramisu","tiramisu"]]},
- {slug:"fast-food",name:"Fast Food",emoji:"🍔",bg:"#2b1503",img:U("photo-1568901346375-23c9450c58cd"),dish:"Beef Burger",desc:"Burgers, fried chicken, fries — jaldi aur mazaydaar.",subs:[["Burgers","burger"],["Fried Chicken","fried chicken"],["Fries & Sides","fries"],["Wraps & Rolls","wrap roll"],["Sandwiches","sandwich"],["Shakes","shake"]]},
- {slug:"bbq-grill",name:"BBQ & Grill",emoji:"🍢",bg:"#1d0a06",img:U("photo-1555939594-58d7cb561ad1"),dish:"Seekh Kebab",desc:"Seekh kebab, tikka, malai boti — koylay ki khushboo.",subs:[["Seekh Kebab","seekh kebab"],["Tikka","tikka"],["Malai Boti","malai boti"],["BBQ Platters","bbq platter"],["Grilled Fish","grilled fish"],["Chops","chops"]]},
- {slug:"desserts-cafe",name:"Desserts & Cafe",emoji:"🍰",bg:"#2a0f1e",img:U("photo-1551024506-0bccd828d307"),dish:"Fresh Cake",desc:"Cake, coffee, ice cream — khane ke baad meetha lazmi.",subs:[["Cakes","cake"],["Coffee","coffee"],["Ice Cream","ice cream"],["Mithai","mithai"],["Juices & Lassi","juice lassi"],["Bakery","bakery"]]}
+ {slug:"pakistani",name:"Pakistani",emoji:"🍛",bg:"#2a0d02",img:U("photo-1563379091339-03b21ab4a4f8"),dish:"Chicken Dum Biryani",desc:"Biryani, karahi, nihari — desi khana, full steam ke saath.",subs:[["Biryani","biryani",U("photo-1563379091339-03b21ab4a4f8")],["Karahi","karahi",U("photo-1565557623262-b51c2513a641")],["Nihari & Haleem","nihari haleem",U("photo-1547592180-85f173990554")],["Daal & Sabzi","daal sabzi",U("photo-1547592166-23ac45744acd")],["Roti & Naan","roti naan",U("photo-1509440159596-0249088772ff")],["Desi Nashta","nashta halwa puri",U("photo-1525351484163-7529414344d8")]]},
+ {slug:"chinese",name:"Chinese",emoji:"🥡",bg:"#20060a",img:U("photo-1525755662778-989d0524087e"),dish:"Chicken Chowmein",desc:"Noodles, fried rice, manchurian — wok se seedha plate mein.",subs:[["Noodles & Chowmein","noodles chowmein",U("photo-1585032226651-759b368d7246")],["Fried Rice","fried rice",U("photo-1603133872878-684f208fb84b")],["Manchurian","manchurian",U("photo-1555126634-323283e090fa")],["Soups","soup",U("photo-1547592166-23ac45744acd")],["Dumplings","dumpling momos",U("photo-1496116218417-1a781b1c416c")],["Spring Rolls","spring roll",U("photo-1606525437679-037aca74a3e9")]]},
+ {slug:"thai",name:"Thai",emoji:"🍜",bg:"#06231a",img:U("photo-1559314809-0d155014e29e"),dish:"Pad Thai",desc:"Pad Thai, Tom Yum, green curry — khatta, meetha, teekha.",subs:[["Pad Thai","pad thai",U("photo-1559314809-0d155014e29e")],["Tom Yum Soup","tom yum",U("photo-1548943487-a2e4e43b4853")],["Green Curry","green curry",U("photo-1455619452474-d2be8b1e70cd")],["Thai Fried Rice","thai rice",U("photo-1512058564366-18510be2db19")],["Satay","satay",U("photo-1555939594-58d7cb561ad1")],["Thai Salads","thai salad",U("photo-1512621776951-a57141f2eefd")]]},
+ {slug:"french",name:"French",emoji:"🥐",bg:"#171126",img:U("photo-1414235077428-338989a2e8c0"),dish:"French Dinner",desc:"Croissants, steaks aur fine dining — ahista, khoobsurat khana.",subs:[["Croissants & Bakery","croissant bakery",U("photo-1555507036-ab1f4038808a")],["Steaks","steak",U("photo-1600891964092-4316c288032e")],["Pasta & Gratin","gratin",U("photo-1621996346565-e3dbc646d9a9")],["Soups","french soup",U("photo-1547592166-23ac45744acd")],["Desserts","french dessert",U("photo-1551024506-0bccd828d307")],["Fine Dining","dinner",U("photo-1414235077428-338989a2e8c0")]]},
+ {slug:"italian",name:"Italian",emoji:"🍕",bg:"#260d04",img:U("photo-1513104890138-7c749659a591"),dish:"Pepperoni Pizza",desc:"Pizza, pasta, lasagna — cheese har bite mein.",subs:[["Pizza","pizza",U("photo-1513104890138-7c749659a591")],["Pasta","pasta",U("photo-1473093295043-cdd812d0e601")],["Lasagna","lasagna",U("photo-1574894709920-11b28e7367e3")],["Risotto","risotto",U("photo-1476224203421-9ac39bcb3327")],["Garlic Bread","garlic bread",U("photo-1573140247632-f8fd74997d5c")],["Tiramisu","tiramisu",U("photo-1571877227200-a0d98ea607e9")]]},
+ {slug:"fast-food",name:"Fast Food",emoji:"🍔",bg:"#2b1503",img:U("photo-1568901346375-23c9450c58cd"),dish:"Beef Burger",desc:"Burgers, fried chicken, fries — jaldi aur mazaydaar.",subs:[["Burgers","burger",U("photo-1568901346375-23c9450c58cd")],["Fried Chicken","fried chicken",U("photo-1562967914-608f82629710")],["Fries & Sides","fries",U("photo-1573080496219-bb080dd4f877")],["Wraps & Rolls","wrap roll",U("photo-1565299585323-38d6b0865b47")],["Sandwiches","sandwich",U("photo-1528735602780-2552fd46c7af")],["Shakes","shake",U("photo-1572490122747-3968b75cc699")]]},
+ {slug:"bbq-grill",name:"BBQ & Grill",emoji:"🍢",bg:"#1d0a06",img:U("photo-1555939594-58d7cb561ad1"),dish:"Seekh Kebab",desc:"Seekh kebab, tikka, malai boti — koylay ki khushboo.",subs:[["Seekh Kebab","seekh kebab",U("photo-1555939594-58d7cb561ad1")],["Tikka","tikka",U("photo-1599487488170-d11ec9c172f0")],["Malai Boti","malai boti",U("photo-1603360946369-dc9bb6258143")],["BBQ Platters","bbq platter",U("photo-1544025162-d76694265947")],["Grilled Fish","grilled fish",U("photo-1519708227418-c8fd9a32b7a2")],["Chops","chops",U("photo-1600891964092-4316c288032e")]]},
+ {slug:"desserts-cafe",name:"Desserts & Cafe",emoji:"🍰",bg:"#2a0f1e",img:U("photo-1551024506-0bccd828d307"),dish:"Fresh Cake",desc:"Cake, coffee, ice cream — khane ke baad meetha lazmi.",subs:[["Cakes","cake",U("photo-1578985545062-69928b1d9587")],["Coffee","coffee",U("photo-1509042239860-f550ce710b93")],["Ice Cream","ice cream",U("photo-1563805042-7684c019e1cb")],["Mithai","mithai",U("photo-1558961363-fa8fdf82db35")],["Juices & Lassi","juice lassi",U("photo-1600271886742-f049cd451bba")],["Bakery","bakery",U("photo-1517433367423-c7e5b0f35086")]]}
 ];
 function slugify(t){return String(t).toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
 function parse(){var m=(location.hash||"").match(/^#\/category\/food-restaurants(?:\/([a-z0-9-]+))?(?:\/([a-z0-9-]+))?\/?$/);if(!m)return null;
@@ -1790,7 +1795,7 @@ function listings(c,sub){
   +'</div></article>'}).join("")+'</div>'
   +(hit.length?"":'<p style="color:#e8c9a0;margin-top:18px">Sellers can list '+esc(sub[0])+' here — sample listings shown for design.</p>')}
 /* ---- one plate scroll engine ---- */
-var sections=[],activeIdx=-1,plateTurns=0,animating=false;
+var sections=[],activeIdx=-1,plateTurns=0,animating=false,pendingIdx=-1,ringTarget=0,ringNow=0,ringRaf=0;
 var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function swapDish(i){
  var sec=sections[i];if(!sec)return;
@@ -1802,34 +1807,48 @@ function swapDish(i){
  if(count)count.textContent=(i+1)+" / "+sections.length;
  if(!plate||activeIdx===i)return;
  var dir=i>activeIdx?1:-1;activeIdx=i;
- if(reduced){plate.src=sec.img;plate.alt=sec.dish;return}
- if(animating)return;animating=true;
- var pre=new Image();pre.src=sec.img;
+ if(reduced){plate.onerror=function(){plate.onerror=null;plate.src=sec.fallback};plate.src=sec.img;plate.alt=sec.dish;return}
+ if(animating){pendingIdx=i;return}animating=true;
+ var pre=new Image();pre.decoding="async";pre.src=sec.img;
+ var ready=(pre.decode?pre.decode().catch(function(){}):Promise.resolve());
  var out=plate.animate([
-   {transform:"rotate(0deg) scale(1)",opacity:1},
-   {transform:"rotate("+(dir*180)+"deg) scale(.72)",opacity:.25}],
-   {duration:420,easing:"cubic-bezier(.5,0,.8,.4)",fill:"forwards"});
- out.onfinish=function(){
+   {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1},
+   {transform:"translate3d(0,0,0) rotate("+(dir*180)+"deg) scale(.74)",opacity:.2}],
+   {duration:520,easing:"cubic-bezier(.45,0,.25,1)",fill:"forwards"});
+ Promise.all([ready,out.finished.catch(function(){})]).then(function(){
+   plate.onerror=function(){plate.onerror=null;plate.src=sec.fallback};
    plate.src=sec.img;plate.alt=sec.dish;
    var inn=plate.animate([
-     {transform:"rotate("+(dir*-180)+"deg) scale(.72)",opacity:.25},
-     {transform:"rotate("+(dir*14)+"deg) scale(1.06)",opacity:1,offset:.72},
-     {transform:"rotate(0deg) scale(1)",opacity:1}],
-     {duration:720,easing:"cubic-bezier(.16,1.25,.3,1)",fill:"forwards"});
-   inn.onfinish=function(){animating=false;if(sections[activeIdx]&&plate.src!==sections[activeIdx].img){var t=activeIdx;activeIdx=-1;swapDish(t)}};
- };}
+     {transform:"translate3d(0,0,0) rotate("+(dir*-180)+"deg) scale(.74)",opacity:.2},
+     {transform:"translate3d(0,0,0) rotate("+(dir*10)+"deg) scale(1.045)",opacity:1,offset:.7},
+     {transform:"translate3d(0,0,0) rotate(0deg) scale(1)",opacity:1}],
+     {duration:880,easing:"cubic-bezier(.22,1,.36,1)",fill:"forwards"});
+   inn.onfinish=function(){animating=false;
+     if(pendingIdx>=0&&pendingIdx!==activeIdx){var t=pendingIdx;pendingIdx=-1;swapDish(t)}
+     else if(sections[activeIdx]&&plate.src!==sections[activeIdx].img){var t2=activeIdx;activeIdx=-1;swapDish(t2)}};
+ });}
 function onScroll(){
  if(!sections.length)return;
  var mid=window.innerHeight*0.55,best=0,bestDist=1e12;
  sections.forEach(function(sec,i){var r=sec.el.getBoundingClientRect();
    var d=Math.abs((r.top+r.height/2)-mid);if(d<bestDist){bestDist=d;best=i}});
  swapDish(best);
- /* plate also turns gently with scroll between dishes */
- var plate=document.getElementById("lvOnePlate");
- if(plate&&!animating&&!reduced){
+ /* gentle scroll turn on the RING, lerped in rAF (60fps, never fights plate swap) */
+ if(!reduced){
    var sec=sections[best].el,r=sec.getBoundingClientRect();
    var prog=Math.min(1,Math.max(0,(mid-r.top)/Math.max(1,r.height)));
-   plate.style.transform="rotate("+((prog-.5)*36)+"deg)";}
+   ringTarget=(prog-.5)*30;ringLoop();}
+}
+function ringLoop(){
+ if(ringRaf)return;
+ var step=function(){
+   ringNow+=(ringTarget-ringNow)*0.085;
+   var ring=document.querySelector(".lv-plate-ring");
+   if(ring)ring.style.transform="translate3d(0,0,0) rotate("+ringNow.toFixed(2)+"deg)";
+   if(Math.abs(ringTarget-ringNow)>0.03&&sections.length){ringRaf=requestAnimationFrame(step)}
+   else{ringRaf=0;if(ring)ring.style.transform="translate3d(0,0,0) rotate("+ringTarget.toFixed(2)+"deg)"}
+ };
+ ringRaf=requestAnimationFrame(step);
 }
 function scrollPage(items,backHash,backLabel){
  /* items: {kick,title,dish,desc,img,bg,enterHash,enterLabel,chips:[[label,hash]]} */
@@ -1845,13 +1864,14 @@ function scrollPage(items,backHash,backLabel){
   +'<div>'+items.map(function(it,i){
      return '<section class="lv-dish-sec'+(i===0?" on":"")+'" data-i="'+i+'"><div class="kick">'+esc(it.kick)+'</div>'
       +'<h2>'+esc(it.title)+'</h2><p>'+esc(it.desc)+'</p>'
+      +(it.img?'<img class="lv-sub-pic" loading="'+(i<2?"eager":"lazy")+'" decoding="async" src="'+esc(it.img)+'" alt="'+esc(it.title)+'" onerror="this.onerror=null;this.src=\''+esc(it.fallback||it.img)+'\'">':"")
       +'<button type="button" class="enter" onclick="location.hash=\''+it.enterHash+'\'">'+esc(it.enterLabel)+' →</button>'
-      +(it.chips&&it.chips.length?'<div class="lv-chips">'+it.chips.map(function(ch){return '<button type="button" onclick="location.hash=\''+ch[1]+'\'">'+esc(ch[0])+'</button>'}).join("")+'</div>':"")
+       +(it.chips&&it.chips.length?'<div class="lv-chips">'+it.chips.map(function(ch){return '<button type="button" onclick="location.hash=\''+ch[1]+'\'">'+(ch[2]?'<img loading="lazy" decoding="async" src="'+esc(ch[2])+'" alt="" onerror="this.remove()">':"")+esc(ch[0])+'</button>'}).join("")+'</div>':"")
       +'</section>'}).join("")+'</div></div>';
- sections=items.map(function(it,i){return{el:j.querySelector('[data-i="'+i+'"]'),img:it.img,dish:it.dish,bg:it.bg}});
+ sections=items.map(function(it,i){return{el:j.querySelector('[data-i="'+i+'"]'),img:it.img,fallback:it.fallback||it.img,dish:it.dish,bg:it.bg}});
  activeIdx=0;animating=false;
  if(items[0].bg)j.style.background=items[0].bg;
- items.forEach(function(it){var im=new Image();im.src=it.img});
+ items.forEach(function(it){var im=new Image();im.decoding="async";im.src=it.img;if(im.decode)im.decode().catch(function(){});(it.chips||[]).forEach(function(ch){if(ch[2]){var t=new Image();t.src=ch[2]}})});
  window.scrollTo(0,0);onScroll();
 }
 function renderJourney(){
@@ -1864,23 +1884,25 @@ function renderJourney(){
  if(r.level===1){
    scrollPage(CUISINES.map(function(c){return{
      kick:c.emoji+" Cuisine",title:c.name,dish:c.dish,desc:c.desc,img:c.img,bg:c.bg,
-     enterHash:"#/category/food-restaurants/"+c.slug,enterLabel:c.name+" kholen",
-     chips:c.subs.slice(0,4).map(function(s){return[s[0],"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0])]})}}),
+     fallback:c.img,enterHash:"#/category/food-restaurants/"+c.slug,enterLabel:c.name+" kholen",
+     chips:c.subs.map(function(s){return[s[0],"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0]),s[2]||c.img]})}}),
      "#/home","Home");
  }else if(r.level===2){
    var c=r.cuisine;
    scrollPage(c.subs.map(function(s,i){return{
      kick:c.emoji+" "+c.name,title:s[0],dish:s[0],
      desc:c.name+" ki "+s[0]+" — andar listings milen gi, choose karke order karein.",
-     img:c.img+(c.img.indexOf("?")>=0?"&":"?")+"fp-x="+(0.3+i*0.08).toFixed(2),bg:c.bg,
-     enterHash:"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0]),enterLabel:s[0]+" dekhen",chips:[]}}),
+     img:s[2]||c.img,fallback:c.img,bg:c.bg,
+     enterHash:"#/category/food-restaurants/"+c.slug+"/"+slugify(s[0]),enterLabel:s[0]+" dekhen",
+     chips:c.subs.filter(function(x){return x!==s}).map(function(x){return[x[0],"#/category/food-restaurants/"+c.slug+"/"+slugify(x[0]),x[2]||c.img]})}}),
      "#/category/food-restaurants","Food");
  }else{
    sections=[];
    j.style.background=r.cuisine.bg;
    j.innerHTML='<div class="lv-fj-top"><button type="button" onclick="location.hash=\'#/category/food-restaurants/'+r.cuisine.slug+'\'">← '+esc(r.cuisine.name)+'</button>'
     +'<span class="lv-fj-brand">Label via · Food</span><button type="button" onclick="openBasket()">Basket</button></div>'
-    +'<div class="lv-fj-listwrap"><h2 style="font-family:Georgia,serif;font-size:clamp(36px,6vw,60px);color:#ffd98a;margin:8px 0">'+esc(r.sub[0])+'</h2>'
+    +'<div class="lv-fj-listwrap"><img class="lv-fj-hero-pic" decoding="async" src="'+esc(r.sub[2]||r.cuisine.img)+'" alt="'+esc(r.sub[0])+'" onerror="this.onerror=null;this.src=\''+esc(r.cuisine.img)+'\'">'
+    +'<h2 style="font-family:Georgia,serif;font-size:clamp(36px,6vw,60px);color:#ffd98a;margin:18px 0 8px">'+esc(r.sub[0])+'</h2>'
     +'<p style="color:#e8c9a0;font-size:18px">'+esc(r.cuisine.name)+' listings — choose karein aur basket mein daalein.</p>'
     +listings(r.cuisine,r.sub)+'</div>';
    window.scrollTo(0,0);
