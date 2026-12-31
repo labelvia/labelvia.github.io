@@ -432,7 +432,58 @@ html[data-cat="Food & Restaurants"] #shopSection .grid{grid-template-columns:rep
 @media(max-width:640px){html[data-cat="Food & Restaurants"] #catBanner{min-height:260px}html[data-cat="Food & Restaurants"] #shopSection .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.food-card h3{font-size:15.5px}.food-card .body{padding:11px 12px 13px!important}.food-desc{display:none}}
 @media(max-width:380px){html[data-cat="Food & Restaurants"] #shopSection .grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){html[data-cat="Food & Restaurants"] #catBanner,html[data-cat="Food & Restaurants"] #catBanner::after{animation:none}.food-card img.main{transition:none}}
-</style><script>(function(){var h=location.hash||'',v='home';if(/^#\/shop\/?$/.test(h))v='shop';else if(/^#\/shop\//.test(h))v='shop';else if(/^#\/categories/.test(h))v='categories';else if(/^#\/category\//.test(h))v='category';else if(/^#\/product\//.test(h))v='product';else if(/^#\/basket/.test(h))v='basket';else if(/^#\/checkout/.test(h))v='checkout';else if(/^#\/search\//.test(h))v='search';else if(/^#\/favourites/.test(h))v='favourites';document.documentElement.dataset.view=v;})();</script></head><body>
+
+/* ===== Immersive Fashion + Food storefronts (Syed 31 Dec): NOT marketplace template ===== */
+html[data-cat="Fashion"] .topbar,html[data-cat="Fashion"] header,html[data-cat="Fashion"] #catCircles,html[data-cat="Fashion"] footer,html[data-cat="Fashion"] .installbar,
+html[data-cat="Food & Restaurants"] .topbar,html[data-cat="Food & Restaurants"] header,html[data-cat="Food & Restaurants"] #catCircles,html[data-cat="Food & Restaurants"] footer,html[data-cat="Food & Restaurants"] .installbar{display:none!important}
+html[data-cat="Fashion"] body,html[data-cat="Food & Restaurants"] body{padding:0!important}
+html[data-cat="Fashion"] #catBanner,html[data-cat="Food & Restaurants"] #catBanner{margin:0!important;max-width:none!important;width:100%;min-height:100vh;min-height:100dvh;border-radius:0!important;display:flex;flex-direction:column;padding:0!important;color:#fff;overflow:hidden}
+html[data-cat="Fashion"] #catBanner{background:linear-gradient(90deg,rgba(8,6,4,.82) 0%,rgba(8,6,4,.35) 55%,rgba(8,6,4,.08)),url("https://images.unsplash.com/photo-1551028719-00167b16eac5?w=1800&q=85&auto=format&fit=crop") center 28%/cover!important;animation:none!important}
+html[data-cat="Food & Restaurants"] #catBanner{background:radial-gradient(900px 600px at 78% 42%,#5a2408,#1c0b03 65%)!important;animation:none!important}
+html[data-cat="Food & Restaurants"] #catBanner::after{display:none!important}
+.lv-imm{position:relative;z-index:2;display:flex;flex-direction:column;flex:1;padding:22px clamp(18px,5vw,64px) 8px}
+.lv-imm-top{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.lv-back{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);backdrop-filter:blur(8px);padding:11px 18px;border-radius:999px;font-weight:800;cursor:pointer;min-height:44px}
+.lv-brand{letter-spacing:.42em;font-weight:900;font-size:13px;text-transform:uppercase}
+.lv-basket{background:#fff;color:#14100c;border:none;padding:11px 18px;border-radius:999px;font-weight:900;cursor:pointer;min-height:44px}
+.lv-imm-main{margin:auto 0;max-width:680px;padding:48px 0 28px}
+.lv-kicker{letter-spacing:.38em;text-transform:uppercase;font-size:12px;font-weight:900;color:#f5c542}
+.lv-imm h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(52px,10vw,118px);line-height:.95;margin:14px 0}
+.lv-imm p.lead{font-size:clamp(16px,2.4vw,21px);line-height:1.55;color:rgba(255,255,255,.88);max-width:540px}
+.lv-cta{display:inline-flex;margin-top:26px;background:#f5c542;color:#14100c;border:none;padding:16px 30px;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+.lv-scroll{margin-top:22px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+html[data-cat="Fashion"] #catBanner .cb-main,html[data-cat="Food & Restaurants"] #catBanner .cb-main{position:relative;z-index:2;padding:0 clamp(18px,5vw,64px) 26px}
+html[data-cat="Fashion"] #catBanner .cb-main h2,html[data-cat="Fashion"] #catBanner .cb-main p,html[data-cat="Food & Restaurants"] #catBanner .cb-main h2,html[data-cat="Food & Restaurants"] #catBanner .cb-main p,html[data-cat="Fashion"] #catBanner .cb-back,html[data-cat="Food & Restaurants"] #catBanner .cb-back{display:none!important}
+html[data-cat="Fashion"] #shopSection,html[data-cat="Food & Restaurants"] #shopSection{max-width:none!important;width:100%;margin:0!important;padding:clamp(26px,5vw,64px)}
+html[data-cat="Fashion"] #shopSection{background:#f3ede3}
+html[data-cat="Food & Restaurants"] #shopSection{background:#170a03;color:#fff3e2}
+html[data-cat="Fashion"] .shophead h2{font-family:Georgia,serif;font-size:clamp(34px,5vw,56px);font-weight:500}
+html[data-cat="Food & Restaurants"] .shophead h2{font-family:Georgia,serif;font-size:clamp(34px,5vw,56px);color:#ffd98a}
+html[data-cat="Fashion"] #shopSection .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+html[data-cat="Food & Restaurants"] #shopSection .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+html[data-cat="Fashion"] .fashion-card{border-radius:4px;box-shadow:none;background:transparent}
+html[data-cat="Fashion"] .fashion-card .imgwrap{aspect-ratio:3/4.2;border-radius:4px}
+html[data-cat="Fashion"] .fashion-card .body{padding:16px 2px!important}
+html[data-cat="Food & Restaurants"] .food-card{background:#2a1407;color:#fff3e2;border-radius:26px}
+html[data-cat="Food & Restaurants"] .food-card h3{color:#fff3e2;font-size:23px}
+html[data-cat="Food & Restaurants"] .food-desc{color:#d8b894}
+html[data-cat="Food & Restaurants"] .food-card .price{color:#ffb03a;font-size:25px}
+/* Food dish stage */
+.lv-dish-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(20px,5vw,70px);align-items:center;margin:auto 0;padding:36px 0 20px}
+.lv-dish-stage{position:relative;justify-self:center;width:min(520px,86vw);aspect-ratio:1}
+.lv-dish-img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:10px solid rgba(255,217,138,.85);box-shadow:0 40px 90px rgba(0,0,0,.6);transition:opacity .55s ease,transform .55s ease}
+.lv-dish-stage.swap .lv-dish-img{opacity:.15;transform:rotate(-7deg) scale(.94)}
+.lv-steam{position:absolute;top:-34px;width:16px;height:92px;border-radius:50%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.75),transparent);filter:blur(7px);animation:lvSteam 2.6s ease-in-out infinite}
+.lv-steam.s1{left:34%}.lv-steam.s2{left:50%;animation-delay:.7s}.lv-steam.s3{left:65%;animation-delay:1.3s}
+@keyframes lvSteam{0%{transform:translateY(16px) scaleY(.7);opacity:0}45%{opacity:.9}100%{transform:translateY(-26px) scaleY(1.15);opacity:0}}
+.lv-ing{position:absolute;font-size:34px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45));animation:lvFloatY 3.4s ease-in-out infinite alternate}
+.lv-ing.i1{left:-8px;top:16%}.lv-ing.i2{right:-4px;top:24%;animation-delay:-1s}.lv-ing.i3{left:4%;bottom:8%;animation-delay:-2s}.lv-ing.i4{right:5%;bottom:12%;animation-delay:-.5s}
+.lv-dish-price{font-family:Georgia,serif;font-size:clamp(34px,5vw,56px);color:#ffb03a;margin-top:8px}
+.lv-dish-dots{display:flex;gap:9px;margin-top:24px}.lv-dish-dots button{width:34px;height:6px;border:none;border-radius:99px;background:rgba(255,255,255,.3);cursor:pointer}.lv-dish-dots button.on{background:#f5c542}
+@media(max-width:820px){.lv-dish-wrap{grid-template-columns:1fr;text-align:center}.lv-dish-wrap .lv-imm-main{margin:0 auto;padding:10px 0}.lv-dish-dots{justify-content:center}.lv-imm p.lead{margin-inline:auto}}
+@media(max-width:640px){html[data-cat="Fashion"] #shopSection .grid,html[data-cat="Food & Restaurants"] #shopSection .grid{grid-template-columns:minmax(0,1fr);gap:30px}.lv-brand{display:none}.lv-imm h1{font-size:56px}}
+@media(prefers-reduced-motion:reduce){.lv-steam,.lv-ing{animation:none}.lv-dish-img{transition:none}}
+</style><script>(function(){var h=location.hash||'',v='home';if(/^#\/shop\/?$/.test(h))v='shop';else if(/^#\/shop\//.test(h))v='shop';else if(/^#\/categories/.test(h))v='categories';else if(/^#\/category\//.test(h))v='category';else if(/^#\/product\//.test(h))v='product';else if(/^#\/basket/.test(h))v='basket';else if(/^#\/checkout/.test(h))v='checkout';else if(/^#\/search\//.test(h))v='search';else if(/^#\/favourites/.test(h))v='favourites';document.documentElement.dataset.view=v;document.documentElement.dataset.cat=/^#\/category\/fashion\/?$/.test(h)?'Fashion':/^#\/category\/food-restaurants\/?$/.test(h)?'Food & Restaurants':'';})();</script></head><body>
 <div class="topbar">Welcome to <b>Label via</b> — one friendly marketplace for everything.</div>
 <header>
 <div class="hwrap">
@@ -1350,6 +1401,68 @@ async function submitContactSupport(ev){
   new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-view"]});
   window.addEventListener("hashchange",function(){setTimeout(sync,0)});
   sync();
+})();
+</script>
+
+<script>
+/* Immersive Fashion/Food hero injection; seller listings keep auto card design via .fashion-card/.food-card in render() */
+(function(){
+ var DISHES=[
+  {name:"Chicken Dum Biryani",price:"PKR 450",img:"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=1100&q=85&auto=format&fit=crop",desc:"Layered basmati, saffron steam and tender chicken — served hot, the way biryani should arrive."},
+  {name:"Tandoori Chicken",price:"PKR 650",img:"https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=1100&q=85&auto=format&fit=crop",desc:"Charred from the tandoor, smoky spices, lemon and mint on the side."},
+  {name:"Mango Lassi",price:"PKR 299",img:"https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=1100&q=85&auto=format&fit=crop",desc:"Thick, cold and sweet — the perfect finish after a spicy plate."}];
+ var timer=null,idx=0;
+ function scrollMenu(){var g=document.getElementById("shopSection");if(g)g.scrollIntoView({behavior:"smooth"})}
+ window.lvScrollMenu=scrollMenu;
+ function setDish(i){
+   idx=(i+DISHES.length)%DISHES.length;var d=DISHES[idx];
+   var stage=document.querySelector(".lv-dish-stage");if(!stage)return;
+   stage.classList.add("swap");
+   setTimeout(function(){
+     var img=stage.querySelector(".lv-dish-img");if(img){img.src=d.img;img.alt=d.name}
+     var n=document.getElementById("lvDishName"),pr=document.getElementById("lvDishPrice"),ds=document.getElementById("lvDishDesc");
+     if(n)n.textContent=d.name;if(pr)pr.textContent=d.price;if(ds)ds.textContent=d.desc;
+     document.querySelectorAll(".lv-dish-dots button").forEach(function(b,j){b.classList.toggle("on",j===idx)});
+     stage.classList.remove("swap");
+   },280);
+ }
+ window.lvSetDish=setDish;
+ function enhance(){
+   var banner=document.getElementById("catBanner");if(!banner)return;
+   var view=document.documentElement.getAttribute("data-view");
+   var cat=(typeof activeCat!=="undefined")?activeCat:"";
+   if(view!=="category"||(cat!=="Fashion"&&cat!=="Food & Restaurants")){if(timer){clearInterval(timer);timer=null}return}
+   if(banner.querySelector(".lv-imm"))return;
+   var top='<div class="lv-imm-top"><button type="button" class="lv-back" onclick="location.hash=\'#/home\'">← Back</button>'
+     +'<span class="lv-brand">'+(cat==="Fashion"?"Label via · Fashion":"Label via · Food")+'</span>'
+     +'<button type="button" class="lv-basket" onclick="openBasket()">Basket</button></div>';
+   var html;
+   if(cat==="Fashion"){
+     html='<div class="lv-imm">'+top+'<div class="lv-imm-main"><div class="lv-kicker">New Season · Clothing</div>'
+       +'<h1>Wear<br>the city.</h1><p class="lead">Jackets, dresses and everyday pieces from Label via sellers — pick your size S, M, L or XL and add to basket.</p>'
+       +'<button type="button" class="lv-cta" onclick="lvScrollMenu()">Shop the collection ↓</button>'
+       +'<div class="lv-scroll">Scroll for pieces</div></div></div>';
+   }else{
+     var d=DISHES[0];
+     html='<div class="lv-imm">'+top+'<div class="lv-dish-wrap"><div class="lv-imm-main"><div class="lv-kicker">Hot &amp; Fresh · Sample Menu</div>'
+       +'<h1 id="lvDishName">'+d.name+'</h1><div class="lv-dish-price" id="lvDishPrice">'+d.price+'</div>'
+       +'<p class="lead" id="lvDishDesc">'+d.desc+'</p>'
+       +'<button type="button" class="lv-cta" onclick="lvScrollMenu()">Order from menu ↓</button>'
+       +'<div class="lv-dish-dots">'+DISHES.map(function(x,j){return '<button type="button" aria-label="'+x.name+'" class="'+(j===0?"on":"")+'" onclick="lvSetDish('+j+')"></button>'}).join("")+'</div></div>'
+       +'<div class="lv-dish-stage"><span class="lv-steam s1"></span><span class="lv-steam s2"></span><span class="lv-steam s3"></span>'
+       +'<img class="lv-dish-img" src="'+d.img+'" alt="'+d.name+'">'
+       +'<span class="lv-ing i1">🌶️</span><span class="lv-ing i2">🍋</span><span class="lv-ing i3">🌿</span><span class="lv-ing i4">🧅</span></div></div></div>';
+   }
+   banner.insertAdjacentHTML("afterbegin",html);
+   if(cat==="Food & Restaurants"&&!timer&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+     timer=setInterval(function(){if(document.querySelector(".lv-dish-stage"))setDish(idx+1)},4200);
+   }
+ }
+ new MutationObserver(function(){setTimeout(enhance,0)}).observe(document.documentElement,{attributes:true,attributeFilter:["data-view","data-cat"]});
+ var b=document.getElementById("catBanner");
+ if(b)new MutationObserver(function(){setTimeout(enhance,0)}).observe(b,{childList:true});
+ window.addEventListener("hashchange",function(){setTimeout(enhance,60)});
+ setTimeout(enhance,0);
 })();
 </script>
 </body></html>
