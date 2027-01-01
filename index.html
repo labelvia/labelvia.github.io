@@ -3204,4 +3204,68 @@ addEventListener("hashchange",function(){setTimeout(inject,250);setTimeout(injec
 setTimeout(inject,300);setTimeout(inject,1000);setTimeout(inject,2000);
 })();
 </script>
+
+<style id="lv-vfit-v62">
+.lv-vfit{position:relative;min-height:100svh;overflow:hidden;background:linear-gradient(180deg,#dfe5ea,#f4f1ea 55%,#d8dde2);color:#111;font-family:Arial,sans-serif}
+.lv-vfit-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Arial Black,Arial;font-size:38vw;font-weight:900;letter-spacing:-.08em;color:rgba(255,255,255,.75);text-shadow:0 20px 60px rgba(0,0,0,.08);pointer-events:none}
+.lv-vfit-top{position:relative;z-index:5;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:74px 12px 8px}
+.lv-vfit-top button{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.55);backdrop-filter:blur(14px);font-weight:900;cursor:pointer}
+.lv-vfit-top button.on{background:#111;color:#fff}
+.lv-vfit-model{position:absolute;z-index:2;left:50%;bottom:96px;transform:translateX(-50%);height:min(76svh,820px);width:min(92vw,560px);object-fit:cover;object-position:center top;border-radius:32px 32px 0 0;box-shadow:0 40px 90px rgba(0,0,0,.25);transition:opacity .35s,transform .35s}
+.lv-vfit-model.swap{opacity:.25;transform:translateX(-50%) scale(.97)}
+.lv-vfit-cards{position:absolute;z-index:6;left:12px;right:12px;top:24%;display:flex;justify-content:space-between;pointer-events:none}
+.lv-vfit-rail{display:flex;flex-direction:column;gap:12px;max-height:52svh;overflow-y:auto;scrollbar-width:none;pointer-events:auto;cursor:grab}
+.lv-vfit-rail::-webkit-scrollbar{display:none}
+.lv-vfit-card{width:118px;padding:8px;border-radius:20px;background:rgba(255,255,255,.48);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(16px);box-shadow:0 18px 40px rgba(0,0,0,.18);text-align:center}
+.lv-vfit-card img{width:100%;height:104px;object-fit:cover;border-radius:14px;display:block}
+.lv-vfit-card b{display:block;font-size:12px;margin:7px 0 3px}.lv-vfit-card small{color:#555}
+.lv-vfit-card button{margin-top:7px;min-height:40px;width:100%;border:0;border-radius:999px;background:#111;color:#fff;font-weight:900;cursor:pointer}
+.lv-vfit-bar{position:absolute;z-index:7;left:12px;right:12px;bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:24px;background:rgba(255,255,255,.62);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);box-shadow:0 24px 60px rgba(0,0,0,.2)}
+.lv-vfit-bar b{font-size:18px}.lv-vfit-sizes{display:flex;gap:6px}.lv-vfit-sizes button{min-width:48px;min-height:48px;border-radius:999px;border:1px solid #bbb;background:#fff;font-weight:900;cursor:pointer}.lv-vfit-sizes button.on{background:#111;color:#fff}
+.lv-vfit-dots{display:flex;gap:8px}.lv-vfit-dots button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}
+.lv-vfit-add{margin-left:auto;min-height:52px;padding:0 24px;border:0;border-radius:999px;background:#065f46;color:#fff;font-weight:900;cursor:pointer}
+@media(max-width:760px){.lv-vfit-card{width:92px}.lv-vfit-card img{height:82px}.lv-vfit-model{height:72svh;bottom:132px}.lv-vfit-top{padding-top:66px}.lv-vfit-top button{padding:0 13px;font-size:13px}.lv-vfit-bar{gap:8px}.lv-vfit-add{width:100%;margin:0}}
+</style>
+<script id="lv-vfit-js-v62">
+(function(){
+var U=function(id){return "https://images.unsplash.com/"+id+"?w=900&q=75&auto=format&fit=crop"};
+var DATA={
+Bottoms:[["Slim Jeans","photo-1542272604-787c3835535d","photo-1475178626620-a4d074967452"],["Cargo Pants","photo-1517445312882-bc9910d016b7","photo-1509631179647-0177331693ae"]],
+Outerwear:[["Blue Puffer","photo-1551028719-00167b16eac5","photo-1520975954732-35dd22299614"],["Purple Jacket","photo-1591047139829-d91aecb6caea","photo-1539109136881-3be0616acf4b"],["Leather Jacket","photo-1520975954732-35dd22299614","photo-1487222477894-8943e31ef7b2"]],
+Shoes:[["Runner Shoes","photo-1542291026-7eec264c27ff","photo-1552374196-c4e7ffc6e126"],["White Sneakers","photo-1549298916-b41d501d3772","photo-1492562080023-ab3db95bfbce"]],
+Accessories:[["Handbag","photo-1584917865442-de89df76afd3","photo-1524504388940-b1c1722653e1"],["Backpack","photo-1553062407-98eeb64c6a62","photo-1507003211169-0a1dd7228f2d"]]};
+var cur="Outerwear",sel=DATA.Outerwear[0],size="M";
+function isFashion(){return /#\/category\/fashion/.test(location.hash)}
+function build(){
+ if(!isFashion())return;
+ var j=document.getElementById("lvJourney");if(!j||j.querySelector(".lv-vfit"))return;
+ var sec=document.createElement("section");sec.className="lv-vfit";
+ sec.innerHTML='<div class="lv-vfit-bg">FIT</div><div class="lv-vfit-top">'+Object.keys(DATA).map(function(k){return '<button data-tab="'+k+'" class="'+(k===cur?"on":"")+'">'+k+'</button>'}).join("")+'</div>'
+ +'<img class="lv-vfit-model" src="'+U(sel[2])+'" alt="Virtual fitting model">'
+ +'<div class="lv-vfit-cards"><div class="lv-vfit-rail left"></div><div class="lv-vfit-rail right"></div></div>'
+ +'<div class="lv-vfit-bar"><b class="nm">'+sel[0]+'</b><div class="lv-vfit-sizes">'+["S","M","L","XL"].map(function(x){return '<button data-size="'+x+'" class="'+(x===size?"on":"")+'">'+x+'</button>'}).join("")+'</div>'
+ +'<div class="lv-vfit-dots">'+["#2563eb","#7c3aed","#111","#f5c542"].map(function(c){return '<button data-color="'+c+'" style="background:'+c+'" aria-label="color"></button>'}).join("")+'</div>'
+ +'<button class="lv-vfit-add">Add to Basket · '+size+'</button></div>';
+ var hero=j.querySelector(".lv-fx-hero");
+ if(hero)hero.replaceWith(sec);else j.prepend(sec);
+ function cards(){
+  var items=DATA[cur],L=sec.querySelector(".left"),R=sec.querySelector(".right");L.innerHTML="";R.innerHTML="";
+  items.forEach(function(it,i){
+   var d=document.createElement("div");d.className="lv-vfit-card";
+   d.innerHTML='<img src="'+U(it[1])+'" alt="'+it[0]+'"><b>'+it[0]+'</b><small>Virtual Try On</small><button>Try On</button>';
+   d.querySelector("button").onclick=function(){sel=it;var m=sec.querySelector(".lv-vfit-model");m.classList.add("swap");setTimeout(function(){m.src=U(it[2]);m.onload=function(){m.classList.remove("swap")};setTimeout(function(){m.classList.remove("swap")},450)},180);sec.querySelector(".nm").textContent=it[0]};
+   (i%2?R:L).appendChild(d);
+  });
+ }
+ cards();
+ sec.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){cur=b.dataset.tab;sec.querySelectorAll("[data-tab]").forEach(function(x){x.classList.toggle("on",x===b)});cards()}});
+ sec.querySelectorAll("[data-size]").forEach(function(b){b.onclick=function(){size=b.dataset.size;sec.querySelectorAll("[data-size]").forEach(function(x){x.classList.toggle("on",x===b)});sec.querySelector(".lv-vfit-add").textContent="Add to Basket · "+size}});
+ sec.querySelectorAll("[data-color]").forEach(function(b){b.onclick=function(){sec.querySelector(".lv-vfit-bg").style.color=b.dataset.color+"55"}});
+ sec.querySelector(".lv-vfit-add").onclick=function(){this.textContent="Added ✓ Size "+size;var l=j.querySelector(".lv-fx-listings,.lv-fx-sec");if(l)l.scrollIntoView({behavior:"smooth"})};
+ /* drag carousel rails */
+ sec.querySelectorAll(".lv-vfit-rail").forEach(function(r){var down=false,y=0,top=0;r.addEventListener("pointerdown",function(e){down=true;y=e.clientY;top=r.scrollTop});addEventListener("pointermove",function(e){if(down)r.scrollTop=top-(e.clientY-y)});addEventListener("pointerup",function(){down=false})});
+}
+setInterval(build,700);addEventListener("hashchange",function(){setTimeout(build,300)});setTimeout(build,400);
+})();
+</script>
 </body></html>
