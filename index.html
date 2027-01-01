@@ -2807,4 +2807,105 @@ html[data-cat="Fashion"] .lv-j-item .price{color:#f5c542}
 }
 @media(prefers-reduced-motion:reduce){html[data-cat="Fashion"][data-journey="1"]{scroll-behavior:auto}html[data-cat="Fashion"] .lv-j-item{transform:none;transition:none}}
 </style>
+<style id="lv-fashion-video-rebuild">
+html[data-cat="Fashion"] #lvJourney{background:#050505!important;color:#fff;overflow-x:clip}
+html[data-cat="Fashion"] #lvJourney::before{display:none!important}
+.lv-fx-hero{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 18px 28px;background:#050505;isolation:isolate}
+.lv-fx-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;filter:saturate(1.1) contrast(1.05);animation:lvFxZoom 14s ease-in-out infinite alternate;z-index:-3}
+.lv-fx-hero:after{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 35%,rgba(0,0,0,.25) 58%,#050505 96%),radial-gradient(circle at 80% 20%,rgba(245,197,66,.35),transparent 34%)}
+.lv-fx-particles{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.9) 1px,transparent 1.6px),radial-gradient(circle,rgba(245,197,66,.9) 1px,transparent 1.8px);background-size:74px 74px,113px 113px;background-position:0 0,34px 48px;opacity:.55;animation:lvFxDrift 16s linear infinite}
+@keyframes lvFxZoom{from{transform:scale(1)}to{transform:scale(1.12) translateY(-1.5%)}}
+@keyframes lvFxDrift{to{background-position:74px 148px,-79px 274px}}
+.lv-fx-kick{align-self:flex-start;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(14px);padding:8px 13px;border-radius:999px;font-weight:800;letter-spacing:.18em;font-size:11px;text-transform:uppercase}
+.lv-fx-title{font-family:Arial Black,Arial,sans-serif;font-size:clamp(74px,22vw,260px);line-height:.78;letter-spacing:-.07em;text-transform:uppercase;margin:18px 0 8px;text-shadow:0 18px 50px rgba(0,0,0,.65)}
+.lv-fx-title span{display:block;color:transparent;-webkit-text-stroke:2px #f5c542}
+.lv-fx-sub{max-width:620px;font-size:clamp(16px,4.4vw,24px);line-height:1.35;color:rgba(255,255,255,.9)}
+.lv-fx-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.lv-fx-actions button{min-height:54px;border-radius:999px;padding:0 24px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.lv-fx-actions .gold{background:#f5c542;color:#111;border:0}.lv-fx-actions .glass{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(14px)}
+.lv-fx-marquee{overflow:hidden;white-space:nowrap;background:#f5c542;color:#111;font-family:Arial Black,Arial,sans-serif;text-transform:uppercase;padding:12px 0;transform:rotate(-1.2deg) scale(1.03)}
+.lv-fx-marquee div{display:inline-block;animation:lvFxMarq 18s linear infinite}@keyframes lvFxMarq{to{transform:translateX(-50%)}}
+.lv-fx-rail,.lv-fx-talus{padding:54px 18px 10px;background:radial-gradient(circle at 15% 0,rgba(245,197,66,.18),transparent 32%),#050505}
+.lv-fx-rail h2,.lv-fx-talus h2{font-family:Arial Black,Arial,sans-serif;font-size:clamp(42px,12vw,110px);line-height:.85;letter-spacing:-.05em;text-transform:uppercase;margin:0 0 12px}
+.lv-fx-rail h2 span,.lv-fx-talus h2 span{color:#f5c542}
+.lv-fx-rail p,.lv-fx-talus p{color:rgba(255,255,255,.72);max-width:640px;font-size:17px;line-height:1.5}
+.lv-fx-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 2px 30px;scrollbar-width:none}
+.lv-fx-track::-webkit-scrollbar{display:none}
+.lv-fx-shot{flex:0 0 min(76vw,360px);scroll-snap-align:center;border-radius:26px;overflow:hidden;position:relative;aspect-ratio:3/4;background:#1a1a1a;box-shadow:0 28px 60px rgba(0,0,0,.55)}
+.lv-fx-shot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.lv-fx-shot:hover img{transform:scale(1.07)}
+.lv-fx-shot figcaption{position:absolute;left:14px;right:14px;bottom:14px;padding:14px;border-radius:18px;background:rgba(10,10,10,.42);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.lv-fx-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:24px 0 44px;perspective:1200px}
+.lv-fx-card{border-radius:24px;overflow:hidden;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);transform:rotateY(-7deg) rotateX(3deg);transition:transform .55s cubic-bezier(.22,1,.36,1),box-shadow .55s;box-shadow:18px 24px 0 rgba(245,197,66,.16),0 30px 60px rgba(0,0,0,.5);cursor:pointer}
+.lv-fx-card:hover,.lv-fx-card:focus-visible{transform:rotateY(0) translateY(-10px);box-shadow:0 34px 70px rgba(0,0,0,.65)}
+.lv-fx-card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.lv-fx-card div{padding:16px}.lv-fx-card b{font-size:19px;text-transform:uppercase}.lv-fx-card small{display:block;color:#f5c542;margin-top:6px;font-weight:800;letter-spacing:.1em}
+html[data-cat="Fashion"] .lv-j-col{background:linear-gradient(180deg,#111,#050505)!important}
+html[data-cat="Fashion"] .lv-j-ring{border-radius:30px!important;box-shadow:18px 18px 0 rgba(245,197,66,.9),0 34px 70px rgba(0,0,0,.65)!important}
+html[data-cat="Fashion"] .lv-j-sec{min-height:88svh}
+html[data-cat="Fashion"] .lv-j-sec h2{font-size:clamp(48px,13vw,120px)!important;line-height:.85}
+html[data-cat="Fashion"] .lv-j-list{perspective:1200px}
+html[data-cat="Fashion"] .lv-j-item{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:24px!important;backdrop-filter:blur(12px);transform:rotateY(-5deg);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+html[data-cat="Fashion"] .lv-j-item:hover{transform:rotateY(0) translateY(-8px)}
+.lv-fx-reveal{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
+.lv-fx-reveal.in{opacity:1;transform:none}
+@media(max-width:700px){.lv-fx-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.lv-fx-card{box-shadow:8px 12px 0 rgba(245,197,66,.16)}.lv-fx-hero{min-height:92svh}.lv-fx-title{font-size:24vw}}
+@media(prefers-reduced-motion:reduce){.lv-fx-hero .bg,.lv-fx-particles,.lv-fx-marquee div{animation:none}.lv-fx-reveal{opacity:1;transform:none;transition:none}}
+</style>
+<script>
+(function(){
+"use strict";
+var U=function(id,w){return "https://images.unsplash.com/"+id+"?w="+(w||1200)+"&q=80&auto=format&fit=crop"};
+var shots=[
+ ["photo-1445205170230-053b83016050","Clothing Rail"],
+ ["photo-1529139574466-a303027c1d8b","Women Streetwear"],
+ ["photo-1552374196-c4e7ffc6e126","Men Streetwear"],
+ ["photo-1483985988355-763728e1935b","New Drop"],
+ ["photo-1523381210434-271e8be1f52b","Tees & Layers"]];
+var cards=[
+ ["photo-1584917865442-de89df76afd3","Handbags","#/category/fashion/bags/handbags"],
+ ["photo-1548036328-c9fa89d128fa","Bags","#/category/fashion/bags/backpacks"],
+ ["photo-1553062407-98eeb64c6a62","Backpacks","#/category/fashion/bags"],
+ ["photo-1529139574466-a303027c1d8b","Women","#/category/fashion/women"],
+ ["photo-1552374196-c4e7ffc6e126","Men","#/category/fashion/men"],
+ ["photo-1441986300917-64674bd600d8","All Fashion","#/category/fashion"]];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function build(){
+ if(document.documentElement.dataset.cat!=="Fashion")return;
+ var j=document.getElementById("lvJourney");if(!j||j.querySelector(".lv-fx-hero"))return;
+ var top=j.querySelector(".lv-j-top");if(!top)return;
+ var wrap=document.createElement("div");wrap.className="lv-fx-wrap";
+ wrap.innerHTML=
+ '<section class="lv-fx-hero"><img class="bg" alt="Streetwear fashion models" src="'+U("photo-1529139574466-a303027c1d8b",1600)+'"><div class="lv-fx-particles"></div>'
+ +'<div class="lv-fx-kick">Label via · Fashion</div><h1 class="lv-fx-title">Gear<span>Up</span></h1>'
+ +'<p class="lv-fx-sub">Streetwear, clothing rail drops, bags aur full look — scroll karo, choose karo, size select karo.</p>'
+ +'<div class="lv-fx-actions"><button class="gold" type="button" data-fx-scroll>Shop the drop ↓</button><button class="glass" type="button" onclick="location.hash=\'#/category/fashion/women\'">Women</button><button class="glass" type="button" onclick="location.hash=\'#/category/fashion/men\'">Men</button></div></section>'
+ +'<div class="lv-fx-marquee"><div>'+("GEAR UP ✦ LABEL VIA ✦ NEW DROP ✦ STREETWEAR ✦ ".repeat(4))+'</div></div>'
+ +'<section class="lv-fx-rail lv-fx-reveal"><h2>Clothing <span>Rail</span></h2><p>Video wali rail gallery — side scroll karo, har look full screen feel ke saath.</p><div class="lv-fx-track">'
+ +shots.map(function(s){return '<figure class="lv-fx-shot"><img loading="lazy" alt="'+esc(s[1])+'" src="'+U(s[0],900)+'"><figcaption>'+esc(s[1])+'</figcaption></figure>'}).join("")
+ +'</div></section>'
+ +'<section class="lv-fx-talus lv-fx-reveal"><h2>Talus <span>Store</span></h2><p>3D glass product grid — handbags, bags aur clothing. Card tap karo, seedha usi section mein jao.</p><div class="lv-fx-grid">'
+ +cards.map(function(c){return '<article class="lv-fx-card" tabindex="0" role="button" data-fx-go="'+c[2]+'"><img loading="lazy" alt="'+esc(c[1])+'" src="'+U(c[0],800)+'"><div><b>'+esc(c[1])+'</b><small>SHOP NOW →</small></div></article>'}).join("")
+ +'</div></section>';
+ top.after(wrap);
+ wrap.querySelector("[data-fx-scroll]").addEventListener("click",function(){
+   var t=j.querySelector(".lv-j-layout")||j.querySelector(".lv-j-listwrap");
+   if(t)t.scrollIntoView({behavior:"smooth"});
+ });
+ wrap.querySelectorAll("[data-fx-go]").forEach(function(el){
+   function go(){location.hash=el.dataset.fxGo}
+   el.addEventListener("click",go);
+   el.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}});
+ });
+ if("IntersectionObserver" in window){
+   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
+   wrap.querySelectorAll(".lv-fx-reveal").forEach(function(el){io.observe(el)});
+ }else wrap.querySelectorAll(".lv-fx-reveal").forEach(function(el){el.classList.add("in")});
+}
+var mo=new MutationObserver(function(){requestAnimationFrame(build)});
+mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-cat","data-journey"]});
+addEventListener("hashchange",function(){setTimeout(build,180);setTimeout(build,650)});
+setTimeout(build,300);setTimeout(build,1000);
+})();
+</script>
 </body></html>
