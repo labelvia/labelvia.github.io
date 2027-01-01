@@ -3268,4 +3268,27 @@ function build(){
 setInterval(build,700);addEventListener("hashchange",function(){setTimeout(build,300)});setTimeout(build,400);
 })();
 </script>
+<style id="lv-v63-glitch-fix">
+html,body{overflow-x:clip!important;max-width:100%}
+img{background:#e9e2cf}
+#home .orbit,#home .carousel{touch-action:pan-y!important}
+.lv-fit-hero h1,.lv-gear-title{color:#fff!important;text-shadow:0 4px 30px #000;position:relative;z-index:5}
+.lv-fit-hero button,.lv-gear-hero button{position:relative;z-index:6}
+.chip,.pill,.cat-pill{color:#06281c!important;background:#ffd98a!important}
+.lv-j-listwrap h1,.lv-j-listwrap h2{padding-left:16px}
+@media(max-width:640px){*{max-width:100vw} .lv-j-sec{padding:24px 16px} img{max-width:100%}}
+</style>
+<script id="lv-v63-js">
+(function(){
+ // preload first images, eager above fold
+ document.querySelectorAll('img').forEach(function(im,i){ if(i<12){im.loading='eager'; im.fetchPriority='high';} im.decoding='async';});
+ // remove duplicate headings/sections text
+ var seen={}; document.querySelectorAll('h1,h2').forEach(function(h){var t=h.textContent.trim(); if(seen[t] && t.length>2){var prev=h.previousElementSibling; if(prev&&prev.textContent.trim()===t) prev.remove();} seen[t]=1;});
+ // hide stray No products when immersive present
+ if(document.querySelector('.lv-j-layout,.lv-fit,.lv-gear-hero')) document.querySelectorAll('*').forEach(function(e){if(e.children.length===0&&/No products found in Services/.test(e.textContent)) e.style.display='none';});
+ // home wheel trap: allow page scroll
+ document.addEventListener('wheel',function(e){}, {passive:true});
+ new MutationObserver(function(){document.querySelectorAll('img').forEach(function(im,i){if(i<8)im.loading='eager';});}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>
