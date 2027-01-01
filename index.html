@@ -3519,4 +3519,14 @@ setInterval(sync,500);sync();
 })();
 </script>
 
+
+<style id="lv69-fashion-only">
+body.lv69-fashion{overflow:hidden!important;height:100dvh!important}
+body.lv69-fashion .lv-fx-sec,body.lv69-fashion .lv-fx-hero,body.lv69-fashion .lv-fx-marquee,body.lv69-fashion .lv-vfit,body.lv69-fashion #shopSection,body.lv69-fashion header,body.lv69-fashion footer,body.lv69-fashion .bottom-nav{display:none!important}
+body.lv69-fashion #lvJourney{position:fixed!important;inset:0!important;height:100dvh!important;overflow:hidden!important;z-index:50}
+</style>
+<script id="lv69-fashion-only-js">
+(function(){function clean(){var f=/category\/fashion/.test(location.hash);document.body.classList.toggle('lv69-fashion',f);if(!f)return;document.querySelectorAll('.lv-fx-sec,.lv-fx-hero,.lv-fx-marquee,.lv-vfit').forEach(function(e){e.remove()});var j=document.getElementById('lvJourney');if(j){Array.prototype.slice.call(j.children).forEach(function(e){if(!e.classList.contains('lv66-stage'))e.remove()})}window.scrollTo(0,0)}
+setInterval(clean,300);window.addEventListener('hashchange',function(){setTimeout(clean,50)});clean()})();
+</script>
 </body></html>
