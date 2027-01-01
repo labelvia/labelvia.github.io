@@ -3421,15 +3421,19 @@ addEventListener("hashchange",function(){setTimeout(build,80)});setInterval(buil
 </script>
 
 <style id="lv-v67-css">
-.lv67-canvas{position:absolute;z-index:4;left:50%;bottom:104px;transform:translateX(-50%);width:min(94vw,560px);height:min(74dvh,820px);touch-action:none;cursor:grab}
+.lv67-canvas{position:absolute;z-index:8;pointer-events:auto;left:50%;bottom:104px;transform:translateX(-50%);width:min(94vw,560px);height:min(74dvh,820px);touch-action:none;cursor:grab}
 .lv67-canvas:active{cursor:grabbing}
-.lv66-model,.lv66-scan{display:none!important}
+.lv66-scan{display:none!important}
+/* v68: photo model removed; fallback photo only on WebGL/three.js failure */
+.lv66-model{display:none!important}
+.lv66-model.lv68-fallback{display:block!important;z-index:3}
+.lv67-canvas canvas{display:block;width:100%!important;height:100%!important;touch-action:none}
 @media(max-width:760px){.lv67-canvas{bottom:118px;height:70dvh;width:96vw}}
 </style>
 <script id="lv-v67-js">
 (function(){
 var CDN="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
-var loading=false,scene,camera,renderer,model,parts={},rotY=0,vel=.008,drag=false,lastX=0,curTab="Bottoms",curName="";
+var loading=false,scene,camera,renderer,model,box68=null,parts={},rotY=0,vel=.008,drag=false,lastX=0,curTab="Bottoms",curName="";
 var COLORS={Bottoms:[0x4b5563,0x7c2d12,0xd6c7a8,0x2563eb],Outerwear:[0x7c3aed,0x111111,0xb45309,0x1d4ed8],Shoes:[0xdc2626,0xffffff,0x111111,0xbe185d],Accessories:[0x92400e,0xe5e7eb,0x111111,0x065f46]};
 function isF(){return /^#\/category\/fashion(\/|$)/.test(location.hash||"")}
 function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r==null?.55:r,metalness:.08})}
@@ -3476,25 +3480,29 @@ function outfit(tab,name,colorHex){
  if(tab==="Shoes"){setColor(parts.shoeL,c);setColor(parts.shoeR,c);parts.shoeL.scale.set(1,.9+idx*.18,1+idx*.05);parts.shoeR.scale.copy(parts.shoeL.scale)}
  if(tab==="Accessories"){setColor(parts.bagBody,c);parts.bag.scale.setScalar(.9+idx*.14);parts.bag.visible=true}
 }
+function removePhoto(stage){var ph=stage.querySelector(".lv66-model");if(ph){if(ph.src)stage.dataset.lv68Fallback=ph.src;ph.remove()}var sc=stage.querySelector(".lv66-scan");if(sc)sc.remove()}
+function showFallback(stage){if(!stage||stage.querySelector(".lv68-fallback"))return;var im=document.createElement("img");im.className="lv66-model lv68-fallback";im.alt="Virtual fitting model";im.src=stage.dataset.lv68Fallback||"https://images.unsplash.com/photo-1529139574466-a303027c1d8b?w=1000&q=80&auto=format&fit=crop";stage.appendChild(im)}
 function init(stage){
- if(renderer)return;
- var box=document.createElement("div");box.className="lv67-canvas";box.title="Drag to rotate 3D model";stage.appendChild(box);
+ removePhoto(stage);
+ if(renderer&&box68){if(box68.parentNode!==stage)stage.appendChild(box68);requestAnimationFrame(function(){if(box68.clientWidth&&camera&&renderer){camera.aspect=box68.clientWidth/box68.clientHeight;camera.updateProjectionMatrix();renderer.setSize(box68.clientWidth,box68.clientHeight)}});return}
+ var box=document.createElement("div");box68=box;box.className="lv67-canvas";box.title="Drag to rotate 3D model";stage.appendChild(box);
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(38,box.clientWidth/box.clientHeight,.1,100);camera.position.set(0,.75,7.2);camera.lookAt(0,.7,0);
- renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(box.clientWidth,box.clientHeight);renderer.shadowMap.enabled=true;box.appendChild(renderer.domElement);
+ try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});if(!renderer.getContext())throw new Error("WebGL unavailable")}catch(e){renderer=null;box.remove();box68=null;showFallback(stage);return}
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.setSize(box.clientWidth||stage.clientWidth,box.clientHeight||stage.clientHeight);renderer.shadowMap.enabled=true;box.appendChild(renderer.domElement);
  scene.add(new THREE.AmbientLight(0xffffff,.75));
  var key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(3,6,5);key.castShadow=true;scene.add(key);
  var rim=new THREE.DirectionalLight(0xf5c542,.55);rim.position.set(-4,3,-3);scene.add(rim);
  buildHuman();outfit("Outerwear","Purple Puffer");
- box.addEventListener("pointerdown",function(e){drag=true;lastX=e.clientX;box.setPointerCapture(e.pointerId)});
- box.addEventListener("pointermove",function(e){if(!drag)return;var d=e.clientX-lastX;lastX=e.clientX;rotY+=d*.012;vel=d*.0006});
- box.addEventListener("pointerup",function(){drag=false});
+ box.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();drag=true;lastX=e.clientX;try{box.setPointerCapture(e.pointerId)}catch(_){}});
+ box.addEventListener("pointermove",function(e){if(!drag)return;e.preventDefault();e.stopPropagation();var d=e.clientX-lastX;lastX=e.clientX;rotY+=d*.012;vel=d*.0006});
+ box.addEventListener("pointerup",function(e){e.stopPropagation();drag=false});box.addEventListener("pointercancel",function(){drag=false});
  (function anim(){requestAnimationFrame(anim);if(!isF())return;if(!drag)rotY+=vel;vel+=(.008-vel)*.02;model.rotation.y=rotY;model.position.y=.15+Math.sin(Date.now()*.0016)*.035;renderer.render(scene,camera)})();
  addEventListener("resize",function(){if(!box.clientWidth)return;camera.aspect=box.clientWidth/box.clientHeight;camera.updateProjectionMatrix();renderer.setSize(box.clientWidth,box.clientHeight)});
 }
 function sync(){
  if(!isF())return;
- var stage=document.querySelector(".lv66-stage");if(!stage)return;
- if(!window.THREE){if(!loading){loading=true;var s=document.createElement("script");s.src=CDN;s.onload=function(){init(stage)};document.head.appendChild(s)}return}
+ var stage=document.querySelector(".lv66-stage");if(!stage)return;removePhoto(stage);
+ if(!window.THREE){if(!loading){loading=true;var s=document.createElement("script");s.src=CDN;s.onload=function(){loading=false;init(stage)};s.onerror=function(){loading=false;showFallback(stage)};document.head.appendChild(s)}return}
  init(stage);
  var tab=document.querySelector(".lv66-tabs button.on"),nm=document.querySelector(".lv66-bar .nm");
  var t=tab?tab.textContent.trim():"Bottoms",n=nm?nm.textContent.trim():"";
