@@ -2909,26 +2909,21 @@ function listingsHtml(r){
 function build(){
  var r=route();if(!r)return;
  var j=document.getElementById("lvJourney");if(!j)return;
- var key="fx59|"+r.sub+"|"+r.leaf;
- if(j.dataset.fxKey===key&&j.querySelector(".lv-fx-hero"))return;
+ var key="fx65|"+r.sub+"|"+r.leaf;
+ if(j.dataset.fxKey===key&&j.querySelector(".lv-vfit"))return;
  document.documentElement.dataset.journey="1";document.documentElement.dataset.view="category";document.documentElement.dataset.cat="Fashion";
  if(typeof activeCat!=="undefined")activeCat="Fashion";
  var heading=r.leaf?titleize(r.leaf):(SUBS[r.sub]||"All Fashion");
  j.innerHTML=
  '<div class="lv-fx-top"><button type="button" onclick="location.hash=\'#/home\'">← Home</button><span class="lv-fx-brand">Label via · Fashion</span><button type="button" onclick="openBasket()">Basket</button></div>'
- +'<section class="lv-fx-hero"><div class="lv-fx-models"><img alt="Streetwear fashion model" src="'+U("photo-1529139574466-a303027c1d8b",1400)+'"><img alt="Men streetwear model" src="'+U("photo-1552374196-c4e7ffc6e126",1000)+'"><img alt="Fashion clothing rail" src="'+U("photo-1445205170230-053b83016050",1000)+'"></div><div class="lv-fx-particles"></div>'
- +'<div class="lv-fx-kick">Label via · Fashion · New Drop</div><h1 class="lv-fx-title">Gear<span>Up</span></h1>'
- +'<p class="lv-fx-sub">Streetwear models, clothing rail, virtual store aur full look — scroll karo, size choose karo, basket mein daalo.</p>'
- +'<div class="lv-fx-actions"><button class="gold" type="button" data-fx-listings>Shop the drop ↓</button><button class="glass" type="button" onclick="location.hash=\'#/category/fashion/women\'">Women</button><button class="glass" type="button" onclick="location.hash=\'#/category/fashion/men\'">Men</button></div></section>'
- +'<div class="lv-fx-marquee"><div>'+("GEAR UP ✦ LABEL VIA ✦ NEW DROP ✦ STREETWEAR ✦ TALUS STORE ✦ ".repeat(4))+'</div></div>'
- +'<section class="lv-fx-sec lv-fx-reveal"><h2>Clothing <span>Rail</span></h2><p>Video wali rail — side scroll karo, har look full-frame boutique feel ke saath.</p><div class="lv-fx-track">'
+ +'<section class="lv-fx-sec"><h2>Clothing <span>Rail</span></h2><p>Video wali rail — side scroll karo, har look full-frame boutique feel ke saath.</p><div class="lv-fx-track">'
  +shots.map(function(s){return '<figure class="lv-fx-shot"><img loading="lazy" alt="'+esc(s[1])+'" src="'+U(s[0],900)+'"><figcaption>'+esc(s[1])+'</figcaption></figure>'}).join("")
  +'</div></section>'
- +'<section class="lv-fx-sec lv-fx-reveal"><h2>Talus <span>Store</span></h2><p>Virtual store 3D grid — handbags, bags, backpacks aur clothing. Card tap karo, listings neeche filtered milen gi.</p><div class="lv-fx-grid">'
+ +'<section class="lv-fx-sec"><h2>Talus <span>Store</span></h2><p>Virtual store 3D grid — handbags, bags, backpacks aur clothing. Card tap karo, listings neeche filtered milen gi.</p><div class="lv-fx-grid">'
  +cards.map(function(c){return '<article class="lv-fx-card" tabindex="0" role="button" data-fx-go="'+c[2]+'"><img loading="lazy" alt="'+esc(c[1])+'" src="'+U(c[0],800)+'"><div><b>'+esc(c[1])+'</b><small>SHOP NOW →</small></div></article>'}).join("")
  +'</div></section>'
- +'<section class="lv-fx-face lv-fx-reveal"><img loading="lazy" alt="Particle fashion portrait with sunglasses" src="'+U("photo-1507003211169-0a1dd7228f2d",1600)+'"><div class="lv-fx-particles"></div><h2>I am made<span>of light</span>and noise</h2></section>'
- +'<section class="lv-fx-sec lv-fx-reveal"><h2>Boutique <span>Gallery</span></h2><p>Scrolling gallery — boutique rail, crystal scroll aur new-season looks.</p><div class="lv-fx-gallery">'
+ +'<section class="lv-fx-face"><img loading="lazy" alt="Particle fashion portrait with sunglasses" src="'+U("photo-1507003211169-0a1dd7228f2d",1600)+'"><div class="lv-fx-particles"></div><h2>I am made<span>of light</span>and noise</h2></section>'
+ +'<section class="lv-fx-sec"><h2>Boutique <span>Gallery</span></h2><p>Scrolling gallery — boutique rail, crystal scroll aur new-season looks.</p><div class="lv-fx-gallery">'
  +gallery.map(function(g){return '<figure><img loading="lazy" alt="'+esc(g[1])+'" src="'+U(g[0],800)+'"><figcaption>'+esc(g[1])+'</figcaption></figure>'}).join("")
  +'</div></section>'
  +'<section class="lv-fx-sec" id="lvFxListings"><h2>'+esc(heading)+' <span>Listings</span></h2><p>Real seller listings pehle, SAMPLE clearly labelled aur not for sale. Size S / M / L / XL select karke Add to Basket karein; picture tap karne se product page khulega.</p><div class="lv-fx-list">'
@@ -3247,7 +3242,7 @@ function build(){
  +'<div class="lv-vfit-dots">'+["#2563eb","#7c3aed","#111","#f5c542"].map(function(c){return '<button data-color="'+c+'" style="background:'+c+'" aria-label="color"></button>'}).join("")+'</div>'
  +'<button class="lv-vfit-add">Add to Basket · '+size+'</button></div>';
  var hero=j.querySelector(".lv-fx-hero");
- if(hero)hero.replaceWith(sec);else j.prepend(sec);
+ if(hero)hero.replaceWith(sec);else{var top=j.querySelector(".lv-fx-top");if(top)top.after(sec);else j.prepend(sec);}
  function cards(){
   var items=DATA[cur],L=sec.querySelector(".left"),R=sec.querySelector(".right");L.innerHTML="";R.innerHTML="";
   items.forEach(function(it,i){
@@ -3319,6 +3314,32 @@ header{position:sticky;top:0;z-index:200!important;background:#fff!important}
  // remove yellow circle elements in shop filters (empty round yellow spans)
  function clean(){document.querySelectorAll('.filters span,.filters i,.filters em').forEach(function(el){var cs=getComputedStyle(el); if(el.children.length===0&&el.textContent.trim()===''&&parseFloat(cs.borderRadius)>20){el.style.display='none';}});}
  setInterval(clean,800); clean();
+})();
+</script>
+<style id="lv-v65-fashion-first">
+/* v65 Fashion first screen = Virtual Fitting, no GEAR UP hero, no ghost/reveal */
+.lv-fx-hero,.lv-fx-marquee,.lv-3d-sec{display:none!important}
+html{scroll-behavior:auto!important}
+body{overflow-anchor:none}
+#lvJourney{overflow-anchor:none;contain:layout style}
+.lv-fx-reveal,.lv-fx-sec,.lv-fx-face,.lv-fx-card,.lv-fx-shot img,.lv-fx-gallery figure img,.lv-vfit-model{opacity:1!important;transform:none!important;transition:none!important;animation:none!important}
+.lv-vfit-model{transform:translateX(-50%)!important}
+.lv-vfit{margin-top:0}
+.lv-fx-top{position:sticky;top:0;z-index:50;background:#fff}
+</style>
+<script id="lv-v65-js">
+(function(){
+ function fix(){
+  if(!/#\/category\/fashion/.test(location.hash))return;
+  document.querySelectorAll('.lv-fx-hero,.lv-fx-marquee,.lv-3d-sec').forEach(function(e){e.remove()});
+  document.querySelectorAll('.lv-fx-reveal').forEach(function(e){e.classList.remove('lv-fx-reveal','in')});
+  var j=document.getElementById('lvJourney'),v=j&&j.querySelector('.lv-vfit'),top=j&&j.querySelector('.lv-fx-top');
+  if(v&&top&&top.nextElementSibling!==v)top.after(v);
+  // dedupe identical consecutive sections (scroll ghost duplicates)
+  if(j){var seen={},secs=j.querySelectorAll(':scope > section');secs.forEach(function(sec){var k=sec.className+'|'+(sec.querySelector('h2')?sec.querySelector('h2').textContent.trim():'');if(seen[k]&&sec.className!=='lv-vfit')sec.remove();seen[k]=1;});}
+ }
+ var t;function run(){clearTimeout(t);t=setTimeout(fix,60)}
+ addEventListener('hashchange',run);setInterval(fix,900);fix();
 })();
 </script>
 </body></html>
