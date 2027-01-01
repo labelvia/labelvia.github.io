@@ -3291,4 +3291,34 @@ img{background:#e9e2cf}
  new MutationObserver(function(){document.querySelectorAll('img').forEach(function(im,i){if(i<8)im.loading='eager';});}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+<style id="lv-v64-nav-fix">
+/* v64: nav pills below search visible, shop yellow circle remove */
+header{position:sticky;top:0;z-index:200!important;background:#fff!important}
+.hwrap{position:relative;z-index:2}
+.catnav{position:relative!important;z-index:1!important;display:flex!important;overflow-x:auto!important;padding:8px 12px 12px!important;background:#fff!important;clear:both}
+.catnav button{flex:none!important;background:#e7f2e9!important;color:#065f46!important;border:1px solid #cfe3d4!important}
+.catnav button.active{background:#065f46!important;color:#fff!important}
+.viewtabs{position:relative;z-index:1;background:#fff}
+.searchbox{z-index:3}
+.suggest{z-index:300!important}
+/* shop filters yellow circle/badge remove */
+.filters .badge,.filter-badge,#filterBadge,.filters button .badge{display:none!important}
+.filters button::after,.filters .chip::before{content:none!important;background:none!important}
+.chip,.pill{border-radius:999px}
+@media(max-width:860px){
+ header .catnav{display:flex!important}
+ .hwrap{padding-bottom:4px}
+ .searchbox{margin-bottom:2px}
+}
+</style>
+<script id="lv-v64-js">
+(function(){
+ function homeTop(){ if(location.hash==='#/home'||location.hash===''||location.hash==='#/'){ window.scrollTo({top:0,behavior:'instant'}); document.documentElement.scrollTop=0; document.body.scrollTop=0; } }
+ addEventListener('hashchange',function(){setTimeout(homeTop,50);setTimeout(homeTop,350);});
+ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-viewtab="home"],a[href="#/home"]'); if(a){setTimeout(homeTop,80);}});
+ // remove yellow circle elements in shop filters (empty round yellow spans)
+ function clean(){document.querySelectorAll('.filters span,.filters i,.filters em').forEach(function(el){var cs=getComputedStyle(el); if(el.children.length===0&&el.textContent.trim()===''&&parseFloat(cs.borderRadius)>20){el.style.display='none';}});}
+ setInterval(clean,800); clean();
+})();
+</script>
 </body></html>
