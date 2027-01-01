@@ -3529,4 +3529,14 @@ body.lv69-fashion #lvJourney{position:fixed!important;inset:0!important;height:1
 (function(){function clean(){var f=/category\/fashion/.test(location.hash);document.body.classList.toggle('lv69-fashion',f);if(!f)return;document.querySelectorAll('.lv-fx-sec,.lv-fx-hero,.lv-fx-marquee,.lv-vfit').forEach(function(e){e.remove()});var j=document.getElementById('lvJourney');if(j){Array.prototype.slice.call(j.children).forEach(function(e){if(!e.classList.contains('lv66-stage'))e.remove()})}window.scrollTo(0,0)}
 setInterval(clean,300);window.addEventListener('hashchange',function(){setTimeout(clean,50)});clean()})();
 </script>
+<style id="lv70-glitch-fix">
+html,body{overflow-x:clip!important;max-width:100%}
+img{max-width:100%;height:auto;background:#e8e2d5}
+*{box-sizing:border-box}
+.lv-journey,.lv-fx-sec{overflow-x:clip}
+@media(max-width:640px){body{font-size:15px}button,a{min-height:44px}}
+</style>
+<script id="lv70-glitch-fix-js">
+(function(){function fix(){document.querySelectorAll('img').forEach(function(i,n){i.loading=n<8?'eager':'lazy';i.decoding='async';i.onerror=function(){this.style.opacity='.25'}});var seen={};document.querySelectorAll('h1,h2').forEach(function(h){var t=h.textContent.trim();if(seen[t]&&t.length>3)h.style.display='none';seen[t]=1})}window.addEventListener('hashchange',function(){setTimeout(fix,300)});setTimeout(fix,500);setInterval(fix,4000)})();
+</script>
 </body></html>
